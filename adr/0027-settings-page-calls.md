@@ -155,9 +155,9 @@ Test names: `the_passkey_websites_are_only_the_callers_own`, `a_passkey_list_tha
 
 **Harder:** one more member that cannot be taken back, and the Agent now tells a program of the same user something it kept to itself.
 
-## Amendment 2026-12-26 (proposed): after the PIN the page lists each passkey and can delete one
+## Amendment 2026-12-26 (accepted): after the PIN the page lists each passkey and can delete one
 
-Proposed for [linux-hello#762](https://github.com/LinuxHello/linux-hello/issues/762). Nothing of it is built.
+Decided by the maintainer on [linux-hello#763](https://github.com/LinuxHello/linux-hello/issues/763) (option A), for [linux-hello#762](https://github.com/LinuxHello/linux-hello/issues/762).
 
 A person can have several passkeys on one computer, and two of them can be for the same website, for example a private and a work account. Today the page can name the websites and nothing more, and the only way to remove a passkey is the reset, which removes all of them. The amendment of 2026-12-22 kept the account names from the page on purpose: a call without a PIN can be made by any program of the same user, and that program would learn the names too. This amendment keeps that rule and puts the PIN in front of the names.
 
@@ -165,7 +165,7 @@ A person can have several passkeys on one computer, and two of them can be for t
 
 | Option | Pros | Cons |
 | :-- | :-- | :-- |
-| **A. The PIN once, then the accounts and the deletion** (recommended) | Another program of the same user learns no account name and deletes nothing | One PIN entry before the list; three new names on the bus |
+| **A. The PIN once, then the accounts and the deletion** (chosen) | Another program of the same user learns no account name and deletes nothing | One PIN entry before the list; three new names on the bus |
 | B. The accounts without a PIN, the PIN for each deletion | The list is there at once | Any program of the user reads the account names, which the amendment of 2026-12-22 ruled out |
 | C. Websites only, the PIN to delete everything for one website | One new name; no account name leaves the Agent | Two accounts at one website cannot be told apart, and both go together |
 
