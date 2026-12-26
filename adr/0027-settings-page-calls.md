@@ -154,3 +154,36 @@ Test names: `the_passkey_websites_are_only_the_callers_own`, `a_passkey_list_tha
 **Easier:** the reset dialog can say what is lost, and a second call can add details later without changing this one.
 
 **Harder:** one more member that cannot be taken back, and the Agent now tells a program of the same user something it kept to itself.
+
+## Amendment 2026-12-26 (accepted): after the PIN the page lists each passkey and can delete one
+
+Decided by the maintainer on [linux-hello#763](https://github.com/LinuxHello/linux-hello/issues/763) (option A), for [linux-hello#762](https://github.com/LinuxHello/linux-hello/issues/762).
+
+A person can have several passkeys on one computer, and two of them can be for the same website, for example a private and a work account. Today the page can name the websites and nothing more, and the only way to remove a passkey is the reset, which removes all of them. The amendment of 2026-12-22 kept the account names from the page on purpose: a call without a PIN can be made by any program of the same user, and that program would learn the names too. This amendment keeps that rule and puts the PIN in front of the names.
+
+**In plain words:** the page shows the websites at once. The person types the PIN once, and for the next five minutes that page, and no other program, can show the accounts and delete a passkey.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. The PIN once, then the accounts and the deletion** (chosen) | Another program of the same user learns no account name and deletes nothing | One PIN entry before the list; three new names on the bus |
+| B. The accounts without a PIN, the PIN for each deletion | The list is there at once | Any program of the user reads the account names, which the amendment of 2026-12-22 ruled out |
+| C. Websites only, the PIN to delete everything for one website | One new name; no account name leaves the Agent | Two accounts at one website cannot be told apart, and both go together |
+
+**Option A,** in these parts:
+
+1. **`OpenPasskeyList(s prompt_id)`** on `io.github.LinuxHello.Agent1`: on a prompt that the caller opened for itself, the Agent waits for the caller's PIN on the PIN socket, as for `EnrolFingerprint`, and checks it through the TPM. A wrong PIN counts like any other, and a locked-out person is refused. The call returns at once and ends with the `Result` signal. A finger or a face is not enough, as for every change of how a person signs in.
+2. **`GetPasskeys(s prompt_id) -> a(ussst)`**: after that `Result` was `success`, the caller's passkeys in the TPM that the [Credential Index](../arc42/12-glossary.md#credential-index) records. For each: its number in this list, the website, the account name, the display name (either name may be empty), and when it was made, in seconds since the Unix epoch. In the order of the websites, the newest first within one. No credential ID and no key.
+3. **`DeletePasskey(s prompt_id, u passkey)`** deletes one of them by its number and returns when that is done. The numbers of the others stay. A number that is not in the list, or that was deleted already, is `InvalidArgument`. When the new list cannot be written, nothing is deleted and the answer is `Unavailable`.
+4. **How long it stays open.** The list belongs to the connection that opened the prompt. It closes when that connection closes the prompt or leaves the bus, when the session is locked, and five minutes after the PIN, whatever the page does. After that both calls are `Denied`.
+5. **What deleting does.** The Agent removes the passkey's record, which holds the only copy of the wrapped key that the Agent keeps. An older copy of that file, for example in a backup that root made, would still open on this TPM with the PIN: the TPM keeps no list of its own. The website is not told and still shows the passkey in the person's account.
+6. **What the page shows.** Before the PIN, the websites from `ListPasskeyWebsites`, which stays as it is. After it, one line for each passkey. Before a deletion it asks once more, names the website and the account, says that it cannot be undone and that the passkey should also be removed at the website. Names come from websites: the page shows them as plain text, without control characters and without characters that change the writing direction, as [ADR-0020](0020-presence-and-verification.md) says for the prompt window.
+7. **What it does not list, and says so.** Passkeys that a website did not ask to be remembered leave no record here. Portable passkeys are in a file of KeePassXC ([ADR-0035](0035-portable-passkeys-in-a-separate-database.md)); the person sees and deletes them there. The Agent's own list of those holds no website name, so it could not show them without opening the file.
+8. **The audit log** records that a list was opened and that a passkey was deleted, with the prefix of the website's hash that passkey records have already, and no name.
+
+**Considered and not chosen:** the *credential management* command of the security key standard (CTAP 2.1), with which a browser's own settings page lists and deletes passkeys. It needs the PIN protocol of security keys, in which the browser sends the PIN over the virtual key. Linux Hello takes the PIN only through its own window and socket.
+
+Tests the code will name: `the_passkey_list_opens_only_after_the_pin`, `a_wrong_pin_opens_no_passkey_list_and_counts`, `the_passkey_list_is_only_for_the_connection_that_opened_it`, `the_passkey_list_closes_after_five_minutes_and_at_a_lock`, `deleting_one_passkey_leaves_the_others`, `a_deleted_passkey_no_longer_signs_in`, `a_passkey_list_that_cannot_be_written_deletes_nothing`, `the_audit_log_names_no_website_and_no_account`.
+
+**Easier:** the person sees what the computer holds, can clean up after a test or an old account, and keeps the other passkeys.
+
+**Harder:** three members that cannot be taken back; the settings page learns account names for as long as the list is open; deleting the only way into an account becomes possible with one PIN and two clicks.
