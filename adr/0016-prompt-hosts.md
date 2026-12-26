@@ -14,7 +14,7 @@ date: 2026-11-08
 
 ## Status
 
-Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*).
+Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*). Amendment accepted 2026-12-26, on the maintainer's decision the same day (option A on [linux-hello#766](https://github.com/LinuxHello/linux-hello/issues/766)): SDDM gets PAM lines of its own, which correct point 2 (see *Amendment 2026-12-26*).
 
 ## Context
 
@@ -101,6 +101,12 @@ Linux Hello's login screen, the Linux Hello Greeter, runs under greetd as an acc
 3. `scripts/prototype/install.sh --greeter` writes the drop-in with the account greetd runs its greeter as (the `user` of `[default_session]` in `/etc/greetd/config.toml`, `_greetd` on Ubuntu) and restarts the Agent; `uninstall.sh` removes it. A package would ship the same drop-in with the greeter package.
 
 **Consequences of the amendment.** The greeter's account can follow login attempts once the greeter is installed, and no other account can unless root names it. An administrator sees and changes the setting with `systemctl cat linuxhello-agent` and `systemctl edit linuxhello-agent`. Renaming the greeter's account needs the drop-in changed and the Agent restarted.
+
+### Amendment 2026-12-26 (accepted): how SDDM takes the PIN and the finger
+
+Point 2 of the amendment of 2026-11-21 says that `pam_linuxhello` still works in SDDM "through the shipped `login` PAM lines". That was wrong in two ways. The `login` lines go into the file of the text console, which SDDM does not read. And in SDDM's own file those lines would make it refuse the account password, because SDDM gives every question the text that was typed before.
+
+SDDM gets lines of its own instead, which try the account password first. [ADR-0023](0023-pam-module-and-login-failure.md), third part of the amendment of 2026-12-26, has the lines and the reasons. The rest of point 2 stays: SDDM gets no Linux Hello theme and shows none of its messages. For the Plasma Login Manager nothing is shipped and nothing has been tested, so it takes the account password only.
 
 ## Consequences
 

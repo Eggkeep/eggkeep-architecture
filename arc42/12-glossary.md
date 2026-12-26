@@ -271,7 +271,7 @@ KDE's store for passwords and tokens, an implementation of the *Secret Service*.
 
 ### Login manager, greeter
 
-The program that shows the login screen after boot and starts the user's session. The part the user sees is called the greeter. Plasma uses SDDM, and Plasma 6.8 brought the Plasma Login Manager, a fork of SDDM. Linux Hello's own login screen is a greeter for greetd, because SDDM answers the PAM module's questions itself and never shows them; [spike 0311](../spikes/0311-greetd-greeter.md) showed that it works, and the greeter, the program `linuxhello-greeter`, is built for the prototype ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-11-21; [ADR-0028](../adr/0028-plasma-agent-backend.md), amendment of 2026-11-22; linux-hello#319). In SDDM, `pam_linuxhello` still works through PAM text only.
+The program that shows the login screen after boot and starts the user's session. The part the user sees is called the greeter. Plasma uses SDDM, and Plasma 6.8 brought the Plasma Login Manager, a fork of SDDM. Linux Hello's own login screen is a greeter for greetd, because SDDM answers the PAM module's questions itself and never shows them; [spike 0311](../spikes/0311-greetd-greeter.md) showed that it works, and the greeter, the program `linuxhello-greeter`, is built for the prototype ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-11-21; [ADR-0028](../adr/0028-plasma-agent-backend.md), amendment of 2026-11-22; linux-hello#319). SDDM takes the PIN and a finger in its password field, after trying the text as the account password ([ADR-0023](../adr/0023-pam-module-and-login-failure.md), third part of the amendment of 2026-12-26).
 
 ### logind
 
