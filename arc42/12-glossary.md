@@ -259,7 +259,7 @@ A free password manager that keeps passwords and, since version 2.7.7, passkeys 
 
 ### kscreenlocker
 
-KDE Plasma's lock screen. Linux Hello writes no lock screen of its own, because on Wayland only the locker the compositor trusts can lock safely. Instead it asks KDE for a slot in this lock screen where Linux Hello's prompt can sit ([the request](../notes/kde-lock-screen-slot-proposal.md)); until KDE ships one, `pam_linuxhello` runs inside KDE's `kde` password service and the lock screen shows the module's text ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-11-21).
+KDE Plasma's lock screen. Linux Hello writes no lock screen of its own, because on Wayland only the locker the compositor trusts can lock safely. It asked KDE for a slot in this lock screen where Linux Hello's prompt can sit, and KDE declined on 2026-12-26 ([the request and the answer](../notes/kde-lock-screen-slot-proposal.md)). So `pam_linuxhello` runs inside KDE's `kde` password service and the lock screen shows the module's text ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-11-21).
 
 ### Plasma shell package
 
@@ -389,7 +389,7 @@ A small plugin, written in Rust, that lets a QML screen follow the Linux Hello A
 
 ### Auth Prompt
 
-Linux Hello's shared QML part that draws one tile per sign-in method (PIN, fingerprint, face) with its state, such as "Reading finger…" or "Not recognised". Linux Hello's login screen uses it, and it is meant for a slot in KDE's lock screen ([ADR-0016](../adr/0016-prompt-hosts.md), [the request to KDE](../notes/kde-lock-screen-slot-proposal.md)). Not to be confused with the *Prompt UI*.
+Linux Hello's shared QML part that draws one tile per sign-in method (PIN, fingerprint, face) with its state, such as "Reading finger…" or "Not recognised". Linux Hello's login screen uses it, and it was also meant for a slot in KDE's lock screen, which KDE declined to add ([ADR-0016](../adr/0016-prompt-hosts.md), [the request and KDE's answer](../notes/kde-lock-screen-slot-proposal.md)). Not to be confused with the *Prompt UI*.
 
 ### Context
 

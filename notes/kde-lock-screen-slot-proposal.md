@@ -2,7 +2,7 @@
 type: note
 subject: What Linux Hello asks KDE for, a place in Plasma's lock screen for another program's sign-in part, and the text of that request
 artifact: note
-status: draft
+status: answered
 owner: "@atterdag"
 concepts: [kscreenlocker, lock-screen, upstream, pam-conversation, auth-prompt, plasma]
 tags: [ux, plasma, upstream, proposal]
@@ -13,14 +13,14 @@ issue: https://github.com/LinuxHello/linux-hello/issues/320
 
 # A slot in KDE's lock screen: the request to KDE
 
-Linux Hello lets a person unlock their Linux desktop with a PIN, a fingerprint or their face. On KDE Plasma's lock screen it would like to show the person which of these is running right now: "Reading finger…", "Not recognised", "Waiting for your PIN". KDE's lock screen has no place where another program can show that. Linux Hello does not write a lock screen of its own, and it does not copy KDE's. Instead it asks KDE to add such a place, a *slot*. This note says what Linux Hello needs from the slot and why, what KDE's lock screen offers today, and gives the text of the request the maintainer sent to KDE. After reading it you know what is being asked, what is not, and what happens after the answer.
+Linux Hello lets a person unlock their Linux desktop with a PIN, a fingerprint or their face. On KDE Plasma's lock screen it would like to show the person which of these is running right now: "Reading finger…", "Not recognised", "Waiting for your PIN". KDE's lock screen has no place where another program can show that. Linux Hello does not write a lock screen of its own, and it does not copy KDE's. Instead it asked KDE to add such a place, a *slot*, and KDE declined on 2026-12-26. This note says what Linux Hello needs from the slot and why, what KDE's lock screen offers today, and gives the text of the request the maintainer sent to KDE. After reading it you know what was asked, what was not, what KDE answered, and what is still open.
 
 ## Where this stands
 
-- **Decided:** Linux Hello's prompt goes into a slot in KDE's lock screen, and the request is made now. The maintainer chose this on 2026-11-21 (lock proposal C of [the UI proposals](ui-proposals-2026-11.md)), and it is recorded in the amendment of that date to [ADR-0016](../adr/0016-prompt-hosts.md), the decision about which screens show Linux Hello's prompts.
+- **Answered: KDE declined on 2026-12-26.** KDE does not want other programs to add code to its lock screen, so there will be no slot. *Outcome* below gives the reasons. What Linux Hello's lock screen should aim for instead is an open decision ([linux-hello#768](https://github.com/LinuxHello/linux-hello/issues/768)). Unlocking works as before: KDE's lock screen shows Linux Hello's question as a line of text.
+- **Decided before that answer:** Linux Hello's prompt goes into a slot in KDE's lock screen, and the request is made now. The maintainer chose this on 2026-11-21 (lock proposal C of [the UI proposals](ui-proposals-2026-11.md)), and it is recorded in the amendment of that date to [ADR-0016](../adr/0016-prompt-hosts.md), the decision about which screens show Linux Hello's prompts.
 - **Built and tested:** a stop-gap that needs no change from KDE. It puts Linux Hello's tiles over KDE's lock screen and unlocks with the PIN. It works in a test machine but is not fit to ship, because it covers KDE's clock and leans on KDE files that may change in any release ([spike 0343](../spikes/0343-lock-screen-shell-package.md), a one-day experiment of 2026-11-29).
 - **Sent:** the request below, on 2026-12-22, as [KDE bug 530758](https://bugs.kde.org/show_bug.cgi?id=530758).
-- **Open:** KDE's answer, recorded under *Outcome* once it comes.
 
 ## The parts involved
 
@@ -81,15 +81,26 @@ The text below is written for KDE's Plasma developers, who do not know Linux Hel
 
 Under the maintainer's own name, as a wishlist report on KDE's bug tracker, bugs.kde.org, in the product plasmashell, component *Screen locking*: [bug 530758](https://bugs.kde.org/show_bug.cgi?id=530758). KDE has closed the older kscreenlocker product to new reports. The report's title is the bold first line of the request above.
 
-Two steps may follow:
+Two more steps were planned. Neither was taken, because KDE declined first:
 
-1. A short message in the Plasma developers' Matrix room that links the report and asks whether the shape is acceptable before anyone writes code. Not sent.
-2. If KDE agrees, merge requests on invent.kde.org: one for kscreenlocker (the descriptor, the start flag and the system list) and one for plasma-desktop (the `Loader` and the placeholder). Linux Hello writes them, following invariant 6 of the project: changes to other projects go to them as contributions, not into a fork.
+1. A short message in the Plasma developers' Matrix room that links the report and asks whether the shape is acceptable before anyone writes code.
+2. If KDE agreed, merge requests on invent.kde.org: one for kscreenlocker (the descriptor, the start flag and the system list) and one for plasma-desktop (the `Loader` and the placeholder). Linux Hello writes them, following invariant 6 of the project: changes to other projects go to them as contributions, not into a fork.
 
 ## Outcome
 
-Filled in when KDE answers: the link to the report or discussion, the date, what KDE said, and what Linux Hello does next. Until then the lock screen shows the module's text through the `kde` service (point 7 of ADR-0016's amendment of 2026-11-21), and the work of putting the Auth Prompt into the slot ([linux-hello#321](https://github.com/LinuxHello/linux-hello/issues/321)) waits for this.
+**KDE declined the request on 2026-12-26** and closed the report as "won't fix" ([KDE bug 530758](https://bugs.kde.org/show_bug.cgi?id=530758)). A KDE developer gave these reasons and suggestions there:
 
-| Date | Where | What KDE said | What follows |
-| :-- | :-- | :-- | :-- |
-| 2026-12-22 | [KDE bug 530758](https://bugs.kde.org/show_bug.cgi?id=530758) | No answer yet | The Lead watches the report |
+- **Why not.** The lock screen is one of the most security-sensitive parts of the desktop, and KDE does not plan to let other programs change its QML code. A slot would also be a way in for malware, and for faulty parts that break the lock screen. KDE says both risks are real, not theoretical.
+- **What KDE offers instead.** Linux Hello may submit its QML code to KDE, where it goes through KDE's own code review.
+- **What else to think of.** Other KDE programs also ask questions through PAM, and would need changes of their own: Plasma's login manager, and the window that asks for a password when a program needs administrator rights (`polkit-kde-agent-1`).
+
+**What this changes.** The tiles of the Auth Prompt cannot be added to KDE's lock screen from a Linux Hello package. The work that waited for the slot ([linux-hello#321](https://github.com/LinuxHello/linux-hello/issues/321)) cannot be done as it was described.
+
+**What stays the same.** The lock screen shows the text of `pam_linuxhello` through KDE's password service `kde`, and unlocks as before. That was the arrangement until KDE shipped the slot (point 7 of the amendment of 2026-11-21 to [ADR-0016](../adr/0016-prompt-hosts.md)).
+
+**What is open.** Whether to keep the text and offer KDE small general improvements, to submit the tiles to KDE, or to ship a layer of our own over KDE's lock screen. The maintainer decides in [linux-hello#768](https://github.com/LinuxHello/linux-hello/issues/768); ADR-0016 is amended after that.
+
+| Date | What happened |
+| :-- | :-- |
+| 2026-12-22 | The request was sent as KDE bug 530758 |
+| 2026-12-26 | KDE declined it |
