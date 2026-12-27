@@ -14,7 +14,7 @@ date: 2026-11-22
 
 ## Status
 
-Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*.
+Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments are proposed, 2026-12-27, and wait for the maintainer to accept them: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)).
 
 ## Context
 
@@ -187,3 +187,60 @@ Tests the code will name: `the_passkey_list_opens_only_after_the_pin`, `a_wrong_
 **Easier:** the person sees what the computer holds, can clean up after a test or an old account, and keeps the other passkeys.
 
 **Harder:** three members that cannot be taken back; the settings page learns account names for as long as the list is open; deleting the only way into an account becomes possible with one PIN and two clicks.
+
+## Amendment 2026-12-27 (proposed): deleting a finger or the face needs the PIN
+
+The maintainer decided the goal on 2026-12-27, in the walk through the use cases ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)). The shape of the calls below waits for his acceptance.
+
+Points 2 and 3 let `DeleteFingerprint` and `DeleteFace` work without a PIN, because removing a way in cannot let anyone in. That is still true, but it left out mischief: somebody who sits down at an unlocked computer can remove the owner's fingers and face. The settings page now asks for the PIN before it deletes. Another program of the same user can still call the Agent, the Linux Hello system service, directly. So the Agent has to ask too.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. The two calls take a prompt, and the Agent checks the PIN first** (proposed) | One rule for adding and for deleting; no way around it through the Agent | The form of two calls changes; a settings page of an older version can no longer delete |
+| B. Two new calls beside the old ones, which then refuse | The old names keep their form | Two names that do nothing, for ever |
+| C. Only the page asks | Nothing to change | Any program of the user deletes without the PIN |
+
+**Option A,** in these parts:
+
+1. **`DeleteFingerprint(s prompt_id, s finger)`** and **`DeleteFace(s prompt_id)`** replace the forms of points 2 and 3. On a prompt that the caller opened for itself, the Agent waits for the caller's PIN on the PIN socket and checks it, exactly as `EnrolFingerprint` does. A wrong PIN counts like any other, and nothing is deleted. The call returns at once and ends with the `Result` signal.
+2. **Changing the form is possible now,** because nothing has been released: the settings page, the setup wizard and the Agent come from the same build of the packages. A page of an older version gets an error, and nothing is deleted.
+3. **Somebody who forgot the PIN** uses the reset (point 5), which keeps fingers and the face, sets a new PIN and can then delete.
+4. **What Linux Hello cannot prevent.** fprintd, the service that reads fingerprint sensors, lets a person in the active session delete their own fingers without any check, with the command `fprintd-delete` or on KDE's Users page. For fingers this amendment therefore closes Linux Hello's own way only. A face can be deleted only through Linux Hello or by an administrator.
+
+Properties P-42 and P-51 in linux-hello's `docs/security/properties.md` say today that deleting needs no PIN. They change with the code.
+
+Tests the code will name: `deleting_a_finger_asks_for_the_pin_first`, `deleting_the_face_asks_for_the_pin_first`, `a_wrong_pin_deletes_nothing_and_counts`.
+
+**Easier:** a prank at an unlocked computer cannot take a person's face away.
+
+**Harder:** one more PIN entry for each deletion.
+
+## Amendment 2026-12-27, second part (proposed): the account password ends a PIN lock early, once
+
+After several wrong PINs the Agent locks the PIN for some minutes, longer each time. The account password, the finger and the face still work. Whoever wants the PIN back sooner has one way today, the reset, and that deletes their passkeys. A colleague's prank can therefore cost the owner a long wait or their passkeys ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)).
+
+**What there is to weigh.** The PIN opens the passkeys; the account password does not. If the account password could end every lock, somebody who knows it could try three PINs, end the lock and try three more, without limit. A program could do that by itself. The number of times must therefore be limited.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. The account password ends a lock early, once until the right PIN was entered** (proposed) | The owner is back at once after a prank; an attacker with the account password gains three guesses and no more | A second prank before the owner has used the PIN has to be waited out |
+| B. As often as the person likes | Simplest to explain | Unlimited guesses at the PIN for whoever knows the account password |
+| C. As today | Nothing to build | Wait, or lose the passkeys |
+
+**Option A,** in these parts:
+
+1. **`EndPinLock(s prompt_id)`** on `io.github.LinuxHello.Agent1`. On a prompt that the caller opened for its own user, the Agent asks polkit, the service that decides whether a program may do a privileged action, for the action `io.github.LinuxHello.end-pin-lock` with the default `auth_self`. KDE then asks for the account password, as it does for the reset; the Agent never sees it. The call returns at once and ends with the `Result` signal.
+2. **What it does:** the same as if the time had run out. The person gets the tries that follow a lock. The number of locks so far is kept, so the next lock is as long as it would have been anyway.
+3. **Once.** After it was used, it is refused with `LimitReached` until the right PIN has been entered. The Agent stores this with its count of wrong PINs, so a restart does not bring it back.
+4. **When the PIN is not locked** the call is `InvalidArgument`, and the account password is not asked for.
+5. **The TPM's own limit stays as it is.** The TPM, the chip that holds the keys, counts wrong PINs itself, and nothing here resets that count.
+6. **Root** may call it for any user on a prompt it opened, as for the reset, and the limit of point 3 does not apply to root, who can change the Agent's files in any case.
+7. **The audit log** records that a lock was ended early, and for which user.
+
+Left out here: telling the owner at the next sign-in that somebody typed wrong PINs. It needs a design of its own.
+
+Tests the code will name: `ending_a_pin_lock_needs_the_account_password`, `a_pin_lock_is_ended_early_only_once_until_the_right_pin`, `ending_a_lock_keeps_the_length_of_the_next_one`, `a_restart_does_not_give_the_early_end_back`.
+
+**Easier:** a prank costs the owner one password entry.
+
+**Harder:** one more call and one more polkit action that cannot be taken back once they are released; three more guesses for whoever knows the account password.
