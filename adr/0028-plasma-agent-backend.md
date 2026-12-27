@@ -14,7 +14,7 @@ date: 2026-11-22
 
 ## Status
 
-Accepted, 2026-11-22, on the maintainer's decision the same day (proposed 2026-11-22). The spike of point 1 ran first (see *Spike result*): option A needs a third module that is allowed `unsafe` code, and the maintainer allowed one, holding only the cxx-qt bridge declaration, as invariant 4 of `linux-hello`'s AGENTS.md requires. For [linux-hello#338](https://github.com/LinuxHello/linux-hello/issues/338). Amendment accepted 2026-11-22 on the maintainer's standing approval of the lead's recommendations: the greeter (see *Amendment 2026-11-22*). Amended 2026-12-24 (accepted): the setup wizard is a program of its own (see *Amendment 2026-12-24*). Amendment proposed 2026-12-27: the settings page becomes a category with one page per subject (see *Amendment 2026-12-27*).
+Accepted, 2026-11-22, on the maintainer's decision the same day (proposed 2026-11-22). The spike of point 1 ran first (see *Spike result*): option A needs a third module that is allowed `unsafe` code, and the maintainer allowed one, holding only the cxx-qt bridge declaration, as invariant 4 of `linux-hello`'s AGENTS.md requires. For [linux-hello#338](https://github.com/LinuxHello/linux-hello/issues/338). Amendment accepted 2026-11-22 on the maintainer's standing approval of the lead's recommendations: the greeter (see *Amendment 2026-11-22*). Amended 2026-12-24 (accepted): the setup wizard is a program of its own (see *Amendment 2026-12-24*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and not built yet: the settings page becomes a category with one page per subject (see *Amendment 2026-12-27*).
 
 ## Context
 
@@ -92,7 +92,7 @@ Linux Hello does nothing for a person until they have a PIN, so the first run ne
 
 **Easier:** a person who installs Linux Hello is led to a working state without a terminal. **Harder:** one window more that must stay in step with the settings page.
 
-### Amendment 2026-12-27 (proposed): one settings page per subject
+### Amendment 2026-12-27 (accepted): one settings page per subject
 
 Everything about Linux Hello is on one page in KDE's System Settings today: the state, the PIN, the fingers, the face, the passkeys and a table. The maintainer found it too long and without order when walking through it ([linux-hello#786](https://github.com/LinuxHello/linux-hello/issues/786)). It becomes a category, "Linux Hello" under *System*, with one short page per subject. The amendment of 2026-11-29 speaks of one page and one plugin, so this one says how several are built.
 
