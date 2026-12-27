@@ -48,7 +48,7 @@ This is why the Agent asks fprintd over D-Bus to check a finger, and why the Kee
 
 If an upstream project needs a change for Linux Hello, the change is offered to that project as a contribution. Linux Hello keeps no private fork and no patched copy. The reason is that a fork has to be kept in step with every upstream release, and the licence duties of a modified copy fall on whoever ships it.
 
-**Linux Hello asks, but does not wait** (the maintainer's rule of 2026-12-22). Another project may take months to answer, or say no. So with each request Linux Hello also fills the gap itself, in its own code, and writes down what replaces that part once upstream has the change. For example, KDE has been asked for a place in its lock screen where Linux Hello's prompt can sit. Until KDE has one, `pam_linuxhello` runs inside KDE's password service and its question appears there as text ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-11-21, point 7).
+**Linux Hello asks, but does not wait** (the maintainer's rule of 2026-12-22). Another project may take months to answer, or say no. So with each request Linux Hello also fills the gap itself, in its own code, and writes down what replaces that part once upstream has the change. For example, Linux Hello asked KDE for a place in its lock screen where Linux Hello's prompt can sit. Meanwhile `pam_linuxhello` ran inside KDE's password service, with its question shown there as text. When KDE said no, unlocking already worked, and that arrangement stayed ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-12-27).
 
 Filling the gap does not lift any other rule: no fork is shipped, and a part that would change a security promise needs an accepted ADR first.
 

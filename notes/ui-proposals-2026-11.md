@@ -77,7 +77,7 @@ The three images below are the lock-screen proposals A to C, in the same nine st
 
 ![Lock proposal C, chosen: the shared method tiles in a slot of KDE's lock screen, live from the moment the screen appears](ui-proposals-2026-11/lock-c.png)
 
-What to notice: A works today but keeps KDE's "Password" label and shows plain text; C looks like login proposal B and D's method tiles but needs KDE to add the slot. The maintainer chose C as the goal and A until then.
+What to notice: A works today but keeps KDE's "Password" label and shows plain text; C looks like login proposal B and D's method tiles but needs KDE to add the slot. The maintainer chose C as the goal and A until then. KDE has since declined the slot, and on 2026-12-27 A became the design ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of that date).
 
 ### System Settings
 
@@ -107,7 +107,7 @@ What follows from the choice:
 
 - **ADR-0016 is amended.** Login D replaces its decision 3 (an own SDDM theme), and lock C replaces its decision 2 (KDE's stock services on Plasma 6.8, with the slot only as a later proposal to KDE). The [amendment of 2026-11-21](../adr/0016-prompt-hosts.md) records both.
 - **Login D first needs a spike**: the [spike brief](../spikes/0311-greetd-greeter.md), tracked in [linux-hello#311](https://github.com/LinuxHello/linux-hello/issues/311), asks whether a QML greeter under greetd signs a person in with `pam_linuxhello` to Plasma and another desktop and shows every question and message with its kind.
-- **Until KDE ships the slot, the lock screen uses proposal A** (the maintainer's decision of 2026-11-22): `pam_linuxhello` in KDE's `kde` password service, on Plasma 6.6 and 6.8. Open: how KDE's own fingerprint and face services are kept off the sensor and camera on 6.8 (open question 7).
+- **The lock screen uses proposal A** (the maintainer's decisions of 2026-11-22, until KDE ships the slot, and of 2026-12-27, for good): `pam_linuxhello` in KDE's `kde` password service, on Plasma 6.6 and 6.8. Open: how KDE's own fingerprint and face services are kept off the sensor and camera on 6.8 (open question 7).
 - **Settings A depends on open question 10**: the new Agent calls for fingerprint and face enrolment, the PIN state and the reset.
 - **Not done yet:** the ADR for the `plasma` container that records these choices, and the changes to `workspace.dsl` and section 8 that follow.
 

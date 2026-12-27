@@ -14,7 +14,7 @@ date: 2026-11-08
 
 ## Status
 
-Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*). Amendment accepted 2026-12-26, on the maintainer's decision the same day (option A on [linux-hello#766](https://github.com/LinuxHello/linux-hello/issues/766)): SDDM gets PAM lines of its own, which correct point 2 (see *Amendment 2026-12-26*).
+Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*). Amendment accepted 2026-12-26, on the maintainer's decision the same day (option A on [linux-hello#766](https://github.com/LinuxHello/linux-hello/issues/766)): SDDM gets PAM lines of its own, which correct point 2 (see *Amendment 2026-12-26*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#768](https://github.com/LinuxHello/linux-hello/issues/768)): the lock screen keeps the PAM module's text, and the slot is no longer a goal (see *Amendment 2026-12-27*).
 
 ## Context
 
@@ -107,6 +107,27 @@ Linux Hello's login screen, the Linux Hello Greeter, runs under greetd as an acc
 Point 2 of the amendment of 2026-11-21 says that `pam_linuxhello` still works in SDDM "through the shipped `login` PAM lines". That was wrong in two ways. The `login` lines go into the file of the text console, which SDDM does not read. And in SDDM's own file those lines would make it refuse the account password, because SDDM gives every question the text that was typed before.
 
 SDDM gets lines of its own instead, which try the account password first. [ADR-0023](0023-pam-module-and-login-failure.md), third part of the amendment of 2026-12-26, has the lines and the reasons. The rest of point 2 stays: SDDM gets no Linux Hello theme and shows none of its messages. For the Plasma Login Manager nothing is shipped and nothing has been tested, so it takes the account password only.
+
+### Amendment 2026-12-27 (accepted): the lock screen keeps the module's text
+
+The amendment of 2026-11-21 made it a goal that KDE's lock screen shows Linux Hello's live tiles, one per sign-in method, in a *slot*: a place KDE would add for another program's part. KDE declined on 2026-12-26 ([KDE bug 530758](https://bugs.kde.org/show_bug.cgi?id=530758)): for security it does not let other programs add code to its lock screen. It invited Linux Hello to submit code to KDE for review instead ([KDE's answer](../notes/kde-lock-screen-slot-proposal.md#outcome)).
+
+Today the lock screen unlocks with the PIN and the finger. It shows Linux Hello as text: `pam_linuxhello` sits in KDE's password service `kde`, and KDE prints the module's lines.
+
+| Option | For | Against |
+| :-- | :-- | :-- |
+| **A. Keep the text, and offer KDE general fixes** | Works today; each fix is small enough to review and helps every unlock method | No live tiles on the lock screen |
+| B. Submit the tiles themselves to KDE | One look at login and unlock, if KDE accepts | KDE would carry code that only Linux Hello uses, so another no is likely (an estimate) |
+| C. Ship a layer of our own over KDE's lock screen | Tiles soon | It covers KDE's clock, any Plasma release can break it ([spike 0343](../spikes/0343-lock-screen-shell-package.md)), and it is what KDE just declined |
+
+**Decision: option A.**
+
+1. **The slot is no longer a goal.** This replaces point 3 of the amendment of 2026-11-21, and the parts of points 5 and 6 about the lock screen's slot.
+2. **The arrangement of point 7 is now the design, not a stop-gap:** `pam_linuxhello` runs every method in the `kde` service, and the lock screen shows the module's text. What point 7 says about KDE's own fingerprint and face services on Plasma 6.8 still holds.
+3. **Linux Hello ships nothing that draws on the lock screen:** no lock screen of its own (point 4 stays) and no layer over KDE's.
+4. **Linux Hello offers KDE fixes that help every unlock method.** The first two are in [the note about KDE](../notes/kde-lock-screen-slot-proposal.md#what-linux-hello-offers-kde-instead). Nothing in Linux Hello waits for them. Each is sent only after the maintainer has approved its text.
+
+**Consequences of the amendment.** *Easier:* nothing on the lock screen depends on KDE's internal files, and there is one component less to build. *Harder:* two of the [user-experience requirements](../arc42/08-user-experience.md) are given up on the lock screen: always showing which method is active (UX1), and looking the same as the login screen (UX5). What a person learns there is only what the module can say in a line of text. `workspace.dsl` and [section 5](../arc42/05-building-block-view.md) lose the component `Lock Screen Prompt`.
 
 ## Consequences
 

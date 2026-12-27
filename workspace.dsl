@@ -55,7 +55,6 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
             plasma = container "Plasma Integration" "Prompts, greeter and lock-screen integration, enrolment and settings" "Rust/cxx-qt, QML, KCM" {
                 authPrompt = component "Auth Prompt QML Component" "Shared method indicator and switcher; renders Agent auth state (UX1-UX5). One QML module in the system QML directory, imported by every host below (spike 0009)" "QML"
                 agentLink = component "Agent Link" "The QML plugin io.github.LinuxHello.AgentLink: follows a prompt over the Agent's D-Bus interface (Ping, WatchPrompts, Subscribe, GetState and the state signals) and hands the Auth Prompt its state; Rust with cxx-qt, one bridge module allowed unsafe code (ADR-0028)" "Rust, cxx-qt"
-                lockPrompt = component "Lock Screen Prompt" "Linux Hello's shared prompt in a slot of KDE's lock screen, showing the live state of every method. Needs KDE to add the slot; until then the lock screen shows only the PAM module's text. Talks only to the Agent through the shared prompt; runs no command (ADR-0016, amendment of 2026-11-21). Not built" "QML"
                 promptUi = component "Prompt UI" "In-session presence, verification and credential/provider-choice dialogs, outside the calling app. Shows the relying-party id from the request and labels from the Credential Index, never client text; program linuxhello-prompt, a confined process (own AppArmor profile, not dumpable) that only the Agent starts, as linuxhello-prompt@<uid>.service (ADR-0034); a click is never a verification (spike 0120, ADR-0020)" "Rust, QML"
                 greeter = component "Linux Hello Greeter" "Linux Hello's own login screen: the program linuxhello-greeter, run by greetd under cage. It shows every PAM question and line with its kind, lists the installed desktops from the session files and starts the chosen one through greetd. Talks to greetd's socket through the Greetd object of the Agent Link plugin, and to the Agent only to ask whether it runs; runs no command (ADR-0016, amendment of 2026-11-21; ADR-0028, amendment of 2026-11-22)" "QML, Rust"
                 kcm = component "Linux Hello Settings Module" "Own settings page next to Users in System Settings (kcm_users has no extension point, spike 0010): methods, policy (UX7a)" "KCM, QML"
@@ -120,14 +119,12 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
         browsers -> relyingParties "WebAuthn ceremonies" "HTTPS"
         uhid -> ctapHelper "Delivers CTAP2 reports" "/dev/uhid"
         greetd -> linuxPam "Authenticates via" "PAM"
-        lockScreen -> linuxPam "Authenticates via the kde service, where pam_linuxhello runs every method; shows the module's text until KDE ships the slot, on Plasma 6.6 and 6.8 (ADR-0016, amendment of 2026-11-21, point 7)" "PAM"
+        lockScreen -> linuxPam "Authenticates via the kde service, where pam_linuxhello runs every method; shows the module's text, on Plasma 6.6 and 6.8 (ADR-0016, amendment of 2026-12-27)" "PAM"
 
         # KDE integration
         greetd -> greeter "Starts the greeter; passes each PAM question and line with its kind" "greetd IPC, unix socket"
         greeter -> greetd "Answers PAM questions, starts the chosen desktop" "greetd IPC, unix socket"
         greeter -> authPrompt "Embeds"
-        lockScreen -> lockPrompt "Shows in a slot of its lock screen; needs a change in KDE" "QML"
-        lockPrompt -> authPrompt "Embeds"
         promptUi -> authPrompt "Embeds"
         authPrompt -> agentLink "Reads the state of the prompt it shows"
         agentLink -> dbusApi "Watches for and subscribes to prompts, reads their state, over the system bus (ADR-0014, ADR-0028)" "D-Bus"

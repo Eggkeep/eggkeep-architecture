@@ -31,7 +31,7 @@ The requirements are numbered UX1 to UX8 so that other notes can refer to them. 
 | UX7 | Fingerprint setup reuses KDE's own fingerprint window on its Users settings page, linked from Linux Hello's settings. | System Settings |
 | UX8 | The first-run setup asks for the PIN first, because it is the root of trust, then offers face and fingerprint. | The setup wizard |
 
-Three of these cannot be met everywhere in version 1.0. UX1 and UX5 do not hold on the lock screen, which shows only the PAM module's text until KDE offers a place for Linux Hello's prompt ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-11-21). UX6 is without a live camera picture in 1.0, as explained below.
+Three of these cannot be met everywhere in version 1.0. UX1 and UX5 do not hold on the lock screen, which shows only the PAM module's text. That is not a matter of time: KDE does not let other programs add parts to its lock screen, so Linux Hello gave up both requirements there ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-12-27). UX6 is without a live camera picture in 1.0, as explained below.
 
 ## The design these requirements force
 
