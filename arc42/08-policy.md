@@ -7,7 +7,7 @@ owner: "@atterdag"
 concepts: [policy, routing-policy, windows-hello-for-business, arc42]
 tags: [architecture, arc42, policy]
 sources: ["08-crosscutting-concepts.md", "12-glossary.md", "../adr/0014-agent-bus.md", "../adr/0018-user-policy-layer.md", "../adr/0023-pam-module-and-login-failure.md", "https://github.com/LinuxHello/linux-hello/blob/main/docs/architecture/policy-semantics.md", "https://github.com/LinuxHello/linux-hello/blob/main/policy/policy.example.toml"]
-date: 2026-12-23
+date: 2026-12-27
 ---
 
 # 8. Crosscutting concepts: policy
@@ -34,7 +34,7 @@ The *prompt level* says how much the user must do for a website: `none` (the unl
 
 The rules come in three layers, applied in this order:
 
-1. **Built-in defaults**, in the Agent. For example: a PIN of at least six characters with digits; five wrong PINs lock the user for 15 minutes; every website's passkey is kept in the TPM.
+1. **Built-in defaults**, in the Agent. For example: a PIN of at least six characters with digits; five wrong PINs lock the user's PIN for 3 minutes; every website's passkey is kept in the TPM.
 2. **The user's layer**, for the user's own choices. The Agent keeps it in `/var/lib/linuxhello/users/<uid>/policy.toml`, and the user changes it through the Agent's D-Bus calls `GetUserPolicy` and `SetUserPolicy`, from the settings page or, later, with `linuxhello-ctl policy edit`. It can only make a default stricter, never weaker ([ADR-0018](../adr/0018-user-policy-layer.md)). The file is not in the user's home directory, because then any program of the user could change it, and the Agent would have to read home directories.
 3. **The administrator's layer**, in `/etc/linuxhello/policy.d/*.toml`, owned by root and readable by all. A setting there wins over the user's, and the settings page shows it greyed out as "Managed by your organisation". Later a device-management system could deliver these files, as Intune does for Windows.
 
@@ -49,12 +49,16 @@ When two of the administrator's files disagree, the stricter value wins.
 | PIN | `min_length`, `max_length` | Shortest and longest PIN | Minimum and maximum PIN length |
 | PIN | `digits`, `lowercase`, `uppercase`, `special` | Whether each kind of character is `required`, `allowed` or `disallowed` | Digits, lowercase, uppercase and special characters |
 | PIN | `history`, `expiry_days` | How many earlier PINs may not be reused; after how many days the PIN must change | History, expiration |
-| PIN | `lockout_attempts`, `lockout_minutes` | How many wrong PINs lock the user, and for how long. These set the Agent's own count per user; Linux Hello never changes the TPM's own limits, which are shared by all users | The TPM's protection against guessing |
+| PIN | `lockout_attempts`, `lockout_minutes` | How many wrong PINs lock the user, and how long the first lockout lasts; later ones are longer (below). These set the Agent's own count per user; Linux Hello never changes the TPM's own limits, which are shared by all users | The TPM's protection against guessing |
 | Methods | `biometrics_allowed` | Whether fingerprint and face may be used at all | Allow use of biometrics |
 | Methods | `face_requires_ir` | Only a face seen by an infrared camera counts, which a photograph cannot fool as easily. The face helper asks Howdy's camera for its picture formats and does not start Howdy when none is greyscale ([ADR-0023](../adr/0023-pam-module-and-login-failure.md), amendment of 2026-12-04) | Enhanced anti-spoofing |
 | Methods | `require_hardware_tpm` | Refuse a TPM emulated in software | Use a hardware security device |
 | Context | `methods`, `factors`, `reverify_after` | Per situation: which methods are allowed, how many must succeed, and after how long the user must prove who they are again | None; Linux Hello's own addition |
 | Website | `provider`, `prompt`, `factors`, `require_second_credential` | Per website or group of websites: the key store (`tpm`, `keepassxc` or `any`), the prompt level, how many methods must succeed, and whether to remind the person, when a passkey is made, to make a second one elsewhere so that a lost one can be replaced. The passkey window shows the reminder; Linux Hello cannot check whether a second passkey exists ([ADR-0018](../adr/0018-user-policy-layer.md), amendment of 2026-12-23) | None; Linux Hello's own addition |
+
+**How long a PIN lockout lasts.** A person who mistypes should wait only a little, and somebody who keeps guessing should soon wait long. So the lockouts grow. By default the first one comes after five wrong PINs and lasts 3 minutes. After it, three more wrong PINs are enough for the next one. The lockouts last 3, 5, 10 and 15 minutes and then double each time, up to a day. The right PIN starts the count again: five tries, and 3 minutes. For example, somebody who only guesses gets 14 tries in the first 33 minutes. During a lockout the account password still works, and so do the finger and the face where they are allowed. `lockout_minutes` is the length of the first lockout; when an administrator sets another length than 3 minutes, it doubles from the start. The maintainer chose these steps on 2026-12-27 ([linux-hello#791](https://github.com/LinuxHello/linux-hello/issues/791)).
+
+*State:* the growing lockouts are built and tested with a first length of 15 minutes that doubles each time, and five tries before every lockout. The shorter steps and the three tries are written on a branch of linux-hello and not merged yet.
 
 ## An example
 

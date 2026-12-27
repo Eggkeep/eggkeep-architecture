@@ -7,7 +7,7 @@ owner: "@atterdag"
 concepts: [user-experience, prompts, enrolment, pin, arc42]
 tags: [architecture, arc42, ux]
 sources: ["08-crosscutting-concepts.md", "12-glossary.md", "../adr/0003-destructive-reset.md", "../adr/0014-agent-bus.md", "../adr/0015-face-capture-and-enrolment.md", "../adr/0016-prompt-hosts.md", "../adr/0023-pam-module-and-login-failure.md", "../spikes/0007-pam-dbus-method-state.md", "../spikes/0008-howdy-interface.md", "../spikes/0009-plasma-prompt-component.md", "../spikes/0010-kcm-users-extension-point.md", "../spikes/0012-camera-rgb-ir-concurrent.md"]
-date: 2026-12-23
+date: 2026-12-27
 ---
 
 # 8. Crosscutting concepts: user experience
@@ -25,7 +25,7 @@ The requirements are numbered UX1 to UX8 so that other notes can refer to them. 
 | UX1 | The user always sees which method is active: the face (the camera is scanning), the fingerprint (touch the sensor) or the PIN (the field has focus). | Every prompt |
 | UX2 | The user can switch to another method at any prompt ("Sign-in options"), and the PIN is always offered. | Every prompt |
 | UX3 | Face and fingerprint run at the same time, and the first match wins. The user never waits for one method to time out before the next starts. | Every prompt |
-| UX4 | Failures are explained ("Face not recognised: try again or use the PIN"), and so is a lockout ("PIN locked for 15 min"). | Every prompt |
+| UX4 | Failures are explained ("Face not recognised: try again or use the PIN"), and so is a lockout ("PIN locked for 3 min"). | Every prompt |
 | UX5 | The prompt looks and behaves the same on the login screen, the lock screen and in the Prompt UI. | Login screen, lock screen, Prompt UI |
 | UX6 | Face setup is guided: a camera picture, guided capture, an immediate recognition test, and a way to record again or delete. | System Settings |
 | UX7 | Fingerprint setup reuses KDE's own fingerprint window on its Users settings page, linked from Linux Hello's settings. | System Settings |
@@ -75,7 +75,7 @@ The same settings page has a "Change PIN" entry:
 - The user types the current PIN, then the new one twice. The TPM changes the root key's authorisation in place, so every passkey survives.
 - The PIN rules, such as the minimum length or whether letters are allowed, are shown before the user types and checked while they type.
 - "I forgot my PIN" leads to the reset, with a clear warning that the passkeys kept in the TPM will be deleted ([ADR-0003](../adr/0003-destructive-reset.md), [trust chain](08-trust-chain.md)).
-- A lockout is shown ("PIN locked for 15 min"). It comes from the Agent's own count of wrong PINs per user, which stops a user before the TPM's shared counter is reached.
+- A lockout is shown ("PIN locked for 3 min"). It comes from the Agent's own count of wrong PINs per user, which stops a user before the TPM's shared counter is reached.
 
 *State:* the settings page is built, with sections for the PIN, the fingers, the face, the reset, the passkey file and where each method works. The PIN and the methods are tested in a virtual machine; the other sections are tested with a stand-in for the Agent. The setup wizard is built ([ADR-0028](../adr/0028-plasma-agent-backend.md), amendment of 2026-12-24).
 
