@@ -14,7 +14,7 @@ date: 2026-11-22
 
 ## Status
 
-Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments are proposed, 2026-12-27, and wait for the maintainer to accept them: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)).
+Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and not built yet: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)).
 
 ## Context
 
@@ -188,15 +188,15 @@ Tests the code will name: `the_passkey_list_opens_only_after_the_pin`, `a_wrong_
 
 **Harder:** three members that cannot be taken back; the settings page learns account names for as long as the list is open; deleting the only way into an account becomes possible with one PIN and two clicks.
 
-## Amendment 2026-12-27 (proposed): deleting a finger or the face needs the PIN
+## Amendment 2026-12-27 (accepted): deleting a finger or the face needs the PIN
 
-The maintainer decided the goal on 2026-12-27, in the walk through the use cases ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)). The shape of the calls below waits for his acceptance.
+The maintainer decided the goal on 2026-12-27, in the walk through the use cases ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)). The maintainer accepted the shape of the calls below the same day ([linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)).
 
 Points 2 and 3 let `DeleteFingerprint` and `DeleteFace` work without a PIN, because removing a way in cannot let anyone in. That is still true, but it left out mischief: somebody who sits down at an unlocked computer can remove the owner's fingers and face. The settings page now asks for the PIN before it deletes. Another program of the same user can still call the Agent, the Linux Hello system service, directly. So the Agent has to ask too.
 
 | Option | Pros | Cons |
 | :-- | :-- | :-- |
-| **A. The two calls take a prompt, and the Agent checks the PIN first** (proposed) | One rule for adding and for deleting; no way around it through the Agent | The form of two calls changes; a settings page of an older version can no longer delete |
+| **A. The two calls take a prompt, and the Agent checks the PIN first** (chosen) | One rule for adding and for deleting; no way around it through the Agent | The form of two calls changes; a settings page of an older version can no longer delete |
 | B. Two new calls beside the old ones, which then refuse | The old names keep their form | Two names that do nothing, for ever |
 | C. Only the page asks | Nothing to change | Any program of the user deletes without the PIN |
 
@@ -215,7 +215,7 @@ Tests the code will name: `deleting_a_finger_asks_for_the_pin_first`, `deleting_
 
 **Harder:** one more PIN entry for each deletion.
 
-## Amendment 2026-12-27, second part (proposed): the account password ends a PIN lock early, once
+## Amendment 2026-12-27, second part (accepted): the account password ends a PIN lock early, once
 
 After several wrong PINs the Agent locks the PIN for some minutes, longer each time. The account password, the finger and the face still work. Whoever wants the PIN back sooner has one way today, the reset, and that deletes their passkeys. A colleague's prank can therefore cost the owner a long wait or their passkeys ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)).
 
@@ -223,7 +223,7 @@ After several wrong PINs the Agent locks the PIN for some minutes, longer each t
 
 | Option | Pros | Cons |
 | :-- | :-- | :-- |
-| **A. The account password ends a lock early, once until the right PIN was entered** (proposed) | The owner is back at once after a prank; an attacker with the account password gains three guesses and no more | A second prank before the owner has used the PIN has to be waited out |
+| **A. The account password ends a lock early, once until the right PIN was entered** (chosen) | The owner is back at once after a prank; an attacker with the account password gains three guesses and no more | A second prank before the owner has used the PIN has to be waited out |
 | B. As often as the person likes | Simplest to explain | Unlimited guesses at the PIN for whoever knows the account password |
 | C. As today | Nothing to build | Wait, or lose the passkeys |
 

@@ -14,7 +14,7 @@ date: 2026-11-08
 
 ## Status
 
-Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Two amendments are proposed, 2026-12-27, and wait for the maintainer to accept them: a picture of the person before the recording, which the maintainer chose the same day (option A on [linux-hello#785](https://github.com/LinuxHello/linux-hello/issues/785); see *Amendment 2026-12-27*), and Linux Hello installing Howdy for a person who asks for it ([linux-hello#784](https://github.com/LinuxHello/linux-hello/issues/784); see *Amendment 2026-12-27, second part*).
+Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)): a picture of the person before the recording, which the maintainer chose the same day (option A on [linux-hello#785](https://github.com/LinuxHello/linux-hello/issues/785); see *Amendment 2026-12-27*), and Linux Hello installing Howdy for a person who asks for it ([linux-hello#784](https://github.com/LinuxHello/linux-hello/issues/784); see *Amendment 2026-12-27, second part*).
 
 ## Context
 
@@ -43,7 +43,7 @@ Constraint C1 ([section 2](../arc42/02-constraints.md)) says reuse upstream and 
 - **Contract.** The subprocess contract (exit codes, the CLI arguments, the model directory) is written down in a test that runs against the pinned Howdy version, so a change shows up in CI and not in the field.
 - **Later.** Option C is the route to a preview: open a Howdy issue or pull request for detection results once the first release has shown whether the missing preview matters. Option B is not planned. Either needs a new ADR that supersedes this one.
 
-### Amendment 2026-12-27 (proposed): a picture before the recording
+### Amendment 2026-12-27 (accepted): a picture before the recording
 
 When a person records their face, Linux Hello shows only the sentence "Look straight at the camera" while [Howdy](../arc42/12-glossary.md#howdy), the program that recognises faces, takes its pictures. The decision above left a live picture out of version 1.0 as of little use. The first recording with a real [infrared camera](../arc42/12-glossary.md#infrared-ir-camera) showed otherwise: nobody can see how they sit or where to look. This amendment adds a picture, but not during the recording.
 
@@ -70,7 +70,7 @@ A camera made for face sign-in has two sensors: an ordinary one for colour and a
 
 **Not tried yet:** which part of Qt shows the picture (its module Qt Multimedia is the candidate), how the window tells the colour sensor from the infrared one, and how long a camera needs between the two. The implementation brief answers these first.
 
-### Amendment 2026-12-27, second part (proposed): Linux Hello installs Howdy when asked
+### Amendment 2026-12-27, second part (accepted): Linux Hello installs Howdy when asked
 
 Howdy is not in Ubuntu's archive. Today a person has to find its download page, choose a file and install it in a terminal, and until now Linux Hello left that to them. The maintainer wants the face to come with the installation of Linux Hello. This part says under which conditions Linux Hello may install Howdy.
 
@@ -81,7 +81,7 @@ Howdy is not in Ubuntu's archive. Today a person has to find its download page, 
 
 | Option | Pros | Cons |
 | :-- | :-- | :-- |
-| **A. A command that installs one checked version when asked** (proposed) | One question instead of a search for a file; everybody runs the version that was tested | We follow Howdy's releases and update the version and the checksum |
+| **A. A command that installs one checked version when asked** (chosen) | One question instead of a search for a file; everybody runs the version that was tested | We follow Howdy's releases and update the version and the checksum |
 | B. Only explain how, as today | Nothing to keep up to date | Most people never get as far as the face |
 | C. Offer Howdy in our own package repository | `apt` does everything | We would be answerable for a package we did not build |
 
@@ -95,5 +95,5 @@ Howdy is not in Ubuntu's archive. Today a person has to find its download page, 
 
 - UX6a (RGB preview with IR-driven guidance) is not met in 1.0; [section 8](../arc42/08-crosscutting-concepts.md#user-experience) and the `Face Enrolment Module` and `Camera Stream Owner` components in [workspace.dsl](../workspace.dsl) must follow once accepted. The `Camera Stream Owner` stays only if a preview is built later.
 - Howdy's model files, root-only CLI and absence of liveness checks are its properties, not ours; the security view of the face method rests on them.
-- Once the amendments of 2026-12-27 are accepted: the setup wizard and the settings page need a Qt module for the camera picture, and each new Howdy release has to be tested and its checksum updated by hand.
+- With the amendments of 2026-12-27, which are not built yet: the setup wizard and the settings page need a Qt module for the camera picture, and each new Howdy release has to be tested and its checksum updated by hand.
 - Not verified: running `compare.py` as a non-root user, the model file permissions, and the Howdy polkit policies (spike 0008).

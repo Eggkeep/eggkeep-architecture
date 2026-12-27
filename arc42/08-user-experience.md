@@ -54,7 +54,7 @@ The login screen and the Prompt UI draw from that state through one shared QML c
 
 Howdy, the face-recognition program, gives no camera picture and no information about where it found a face ([spike 0008](../spikes/0008-howdy-interface.md)). In version 1.0 the face setup therefore shows guided text and the result of an immediate recognition test, not a live picture ([ADR-0015](../adr/0015-face-capture-and-enrolment.md)). While Howdy records, only Howdy holds the infrared camera.
 
-Proposed and not built: the person sees themselves in colour, with an outline for the head, before the recording, and the picture stops when the recording starts ([ADR-0015](../adr/0015-face-capture-and-enrolment.md), amendment of 2026-12-27).
+Decided and not built: the person sees themselves in colour, with an outline for the head, before the recording, and the picture stops when the recording starts ([ADR-0015](../adr/0015-face-capture-and-enrolment.md), amendment of 2026-12-27).
 
 A live picture is the target for a later version, as on Windows Hello. If it is built, these rules apply:
 
