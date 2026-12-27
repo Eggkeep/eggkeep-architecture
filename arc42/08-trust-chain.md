@@ -7,7 +7,7 @@ owner: "@atterdag"
 concepts: [trust-chain, pin, tpm, destructive-reset, arc42]
 tags: [architecture, arc42, security]
 sources: ["08-crosscutting-concepts.md", "12-glossary.md", "../adr/0003-destructive-reset.md", "../adr/0020-presence-and-verification.md", "../spikes/0011-tpm-root-key-change-auth.md", "https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#invariants"]
-date: 2026-12-23
+date: 2026-12-27
 ---
 
 # 8. Crosscutting concepts: the trust chain
@@ -24,7 +24,7 @@ The **PIN is the root**: it unlocks the user's keys in the TPM, the computer's s
 
 **The PIN.** When the user first sets up Linux Hello, the TPM creates a [root key](12-glossary.md#root-key) for that user, and the PIN becomes the key's [authorisation value](12-glossary.md#authorisation-value): the TPM uses the root key only when it is given the right PIN. Every passkey the TPM provider creates for that user hangs under the root key, so without the PIN none of them can be used. Because the TPM checks the PIN itself, no program can unlock the keys by setting a flag. Two counters limit guessing: the Agent counts wrong PINs per user and locks that user for a while, and the TPM has its own counter for the whole machine ([anti-hammering](12-glossary.md#anti-hammering)), which the Agent's counter stops a user from reaching. The PIN never leaves the computer.
 
-*Example:* a four-digit PIN sounds weak, but it is useless away from this computer's TPM, and after five wrong tries (the default) the Agent locks the user for 15 minutes ([policy](08-policy.md)).
+*Example:* a four-digit PIN sounds weak, but it is useless away from this computer's TPM, and after five wrong tries (the default) the Agent locks the user's PIN for 3 minutes, and longer each time after that ([policy, how long a PIN lockout lasts](08-policy.md#the-settings)).
 
 **A fingerprint or face.** fprintd, the Linux fingerprint service, and Howdy, the Linux face-recognition program, report a match to the Agent. The match confirms the user instead of the PIN, so the user can touch the sensor rather than type. It is never the root: if the sensor fails or is missing, the PIN is always offered. A match is a yes or no from a program, which the TPM cannot check by itself, and the design forbids turning it into a flag in the Agent's memory (invariant 1 of [linux-hello's AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#invariants)). [ADR-0029](../adr/0029-biometric-unlock-tpm-policy.md) ties it to the TPM: the root key gets a policy that a match can satisfy only after the PIN was entered since the machine started and before the next lock or logout, and only with a fresh signature by the Agent's own TPM key. A compromised Agent, fprintd or Howdy can still approve uses inside that window ([linux-hello#136](https://github.com/LinuxHello/linux-hello/issues/136)).
 
