@@ -43,7 +43,7 @@ Linux Hello is the missing third piece for the Linux desktop, starting with KDE 
 - **One check, everywhere.** The same fingerprint, face or PIN signs the user in to the computer, unlocks the screen, confirms `sudo`, and confirms a passkey on a website or in an app.
 - **The PIN is the root.** The PIN unlocks the user's keys in the TPM. Fingerprint and face are a quicker way to do the same, never a replacement for the PIN. The account password can only reset the PIN, and that reset deletes the keys ([trust chain](12-glossary.md#trust-chain)).
 - **The owner chooses where keys live.** For each website, a policy decides whether its passkey is kept in the TPM, where it can never leave the machine ([device-bound](12-glossary.md#device-bound-key)), or in KeePassXC, where it can be synced to other machines ([portable](12-glossary.md#portable-key)). Banks and work accounts can be held to the TPM; an administrator can set the rules for everyone.
-- **One look at every prompt.** The login screen, the lock screen and the passkey prompt show the same thing: which method is running, and how to switch to another.
+- **One look at every prompt that Linux Hello draws.** The login screen and the passkey prompt show the same thing: which method is running, and how to switch to another. The lock screen is KDE's own and shows Linux Hello only as text ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-12-27).
 
 ### How it works, in one paragraph
 
@@ -57,7 +57,7 @@ Linux Hello is **pre-alpha**. A [prototype](https://github.com/LinuxHello/linux-
 | :-- | :-- |
 | Built and tested | **Signing in to the computer:** the Agent runs fingerprint, face and PIN together, the [PAM](12-glossary.md#pam) module asks it at the login screen, the lock screen and `sudo`, and the account password stays available. **The PIN:** set, changed and checked through the [TPM](12-glossary.md#tpm-tpm-20), and reset when it is forgotten. **Passkeys:** the virtual security key, the TPM provider, the window that asks the user to confirm, and portable passkeys in a KeePassXC file. **What the user sees:** Linux Hello's own login screen and its page in System Settings. **The rules around it:** the policy, and an [AppArmor](12-glossary.md#apparmor) profile for each service and for the passkey window. |
 | Built, but not tried under real conditions | Passkeys on a real website: Firefox and Chromium make and use them in the test machines, on a small website made for the test. Everything that uses the TPM, on a hardware TPM: all runs used a software one. The face, in its present form, with a real infrared camera. |
-| Decided, not built | Linux Hello's prompt inside KDE's lock screen, which needs a change in KDE; until then the lock screen shows the PAM module's text. The rules for [Tetragon](12-glossary.md#tetragon), a monitor that watches the kernel, and the alert rules. |
+| Decided, not built | The rules for [Tetragon](12-glossary.md#tetragon), a monitor that watches the kernel, and the alert rules. |
 | Open | The questions listed in [section 11](11-risks-and-technical-debt.md). |
 
 The code is in the [linux-hello repository](https://github.com/LinuxHello/linux-hello); its README has a list of its own.
