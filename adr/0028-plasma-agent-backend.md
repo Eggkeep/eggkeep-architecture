@@ -14,7 +14,7 @@ date: 2026-11-22
 
 ## Status
 
-Accepted, 2026-11-22, on the maintainer's decision the same day (proposed 2026-11-22). The spike of point 1 ran first (see *Spike result*): option A needs a third module that is allowed `unsafe` code, and the maintainer allowed one, holding only the cxx-qt bridge declaration, as invariant 4 of `linux-hello`'s AGENTS.md requires. For [linux-hello#338](https://github.com/LinuxHello/linux-hello/issues/338). Amendment accepted 2026-11-22 on the maintainer's standing approval of the lead's recommendations: the greeter (see *Amendment 2026-11-22*). Amended 2026-12-24 (accepted): the setup wizard is a program of its own (see *Amendment 2026-12-24*).
+Accepted, 2026-11-22, on the maintainer's decision the same day (proposed 2026-11-22). The spike of point 1 ran first (see *Spike result*): option A needs a third module that is allowed `unsafe` code, and the maintainer allowed one, holding only the cxx-qt bridge declaration, as invariant 4 of `linux-hello`'s AGENTS.md requires. For [linux-hello#338](https://github.com/LinuxHello/linux-hello/issues/338). Amendment accepted 2026-11-22 on the maintainer's standing approval of the lead's recommendations: the greeter (see *Amendment 2026-11-22*). Amended 2026-12-24 (accepted): the setup wizard is a program of its own (see *Amendment 2026-12-24*). Amendment proposed 2026-12-27: the settings page becomes a category with one page per subject (see *Amendment 2026-12-27*).
 
 ## Context
 
@@ -91,6 +91,19 @@ Linux Hello does nothing for a person until they have a PIN, so the first run ne
 6. **Fingers are recorded in the wizard itself,** through the Agent ([ADR-0027](0027-settings-page-calls.md)), not on KDE's Users page as the first design had it: a finger recorded there would not ask for the PIN.
 
 **Easier:** a person who installs Linux Hello is led to a working state without a terminal. **Harder:** one window more that must stay in step with the settings page.
+
+### Amendment 2026-12-27 (proposed): one settings page per subject
+
+Everything about Linux Hello is on one page in KDE's System Settings today: the state, the PIN, the fingers, the face, the passkeys and a table. The maintainer found it too long and without order when walking through it ([linux-hello#786](https://github.com/LinuxHello/linux-hello/issues/786)). It becomes a category, "Linux Hello" under *System*, with one short page per subject. The amendment of 2026-11-29 speaks of one page and one plugin, so this one says how several are built.
+
+1. **One plugin per page.** System Settings knows a page by the file name of its plugin, so each page is a plugin of its own.
+2. **Still one C++ file.** All plugins are compiled from the same `kcm_linuxhello.cpp`, each with its own description and its own QML. The file only registers a page, and the review rule of 2026-11-29 stays.
+3. **The category is a file.** A small `.desktop` file in `/usr/share/systemsettings/categories/` creates it, and each page's description names it. KDE's own categories work the same way.
+4. **The overview keeps the name `kcm_linuxhello`.** Whatever opens the page today opens the overview afterwards. The names of the other pages begin with `kcm_linuxhello_`.
+
+This was tried with three empty pages in a virtual machine with Plasma 6.6.7. The category appeared under *System*, the pages came in the order we set, and the search found each page by its own words. Pages that talk to the Agent from there have not been tried.
+
+**Easier:** each page fits a window and has one subject, and the search leads to the right one. **Harder:** six plugins to build and package instead of one, and page names that people's shortcuts may come to rely on.
 
 ## Consequences
 
