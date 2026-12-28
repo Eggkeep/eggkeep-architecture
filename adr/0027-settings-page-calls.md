@@ -277,7 +277,7 @@ Tests the code will name: `a_round_opens_only_after_the_pin`, `in_an_open_round_
 
 ## Amendment 2026-12-28, second part: the account password ends a paused PIN once
 
-Status of this amendment: accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207), for [linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830). Not built. How often the account password may end the pause was put as a question of its own ([linux-hello#834](https://github.com/LinuxHello/linux-hello/issues/834)); the merge took option A.
+Status of this amendment: accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207), for [linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830). Built in [linux-hello pull request 847](https://github.com/LinuxHello/linux-hello/pull/847) and tested with a software TPM and a stand-in for the password window, not yet on a real desktop. How often the account password may end the pause was put as a question of its own ([linux-hello#834](https://github.com/LinuxHello/linux-hello/issues/834)); the merge took option A.
 
 **In one sentence:** the owner whose PIN is paused, because too many wrong PINs were typed on the computer, gets it back at once with the account password, and then has three wrong tries.
 
