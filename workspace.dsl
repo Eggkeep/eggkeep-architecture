@@ -119,7 +119,7 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
         browsers -> relyingParties "WebAuthn ceremonies" "HTTPS"
         uhid -> ctapHelper "Delivers CTAP2 reports" "/dev/uhid"
         greetd -> linuxPam "Authenticates via" "PAM"
-        lockScreen -> linuxPam "Authenticates via the kde service, where pam_linuxhello runs every method; shows the module's text, on Plasma 6.6 and 6.8 (ADR-0016, amendment of 2026-12-27)" "PAM"
+        lockScreen -> linuxPam "Authenticates via the kde service, where pam_linuxhello asks for the PIN, and on Plasma 6 via kde-fingerprint, where it waits for the finger and the face (ADR-0023, amendment of 2026-12-28); shows the module's text, on Plasma 6.6 and 6.8 (ADR-0016, amendment of 2026-12-27)" "PAM"
 
         # KDE integration
         greetd -> greeter "Starts the greeter; passes each PAM question and line with its kind" "greetd IPC, unix socket"
