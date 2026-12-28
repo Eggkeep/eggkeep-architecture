@@ -303,6 +303,8 @@ Status of this amendment: accepted 2026-12-28, by the maintainer's merge of [pul
 
 Tests the code will name: `the_account_password_ends_a_paused_pin`, `a_pause_is_ended_only_once_until_the_count_is_below_half`, `three_wrong_pins_after_the_early_end_pause_the_pin_again`, `one_user_cannot_use_up_the_reserve`, `ending_a_pause_does_not_end_it_for_another_user`, `the_last_try_before_the_limit_is_kept_after_an_early_end`, `a_restart_does_not_give_the_early_end_of_a_pause_back`.
 
+**After a restart** the pause weighs more, because no finger and no face is accepted until the PIN has been typed once ([ADR-0029](0029-biometric-unlock-tpm-policy.md), amendment of 2026-12-28). The owner signs in with the account password. To use a finger, the face or the passkeys again before the pause is over, they end it with the account password and type the PIN. When that one time is used up, they sign in with the account password until the count is below half.
+
 **Easier:** after a prank the owner is back in seconds instead of hours, and nobody loses passkeys.
 
 **Harder:** three more guesses at the PIN for whoever knows the account password; the Agent has to know the chip's count before each check of a PIN.
