@@ -59,4 +59,6 @@ After:
 - A note that names credentialsd also names ADR-0005 or a spike, because Linux Hello does not build on it.
 - Run `python3 scripts/check-docs.py` before you report a change as done, and quote its last line.
 - No secrets, personal data or details of anyone's machines: this repository is public.
-- Branch, open a pull request, squash merge. Every commit is signed off by the human who submits it (`git commit -s`).
+- Branch, open a pull request, squash merge.
+- An agent commits with plain `git commit`, never `git commit -s`, and ends the message with an `Assisted-by:` trailer that names the tool. The option `-s` adds a `Signed-off-by:` line, with which a person certifies that they may contribute the change (the [Developer Certificate of Origin](https://developercertificate.org/), DCO). An agent often runs under the maintainer's git identity, so `-s` would write that certification in the maintainer's name. The maintainer certifies an agent's work at the merge or after a later review ([ADR-0031](adr/0031-lead-works-under-standing-rules.md), [ADR-0032](adr/0032-lead-merges-maintainer-certifies-after-review.md)).
+- A person signs off their own commits (`git commit -s`).
