@@ -161,6 +161,21 @@ Tests the code will name: `a_held_back_pin_is_not_reported_as_wrong`, `a_held_ba
 - **What becomes easier.** A person whose right PIN is refused reads why, how long it lasts and what to do. Nobody has to think of clearing the chip, which would delete their passkeys.
 - **What becomes harder.** One person's wrong PINs now pause the PIN for everybody on the computer after half of the tries, not only just before the limit. A chip that allows very few tries pauses early: with a limit of four, after two wrong PINs.
 
+### Amendment 2026-12-28, second part: the first unlock after a start needs the PIN, and the screens say so
+
+**In one sentence:** a new code, `pin-first`, tells a sign-in screen that the computer was started and that a finger and the face do not count until the PIN was typed.
+
+Accepted 2026-12-28 as the consequence of point 5 of the amendment of [ADR-0029](0029-biometric-unlock-tpm-policy.md) of the same day, which the maintainer accepted: "people are told". A new code is an additive change (point 3 of the decision).
+
+**Why.** After each start of the computer only the PIN signs a person in. Somebody who touches the fingerprint sensor then, as on every other day, gets no answer. Without a word that looks like a broken sensor.
+
+1. **`pin-first`**, severity `info`. The sentence: "This computer was started again. Type your PIN once. After that, your finger and your face work again."
+2. **When.** Only before the sign-in, in `GetPromptStatus`, and only for a person who has a PIN and in a context whose policy allows a finger or the face. Whether the PIN was typed is asked of the TPM each time. When the TPM does not answer within a moment, the code is left out: the screen must not wait for it, and the methods that the Agent offers are right in any case.
+3. **Not while the PIN is locked or paused.** The screen then asks for the account password, and "type your PIN" would send the person the wrong way.
+4. **What it gives away.** Somebody at the screen learns that nobody has signed in with this person's PIN since the start. The login screen of a computer that was just started says as much.
+
+Tests the code will name: `after_a_start_the_prompt_says_that_the_pin_comes_first`, `pin_first_is_not_said_for_a_locked_pin`, `pin_first_is_said_only_where_a_finger_or_a_face_would_count`.
+
 ## Consequences
 
 **Easier:** the login and lock screens, the Settings page and `linuxhello-ctl` show one set of conditions with one vocabulary; a user sees what concerns them and nothing about anyone else; the interface stays additive.
