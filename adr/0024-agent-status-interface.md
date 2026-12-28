@@ -14,7 +14,7 @@ date: 2026-11-17
 
 ## Status
 
-Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [linux-hello#214](https://github.com/LinuxHello/linux-hello/issues/214), the interface behind [#155](https://github.com/LinuxHello/linux-hello/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/LinuxHello/linux-hello/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#825](https://github.com/LinuxHello/linux-hello/issues/825); proposed 2026-12-27): a locked PIN is said before the sign-in (see *Amendment 2026-12-27*). Amendment proposed 2026-12-28 ([linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830)), not accepted yet: a PIN that is paused to protect the TPM (see *Amendment 2026-12-28*).
+Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [linux-hello#214](https://github.com/LinuxHello/linux-hello/issues/214), the interface behind [#155](https://github.com/LinuxHello/linux-hello/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/LinuxHello/linux-hello/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#825](https://github.com/LinuxHello/linux-hello/issues/825); proposed 2026-12-27): a locked PIN is said before the sign-in (see *Amendment 2026-12-27*). Amendment accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207) ([linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830)): a PIN that is paused to protect the TPM (see *Amendment 2026-12-28*).
 
 ## Context
 
@@ -127,7 +127,7 @@ The lock stops only the PIN: a finger or a face still signs the person in where 
 
 **In one sentence:** when too many wrong PINs were typed on the computer, Linux Hello pauses every PIN before the security chip locks itself, and two new codes let every screen say why, for how long, and how close it is.
 
-Status of this amendment: proposed for [linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830); the maintainer accepts it by accepting its pull request. Not built. The maintainer agreed to the pause at half of the tries on 2026-12-28.
+Status of this amendment: accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207), for [linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830). Not built. The maintainer agreed to the pause at half of the tries on 2026-12-28.
 
 **Why.** The Trusted Platform Module (TPM, the chip that keeps the keys) counts wrong PINs for the whole computer. A right PIN does not lower that count; only time does, on the tested computer by one try every two hours. At its limit, there 32 tries, the chip refuses every PIN for a whole day. Linux Hello therefore already stops asking the chip one try before the limit. But it says nothing about it: on a real computer the settings page refused the right PIN and blamed the administrator, `sudo` and the lock screen could not say that the PIN was right but not checked, and the overview showed no problem.
 
@@ -137,7 +137,7 @@ There is a second way to get there. Linux Hello's own lock counts the wrong PINs
 
 | Option | Pros | Cons |
 | :-- | :-- | :-- |
-| **A. Two codes of their own, `pin-paused` and `pin-pause-near`** (proposed) | Each screen can say the real reason and what to do; a screen that does not know the code shows the sentence | Two more names that cannot be taken back |
+| **A. Two codes of their own, `pin-paused` and `pin-pause-near`** (chosen) | Each screen can say the real reason and what to do; a screen that does not know the code shows the sentence | Two more names that cannot be taken back |
 | B. Report the pause as `pin-locked` | No new name | It says "your PIN is locked" to a person who typed no wrong PIN, and cannot say why |
 | C. Say it only after a PIN was tried | Nothing before the sign-in | People type a right PIN that is not even checked, and see it refused |
 
