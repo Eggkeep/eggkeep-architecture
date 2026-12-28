@@ -354,7 +354,7 @@ KDE has two more services, `kde-fingerprint` for a reader and, from Plasma 6.8, 
 | B. Keep Enter, and say "Recognised. Press Enter." | Small | Still a key more than people expect; needs the message to arrive while the question is open |
 | C. Leave it | Nothing to build | A success looks like a failure |
 
-**Decision: option A.** Not built yet.
+**Decision: option A.** Built, with the names of point 8, in [linux-hello#789](https://github.com/LinuxHello/linux-hello/issues/789); tested with stand-ins for the sensors.
 
 1. **Two services, two tasks.** In `kde` the module asks for the PIN, as today, and starts no sensor. In `kde-fingerprint` it asks nothing and waits for the finger and the face together. One service is enough for both, so nothing depends on Plasma 6.8; `kde-face` stays switched off.
 2. **A miss does not end the wait.** KDE starts the service again only after its password service has failed too, so the module lets the person try again by itself, within the limits the Agent has today for wrong fingers and faces.
@@ -363,6 +363,7 @@ KDE has two more services, `kde-fingerprint` for a reader and, from Plasma 6.8, 
 5. **The first of the two answers opens the screen.** The other sign-in is closed without counting as a failure.
 6. **The PIN still needs Enter.** Only the person knows when it is complete.
 7. **What does not change:** which methods the policy allows, how often a finger or a face may miss, and the check that somebody is at the computer. No D-Bus name changes.
+8. **How the module says which of the two it is.** The call `Authenticate(prompt_id, context)` keeps its shape. For the lock screen its argument `context` may name a part behind a colon: `unlock:pin` for the service `kde` and `unlock:sensors` for `kde-fingerprint`. The PAM files give the module the same words (`context=unlock:pin`). Both parts use the policy of the context `unlock`, no other context has parts, and any other word is refused. Where KDE has no service for a reader (Plasma 5 on Ubuntu 24.04), the argument stays `unlock` and everything stays in `kde`.
 
 **What was tried,** on 2026-12-28 with Plasma 6.6 on Ubuntu 26.04 in a virtual machine. A stand-in answered in `kde-fingerprint` in place of Linux Hello. KDE started it when a key woke the lock screen, not when the screen was locked, so no camera runs while the computer stands alone. Its yes opened the screen without Enter, also after a wrong password. After a no KDE did not start it again while the password field waited. The source of KDE's lock screen says the same (kscreenlocker 6.6.5). **Not tried:** Linux Hello itself in that service, a real reader, suspend and wake, and Plasma 5 on Ubuntu 24.04.
 
