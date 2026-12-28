@@ -133,7 +133,7 @@ The TPM's protection against guessing: after a number of wrong authorisation val
 
 ### Paused PIN
 
-Decided, not built: a time in which Linux Hello checks no PIN for anybody on the computer, because the TPM has counted half of the wrong tries it allows. It keeps the TPM out of its own, much longer lockout, which would refuse every PIN. The account password still signs a person in, and so do a finger and the face, except after a restart until the PIN has been typed once. It differs from a locked PIN, which stops one person after that person's own wrong tries ([ADR-0024](../adr/0024-agent-status-interface.md), amendment of 2026-12-28).
+Built and tested with a software TPM: a time in which Linux Hello checks no PIN for anybody on the computer, because the TPM has counted half of the wrong tries it allows. It keeps the TPM out of its own, much longer lockout, which would refuse every PIN. The account password still signs a person in, and so do a finger and the face, except after a restart until the PIN has been typed once. It differs from a locked PIN, which stops one person after that person's own wrong tries ([ADR-0024](../adr/0024-agent-status-interface.md), amendment of 2026-12-28).
 
 ### Encrypted TPM session
 
