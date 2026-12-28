@@ -78,6 +78,47 @@ P-12 ("the PIN is never compared outside the TPM") is unchanged: the PIN still r
 
 The hardware run must show, on one real TPM, that the match branch opens R after PIN entry and not after a lock, that `TPMA_NV_CLEAR_STCLEAR` empties U after a real reboot and keeps it over a real suspend, and how long one use takes. If any of these fails, the decision is C: a match unlocks the screen only, and a passkey needs the PIN or a fingerprint touch for each use. P-06 then says "biometrics unlock the screen only; a passkey request without the PIN is refused".
 
+### Amendment 2026-12-28: after a restart only the PIN, then a finger or the face does what the PIN does
+
+**In one sentence:** after each start of the machine the first unlock needs the PIN, and from then on a finger or the face that opens the screen also opens the window for passkeys, as the PIN does.
+
+Status of this amendment: proposed for [linux-hello#829](https://github.com/LinuxHello/linux-hello/issues/829); the maintainer accepts it by accepting its pull request. Not built.
+
+**Why.** The decision above lets only the PIN open the *window*, the time in which a fingerprint may release a passkey, and every lock of the screen closes it. Used on a real machine, that rule asks for something people cannot do. The camera recognised the person within about two seconds and opened the screen before the PIN was typed, so the window stayed closed, and every website after that asked for the PIN. The maintainer's design is that a finger or the face is another way of giving the PIN, not a weaker method next to it. After a restart they want the PIN and nothing else.
+
+**What changes.**
+
+1. **After a start, only the PIN.** Until the person has typed the PIN once since the machine started, Linux Hello accepts no finger and no face for that person: not at the login screen, not at the lock screen, not for `sudo` and not for a passkey. The account password stays the way in when something is wrong with the PIN ([ADR-0023](0023-pam-module-and-login-failure.md)); it does not count as the PIN here.
+2. **The TPM answers whether that has happened.** The Agent keeps no flag of its own. It asks whether the unlock index U has been written since the start, because the TPM marks U as unwritten at every start and only the PIN can write it first. When the TPM gives no answer, the Agent asks for the PIN.
+3. **A finger or the face that opens the login or lock screen opens the window.** The Agent then writes 1 to U through the *lock* branch, with the signature of its own key A. A match for `sudo` does not open it, just as a PIN for `sudo` does not, because `sudo` may run in a remote shell.
+4. **A PIN typed in the passkey window opens the window too.** That window belongs to Linux Hello and runs in the person's own session in front of the machine. Somebody who signed in with the account password therefore types the PIN once and not at every website.
+5. **People are told.** Before a sign-in, and in the setup wizard, the settings and the guide, Linux Hello says that the first unlock after a restart needs the PIN, and that a finger and the face work after it. A finger that is not accepted yet must never look like a broken reader.
+
+**What stays.** A lock, a logout and a suspend write 0 to U as before, so nothing opens a passkey while the screen is locked. Every use still needs a fresh signature by A. The face opens the screen but does not confirm a passkey: that takes a finger or the PIN. The policies inside the TPM do not change, so existing root keys and passkeys stay valid and nobody has to set up anything again.
+
+**What gets weaker, and why that is accepted.**
+
+- A finger or a face that fools the sensor at the lock screen now also opens the window. A fooled fingerprint reader then gives the screen and the passkeys, where it gave only the screen before. A fooled camera gives the screen; a passkey still needs a finger or the PIN.
+- The same holds after a suspend: point 6 of the decision asks for the PIN then, and from now on a finger or the face is enough when the machine wakes up. Only a restart brings the PIN back.
+- A compromised Agent gains nothing. The section on what the TPM does not enforce already says that it can reopen the window without the PIN after a lock, until the next start.
+
+**What gets stronger.** Today a finger can sign a person in right after a start. With this amendment it cannot, so a machine that was stolen while it was switched off needs the PIN or the account password, also when its disk is not encrypted.
+
+**Properties and tests** (in `linux-hello`, written before the code):
+
+| Property | Test |
+| :-- | :-- |
+| P-07 also says: after a start no finger and no face is accepted in any context until the PIN was typed, and no answer from the TPM counts as "not typed" | `after_a_start_only_the_pin_is_accepted`, `without_an_answer_from_the_tpm_only_the_pin_is_accepted` |
+| P-06 also says: a match opens the window only at the login or lock screen, and only after the PIN was typed since the start | `a_match_at_the_lock_screen_opens_the_window_after_the_pin`, `a_match_opens_no_window_before_the_pin`, `a_match_for_sudo_opens_no_window` |
+| P-15 is unchanged: a lock, a logout and a suspend close the window. When a close and an open overlap, the later event wins | `a_close_that_ends_late_does_not_undo_a_later_unlock`, `an_open_that_ends_late_does_not_undo_a_later_lock` |
+
+**Alternatives, not chosen:**
+
+- *A finger or the face right after a restart as well, as other systems offer.* The TPM would need a new rule without the PIN, and a thief could use the passkeys on a machine whose disk is not encrypted. The maintainer may take this up again if people ask for it.
+- *Leave it as it is.* Whoever uses the face types the PIN at every website.
+
+**Consequences of the amendment.** What becomes easier: one PIN after a restart, then a finger everywhere. What becomes harder: writing U took almost three seconds on a hardware TPM, so the Agent has to open the window after it has let the person in, and a passkey request in those seconds must wait for it instead of leaving the finger out.
+
 ## Consequences
 
 **Easier:**
