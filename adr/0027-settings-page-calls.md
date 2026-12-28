@@ -14,7 +14,7 @@ date: 2026-11-22
 
 ## Status
 
-Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and not built yet: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)).
+Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and not built yet: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#827](https://github.com/LinuxHello/linux-hello/issues/827)): one PIN opens a round of changes to the fingers and the face, and a new finger is tested (see *Amendment 2026-12-28*).
 
 ## Context
 
@@ -244,3 +244,33 @@ Tests the code will name: `ending_a_pin_lock_needs_the_account_password`, `a_pin
 **Easier:** a prank costs the owner one password entry.
 
 **Harder:** one more call and one more polkit action that cannot be taken back once they are released; three more guesses for whoever knows the account password.
+
+## Amendment 2026-12-28 (accepted): one PIN for a round of changes, and a test for each new finger
+
+Decided by the maintainer on [linux-hello#827](https://github.com/LinuxHello/linux-hello/issues/827), after adding several fingers on a real computer.
+
+Every recording and every deletion asks for the PIN, also when a person adds three fingers in a row. And nothing checks afterwards whether a new finger works: the person finds out at the next locked screen.
+
+**In plain words:** the person types the PIN once. For as long as they are busy, they can add, delete and test fingers and the face without it. After each new finger the page asks for one more touch, to see that it works.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. The Agent keeps a round open after the PIN** (chosen) | One PIN for a round; the PIN is kept nowhere | Two names on the bus that stay; whoever sits down at the open page within a minute can add a finger |
+| B. The settings page remembers the PIN | No new name | The PIN stays in the memory of System Settings, which is not protected as the passkey window is |
+| C. The PIN for each change, as before | Nothing to build | Three fingers, three PINs |
+
+**Option A,** in these parts:
+
+1. **`OpenEnrolment(s prompt_id)`** on `io.github.LinuxHello.Agent1`: on a prompt that the caller opened for itself, the Agent, the Linux Hello system service, waits for the caller's PIN on the PIN socket and checks it, as for `EnrolFingerprint`. A wrong PIN counts like any other. The call returns at once and ends with the `Result` signal. After a `success` the round is open on this prompt.
+2. **What the round allows.** `EnrolFingerprint`, `DeleteFingerprint`, `EnrolFace` and `DeleteFace` on this prompt then ask for no PIN. On any other prompt they ask, as before. The round allows nothing else: not a change of the PIN, of the policy or of the passkeys.
+3. **How long it stays open.** One minute after the last change ended, and five minutes after the PIN in any case. A recording that runs is activity and is not cut off. It closes at once when the person presses **Done**, when the page closes the prompt or leaves the bus, and when the session is locked. The maintainer set the minute: five are a lot when the page just stands there.
+4. **`TestFingerprint(s prompt_id)`** makes one attempt to recognise a finger of the caller, on a prompt the caller opened for itself, and ends with `Result`: `success`, or `failure` with `not-recognised`. It signs nobody in and needs no PIN, as `TestFace`.
+5. **What the test cannot say.** fprintd, the service that reads the sensor, says only that one of the person's fingers matched, not which one. The page asks for a touch with the new finger and does not promise more.
+6. **The setup wizard uses the round too,** and no longer keeps the PIN in its memory for the first finger or face.
+7. **The audit log** records that a round was opened, for which user, and each change as before.
+
+Tests the code will name: `a_round_opens_only_after_the_pin`, `in_an_open_round_no_change_asks_for_the_pin`, `a_round_closes_after_a_minute_without_a_change_and_after_five_in_any_case`, `a_round_closes_at_a_lock_and_with_its_prompt`, `a_round_allows_nothing_but_fingers_and_the_face`, `a_round_is_only_for_the_prompt_that_opened_it`, `a_finger_test_signs_nobody_in`.
+
+**Easier:** adding several fingers is one PIN and some touches, and the person sees at once that each finger works.
+
+**Harder:** for up to a minute after the last change, a stranger at the open page can add a finger or take one away; two more names that cannot be taken back.
