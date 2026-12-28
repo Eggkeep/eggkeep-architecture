@@ -2,7 +2,7 @@
 type: adr
 subject: Linux Hello lets the security chip forget a wrong PIN after ten minutes where nobody else has taken charge of the chip's settings
 artifact: adr
-status: proposed
+status: accepted
 owner: "@atterdag"
 concepts: [tpm, lockout, dictionary-attack, lockout-auth, pin]
 tags: [adr, security, tpm, pin]
@@ -14,7 +14,7 @@ date: 2026-12-28
 
 ## Status
 
-Proposed, 2026-12-28. The maintainer chose option A on [linux-hello#831](https://github.com/LinuxHello/linux-hello/issues/831) the same day. The trial below then showed a cost that the question had not named, for disks that are encrypted with a PIN in the same chip. The maintainer confirms the decision, knowing that, by accepting the pull request. Not built.
+Accepted, 2026-12-28, on the maintainer's decision the same day: option A of [linux-hello#831](https://github.com/LinuxHello/linux-hello/issues/831). The trial below then showed a cost that the question had not named, for disks that are encrypted with a PIN in the same chip. The maintainer confirmed the decision knowing that. Not built.
 
 ## Context
 
