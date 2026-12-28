@@ -14,7 +14,7 @@ date: 2026-12-11
 
 ## Status
 
-Accepted, 2026-12-22: option A, decided by the maintainer on [linux-hello#593](https://github.com/LinuxHello/linux-hello/issues/593). Proposed 2026-12-11 for [linux-hello#175](https://github.com/LinuxHello/linux-hello/issues/175). Names of programs, profiles and units are one-way doors (invariant 7 of linux-hello's `AGENTS.md`), so accepting this is the maintainer's decision. Amended 2026-12-22 (accepted, option A of [linux-hello#613](https://github.com/LinuxHello/linux-hello/issues/613)): systemd names the caller's unit, and a click counts only from a process the bus can pin; see *Amendment 2026-12-22*. Amended again 2026-12-22 (accepted, option A of [linux-hello#666](https://github.com/LinuxHello/linux-hello/issues/666)): on Ubuntu 24.04, polkit recognises the Agent by its account alone; see *Second amendment 2026-12-22*. Amended 2026-12-24 (accepted, option A of [linux-hello#735](https://github.com/LinuxHello/linux-hello/issues/735)): the window opens again when another window takes the keyboard just after it opened; see *Amendment 2026-12-24*.
+Accepted, 2026-12-22: option A, decided by the maintainer on [linux-hello#593](https://github.com/LinuxHello/linux-hello/issues/593). Proposed 2026-12-11 for [linux-hello#175](https://github.com/LinuxHello/linux-hello/issues/175). Names of programs, profiles and units are one-way doors (invariant 7 of linux-hello's `AGENTS.md`), so accepting this is the maintainer's decision. Amended 2026-12-22 (accepted, option A of [linux-hello#613](https://github.com/LinuxHello/linux-hello/issues/613)): systemd names the caller's unit, and a click counts only from a process the bus can pin; see *Amendment 2026-12-22*. Amended again 2026-12-22 (accepted, option A of [linux-hello#666](https://github.com/LinuxHello/linux-hello/issues/666)): on Ubuntu 24.04, polkit recognises the Agent by its account alone; see *Second amendment 2026-12-22*. Amended 2026-12-24 (accepted, option A of [linux-hello#735](https://github.com/LinuxHello/linux-hello/issues/735)): the window opens again when another window takes the keyboard just after it opened; see *Amendment 2026-12-24*. Amended 2026-12-28 (accepted, option A of [linux-hello#826](https://github.com/LinuxHello/linux-hello/issues/826)): the window takes its colours from the person's desktop; see *Amendment 2026-12-28*.
 
 ## Context
 
@@ -151,3 +151,24 @@ On [Wayland](https://wayland.freedesktop.org/), the system through which Linux d
 **Easier:** passkeys work in Chromium, on both supported releases of Ubuntu.
 
 **Harder:** a short gap remains in which a digit can go to the wrong window. Closing it needs a desktop that lets a window hold the keyboard.
+
+## Amendment 2026-12-28 (accepted): the window takes its colours from the desktop
+
+Decided by the maintainer on [linux-hello#826](https://github.com/LinuxHello/linux-hello/issues/826) (option A).
+
+**The problem.** The brand guide says that Linux Hello's windows follow the desktop: people choose their colours for reasons such as high contrast or colour blindness, and a window that asks for a PIN and ignores those colours looks like a foreign one. The passkey window had fixed dark blue colours. Plasma, KDE's desktop, keeps the person's colours in `~/.config/kdeglobals`, and the window may not read the home directory.
+
+1. **A small script in the person's session writes the colours down.** `linuxhello-colours` takes eight colours out of `kdeglobals` and writes them to `linuxhello-colours` in the person's runtime directory (`/run/user/<uid>`). The user units `linuxhello-colours.service` and `linuxhello-colours.path` run it when the desktop starts and whenever Plasma changes that file.
+2. **The window takes eight colours and nothing else.** The file has exactly eight lines, each a known name and a colour such as `window=#eff0f1`. The window opens it without following a link, reads at most one kilobyte, and accepts only an ordinary file.
+3. **Otherwise the window keeps its own colours.** So it does when the file is missing, has any other content, or holds a text and a background that are too much alike: their contrast must be at least 4.5 to 1, as the web's accessibility guidelines ask.
+4. **The script is not trusted.** It runs as the person, so any program of that person can write the file too. That is why the window checks everything itself.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. A file with colours only** (chosen) | The window looks like the rest of the desktop; its lockdown opens by one small file | A program of the same person can change the window's colours, but no text and no button |
+| B. The window reads `kdeglobals` itself | No script | The window may then read a file in the home directory, with settings that are none of its business |
+| C. Keep the fixed colours | Nothing to build | It ignores a high-contrast theme and looks foreign |
+
+**Easier:** the window looks the same as the setup wizard and the settings page.
+
+**Harder:** one more file that the window reads and has to check. The change gives an attacker little: a program of the same person can already draw a window of its own that looks like this one (point 4 of the decision).

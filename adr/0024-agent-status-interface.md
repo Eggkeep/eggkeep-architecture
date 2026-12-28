@@ -14,7 +14,7 @@ date: 2026-11-17
 
 ## Status
 
-Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [linux-hello#214](https://github.com/LinuxHello/linux-hello/issues/214), the interface behind [#155](https://github.com/LinuxHello/linux-hello/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/LinuxHello/linux-hello/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*).
+Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [linux-hello#214](https://github.com/LinuxHello/linux-hello/issues/214), the interface behind [#155](https://github.com/LinuxHello/linux-hello/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/LinuxHello/linux-hello/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#825](https://github.com/LinuxHello/linux-hello/issues/825); proposed 2026-12-27): a locked PIN is said before the sign-in (see *Amendment 2026-12-27*).
 
 ## Context
 
@@ -109,6 +109,19 @@ The Agent runs under a *watchdog*: systemd, the service manager, restarts it whe
 **Decision.** The watchdog's check calls `GetCapabilities`, an interface method that takes no argument, reads no file and needs the interface like every other call. When the interface is held, the check gets no answer within the watchdog interval, systemd's ping is missed, and the Agent is restarted. `Peer.Ping` stays the liveness check for clients: the Agent Link and `linuxhello-ctl` still use it to ask whether the Agent is on the bus at all.
 
 **Consequences of the amendment.** A handler that holds the interface for longer than the watchdog interval now restarts the Agent, which ends the sign-in attempts in progress. That is the intended trade: a stuck Agent is worse than a restarted one.
+
+### Amendment 2026-12-27: a locked PIN is said before the sign-in
+
+**In one sentence:** `GetPromptStatus` names `pin-locked` also before the person has signed in, so that the PAM module can ask for the account password at once instead of a PIN.
+
+Point 4 of the amendment of 2026-11-21 leaves the PIN lock out, because trying a PIN tells it. The maintainer has decided that a locked PIN leads to the account password at once ([ADR-0023](0023-pam-module-and-login-failure.md), amendment of 2026-12-27, second part). KDE's lock screen can only do that when the module knows it before it asks: that screen empties its field only between two attempts.
+
+- **What becomes easier.** Nobody types a PIN that cannot be right, and the lock screen starts at the password with an empty field.
+- **What becomes harder to keep private.** Somebody at the screen who types a user name sees that this user's PIN is locked, and for how many minutes, without trying a PIN. They could learn the same by trying one PIN. Nothing else about the user is said.
+
+The lock stops only the PIN: a finger or a face still signs the person in where the policy allows it. ADR-0023 says how the module asks then.
+
+**Alternative, not chosen:** keep point 4, and let the module try the typed text as a PIN first. Then a text typed at the lock screen while the PIN is locked, possibly the account password, goes to the Agent first, and has to be sent a second time.
 
 ## Consequences
 
