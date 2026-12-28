@@ -14,7 +14,7 @@ date: 2026-11-17
 
 ## Status
 
-Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [linux-hello#214](https://github.com/LinuxHello/linux-hello/issues/214), the interface behind [#155](https://github.com/LinuxHello/linux-hello/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/LinuxHello/linux-hello/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#825](https://github.com/LinuxHello/linux-hello/issues/825); proposed 2026-12-27): a locked PIN is said before the sign-in (see *Amendment 2026-12-27*).
+Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [linux-hello#214](https://github.com/LinuxHello/linux-hello/issues/214), the interface behind [#155](https://github.com/LinuxHello/linux-hello/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/LinuxHello/linux-hello/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#825](https://github.com/LinuxHello/linux-hello/issues/825); proposed 2026-12-27): a locked PIN is said before the sign-in (see *Amendment 2026-12-27*). Amendment proposed 2026-12-28 ([linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830)), not accepted yet: a PIN that is paused to protect the TPM (see *Amendment 2026-12-28*).
 
 ## Context
 
@@ -122,6 +122,43 @@ Point 4 of the amendment of 2026-11-21 leaves the PIN lock out, because trying a
 The lock stops only the PIN: a finger or a face still signs the person in where the policy allows it. ADR-0023 says how the module asks then.
 
 **Alternative, not chosen:** keep point 4, and let the module try the typed text as a PIN first. Then a text typed at the lock screen while the PIN is locked, possibly the account password, goes to the Agent first, and has to be sent a second time.
+
+### Amendment 2026-12-28: a PIN that is paused for the TPM's sake is said, and so is the way there
+
+**In one sentence:** when too many wrong PINs were typed on the computer, Linux Hello pauses every PIN before the security chip locks itself, and two new codes let every screen say why, for how long, and how close it is.
+
+Status of this amendment: proposed for [linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830); the maintainer accepts it by accepting its pull request. Not built. The maintainer agreed to the pause at half of the tries on 2026-12-28.
+
+**Why.** The Trusted Platform Module (TPM, the chip that keeps the keys) counts wrong PINs for the whole computer. A right PIN does not lower that count; only time does, on the tested computer by one try every two hours. At its limit, there 32 tries, the chip refuses every PIN for a whole day. Linux Hello therefore already stops asking the chip one try before the limit. But it says nothing about it: on a real computer the settings page refused the right PIN and blamed the administrator, `sudo` and the lock screen could not say that the PIN was right but not checked, and the overview showed no problem.
+
+There is a second way to get there. Linux Hello's own lock counts the wrong PINs of one person and starts again after that person's right PIN. Somebody who types two wrong PINs at a colleague's keyboard now and then is never stopped by it, while the chip keeps counting.
+
+**The pause.** Once the chip has counted half of its tries, rounded up (16 of 32), the Agent, the Linux Hello system service, checks no PIN any more, for anybody on this computer. The second half stays in reserve for the owner ([ADR-0027](0027-settings-page-calls.md), amendment of 2026-12-28 on the paused PIN). The stop one try before the limit stays behind it, in the TPM provider, the part of Linux Hello that talks to the chip.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. Two codes of their own, `pin-paused` and `pin-pause-near`** (proposed) | Each screen can say the real reason and what to do; a screen that does not know the code shows the sentence | Two more names that cannot be taken back |
+| B. Report the pause as `pin-locked` | No new name | It says "your PIN is locked" to a person who typed no wrong PIN, and cannot say why |
+| C. Say it only after a PIN was tried | Nothing before the sign-in | People type a right PIN that is not even checked, and see it refused |
+
+**Option A,** in these parts:
+
+1. **`pin-paused: <minutes>`**, severity `warning`. The PIN is paused for the caller. The parameter is the longest time until the count is below half again, in whole minutes, rounded up, at least `1`, written like the days of `pin-expires-soon`. The sentence: "Your PIN is locked for your protection. Too many wrong PINs were typed on this computer. A few more could lock its security chip for a long time. You can use your PIN again in at most N minutes. To unlock it now, use your account password." When the account password cannot end the pause any more, the last sentence is left out. This is the text proposed on linux-hello#830 after the maintainer's words, with two changes: "a long time" instead of "a whole day", because the time differs from chip to chip, and "at most" instead of "about", for the reason in point 2.
+2. **Why "at most".** The chip says how many wrong tries it has counted and how often it forgets one, but not when it last forgot one. The time is therefore the number of tries above the last allowed one, multiplied by that interval. If the chip has locked itself although Linux Hello stopped before the limit, because another program used it wrongly, the time is the chip's own recovery time instead.
+3. **`pin-pause-near: <tries>`**, severity `warning`. No PIN is paused yet, but fewer wrong tries are left before the pause than one person is allowed before their own lock. The parameter is the number left, at least `1`. The sentence: "Many wrong PINs were typed on this computer. After N more, every PIN on it is paused for a while."
+4. **Who is told.** Both codes are reported to a person who has a PIN. They speak of "this computer" and name nobody, because the chip counts for all users together.
+5. **Before the sign-in,** `GetPromptStatus` names both. The PAM module, the part of Linux Hello inside the login screen, the lock screen and `sudo`, then treats `pin-paused` as it treats `pin-locked`: it asks for no PIN, still takes a finger or the face where they can be used, and takes what is typed as the account password ([ADR-0023](0023-pam-module-and-login-failure.md), amendment of 2026-12-27, second part). Somebody at the screen thereby learns that many wrong PINs were typed on this computer, and not by whom or for which account.
+6. **A PIN that arrives during the pause** is not checked and does not count. The `Result` signal says `locked-out` with the seconds, a word that every client knows already. It is never reported as a wrong PIN.
+7. **When the chip's count cannot be read,** neither code is reported, and the provider's own stop decides as it does today. An unknown answer is not a pause.
+8. **The offline `linuxhello-ctl doctor`** reads files only and reports neither code, as for `tpm-cleared`.
+9. **A save that failed without a reason** says on the settings pages that the reason is not known. It does not blame the policy or the administrator.
+
+**What stays open.** The maintainer also wants a warning that pops up on the desktop when half of the tries are used. Nothing of Linux Hello runs all the time in the desktop session today, so which program shows it needs a decision of its own. The link to a page that explains the pause goes into the settings pages and that warning, never onto the lock or login screen.
+
+Tests the code will name: `a_held_back_pin_is_not_reported_as_wrong`, `a_held_back_pin_is_said_before_the_sign_in`, `a_save_without_a_reason_blames_nobody`, `the_pin_is_paused_at_half_of_the_tpms_tries_rounded_up`, `a_paused_pin_is_never_sent_to_the_tpm`, `the_pause_names_no_user`, `an_unreadable_tpm_count_claims_no_pause`, `pin_paused_carries_the_minutes_as_its_parameter`.
+
+- **What becomes easier.** A person whose right PIN is refused reads why, how long it lasts and what to do. Nobody has to think of clearing the chip, which would delete their passkeys.
+- **What becomes harder.** One person's wrong PINs now pause the PIN for everybody on the computer after half of the tries, not only just before the limit. A chip that allows very few tries pauses early: with a limit of four, after two wrong PINs.
 
 ## Consequences
 
