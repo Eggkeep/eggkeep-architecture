@@ -82,7 +82,7 @@ The hardware run must show, on one real TPM, that the match branch opens R after
 
 **In one sentence:** after each start of the machine the first unlock needs the PIN, and from then on a finger or the face that opens the screen also opens the window for passkeys, as the PIN does.
 
-Status of this amendment: proposed for [linux-hello#829](https://github.com/LinuxHello/linux-hello/issues/829); the maintainer accepts it by accepting its pull request. Not built.
+Status of this amendment: accepted, 2026-12-28, on the maintainer's decision for [linux-hello#829](https://github.com/LinuxHello/linux-hello/issues/829), including that a finger or the face is enough after a suspend.
 
 **Why.** The decision above lets only the PIN open the *window*, the time in which a fingerprint may release a passkey, and every lock of the screen closes it. Used on a real machine, that rule asks for something people cannot do. The camera recognised the person within about two seconds and opened the screen before the PIN was typed, so the window stayed closed, and every website after that asked for the PIN. The maintainer's design is that a finger or the face is another way of giving the PIN, not a weaker method next to it. After a restart they want the PIN and nothing else.
 

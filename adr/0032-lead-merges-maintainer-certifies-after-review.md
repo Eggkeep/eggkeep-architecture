@@ -32,7 +32,7 @@ The Lead can merge: it works under his GitHub account. It cannot write his `Sign
 2. **`main` accepts the Lead's merges as awaiting certification.** The `dco` check on `main` passes a new commit that carries a `Signed-off-by:` or an `Assisted-by:` trailer. A commit with neither still fails it, and `quality-gate` then makes no attestation.
 3. **The maintainer certifies a range, after his review.** `make certify [REPO=<repo>]` lists the commits on `main` since the last certification tag that carry no `Signed-off-by:`. It then creates a signed annotated tag `dco-certified-<date>` at that `main` commit and pushes it. The tag message lists the commits and ends with his `Signed-off-by:`. A tag covers every commit it reaches. Only he runs it; the Lead never creates or moves such a tag.
 4. **A release requires certification.** linux-hello's release workflow refuses to release a commit unless every commit it reaches carries a `Signed-off-by:` or is reached by a `dco-certified-*` tag (`dco-check.sh certified`). Uncertified code can be on `main`, but it cannot be released.
-5. **What stays with the maintainer:** the certification, tags and releases, accepting ADRs, the one-way doors of ADR-0031, and repository settings. The pull requests that change this process itself, the `dco` check, the release gate and the merge tools, are his to merge.
+5. **What stays with the maintainer:** the certification, tags and releases, accepting ADRs, the one-way doors of ADR-0031, and repository settings. The pull requests that change this process itself, the `dco` check, the release gate and the merge tools, are his to merge. One exception is in the amendment of 2026-12-28.
 
 *Example.* During a week the Lead merges twenty pull requests; each lands on `main` as a squash commit with `Assisted-by: Claude Code (…)`. On Friday the maintainer reviews `main` and runs `make certify`. It lists the twenty commits and pushes the signed tag `dco-certified-2026-12-12` with his `Signed-off-by:`. A release tag on any of those commits now passes the release gate. A pull request the Lead merges on Saturday is not covered until the next `make certify`.
 
@@ -44,6 +44,26 @@ The Lead can merge: it works under his GitHub account. It cannot write his `Sign
 | B. The Lead merges into a branch `next`; after his review the maintainer certifies and merges `next` into `main` once | `main` holds only certified code, and the DCO process does not change | `main` lags behind `next`; the work lands on `main` as one squashed commit; CI runs twice |
 | C. Keep `make merge` per pull request | No change | The maintainer stays the step every pull request waits for |
 | D. The Lead adds the maintainer's `Signed-off-by:` | No change to the checks | Not possible: it would sign his name to a statement he has not made |
+
+### Amendment 2026-12-28: the Lead may merge a CI change that only adds Ubuntu packages
+
+**In one sentence:** when a pull request changes the file that runs the automatic checks, and all it does there is install more packages from Ubuntu's archive, the Lead merges it like any other.
+
+Accepted, 2026-12-28, on the maintainer's decision the same day, on the condition that such changes are documented.
+
+**Why.** Decision 5 keeps `.github/workflows/ci.yml`, the file that says which checks run and how, with the maintainer. The Lead merges what those checks pass, so it must not be able to change them. But a test sometimes needs one more package on the test computer. The case that led to this amendment: the setup wizard shows its logo from an SVG picture, the test computer had no program to read one, and a finished pull request waited for the maintainer to merge one word.
+
+**The exception.** The Lead may merge a change of `ci.yml` when the file is the same before and after, except for package names added to an `apt-get install` command that was there already. It does not cover:
+
+- a package that is taken away or replaced, one from a file or an address, and any other option of the command;
+- a new install command, a new package source, or another container;
+- anything else in the file, such as a test that is added, changed or left out;
+- the workflows `dco.yml` and `release.yml` and the merge and certification tools.
+
+**How it is enforced and documented.** `make lead-merge` in linux-hello-workstation compares the whole file and refuses everything else. It does not take the Lead's word. The pull request names the packages and the test that needs them, and its text becomes the commit message on `main`, so the maintainer finds it when they certify.
+
+- **What becomes easier.** A missing package no longer holds up finished work.
+- **What becomes harder.** A package can bring programs that run in the checks, and the maintainer sees it only afterwards. That is accepted because the packages come from the same Ubuntu archive that the checks already trust.
 
 ## Consequences
 
