@@ -14,7 +14,7 @@ date: 2026-11-08
 
 ## Status
 
-Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*). Amendment accepted 2026-12-26, on the maintainer's decision the same day (option A on [linux-hello#766](https://github.com/LinuxHello/linux-hello/issues/766)): SDDM gets PAM lines of its own, which correct point 2 (see *Amendment 2026-12-26*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#768](https://github.com/LinuxHello/linux-hello/issues/768)): the lock screen keeps the PAM module's text, and the slot is no longer a goal (see *Amendment 2026-12-27*). Amendment proposed 2026-12-28 and not decided: one line of text on SDDM's login screen after a restart (see *Amendment 2026-12-28*).
+Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*). Amendment accepted 2026-12-26, on the maintainer's decision the same day (option A on [linux-hello#766](https://github.com/LinuxHello/linux-hello/issues/766)): SDDM gets PAM lines of its own, which correct point 2 (see *Amendment 2026-12-26*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#768](https://github.com/LinuxHello/linux-hello/issues/768)): the lock screen keeps the PAM module's text, and the slot is no longer a goal (see *Amendment 2026-12-27*). Amendment accepted 2026-12-28, on the maintainer's decision the same day (option A on [linux-hello#854](https://github.com/LinuxHello/linux-hello/issues/854)): one line of text on SDDM's login screen after a restart (see *Amendment 2026-12-28*).
 
 ## Context
 
@@ -129,7 +129,7 @@ Today the lock screen unlocks with the PIN and the finger. It shows Linux Hello 
 
 **Consequences of the amendment.** *Easier:* nothing on the lock screen depends on KDE's internal files, and there is one component less to build. *Harder:* two of the [user-experience requirements](../arc42/08-user-experience.md) are given up on the lock screen: always showing which method is active (UX1), and looking the same as the login screen (UX5). What a person learns there is only what the module can say in a line of text. `workspace.dsl` and [section 5](../arc42/05-building-block-view.md) lose the component `Lock Screen Prompt`.
 
-### Amendment 2026-12-28 (proposed): one line on SDDM's login screen after a restart
+### Amendment 2026-12-28: one line on SDDM's login screen after a restart
 
 **In one sentence:** after a restart the login screen says "This computer was restarted. Use your PIN to log in." before anybody types, in a box on top of the login screen the person already has.
 
@@ -143,7 +143,7 @@ Today the lock screen unlocks with the PIN and the finger. It shows Linux Hello 
 | B. Nothing on SDDM; the website and the setup explain the rule | Nothing can break | The person learns it from a finger that does not work |
 | C. Only in Linux Hello's own login screen, the greeter for greetd | It can ask the Agent and show more than one line | Few people replace their login screen |
 
-**Proposal: option A.**
+**Decision: option A.** Not built yet.
 
 1. **The layer is a theme named `linuxhello`.** It reads the name of the theme in use from `/etc/sddm.conf.d/kde_settings.conf`, where KDE's system settings write it, loads that theme with its own settings, and draws the box on top. A person who changes the theme in the system settings gets the new one below the box.
 2. **A file of its own switches it on:** `/etc/sddm.conf.d/zz-linuxhello.conf` names the theme. No file of SDDM or KDE is changed. Without that file SDDM looks as before, so removing the package or deleting the file is the way back.
@@ -163,7 +163,7 @@ Today the lock screen unlocks with the PIN and the finger. It shows Linux Hello 
 
 **Not tried:** the PIN and the finger with the layer, several screens, a theme that loads and then hangs, and a change of the theme in KDE's system settings.
 
-**Consequences if accepted.** *Easier:* people read the rule before they meet it, on the login screen they know. *Harder:* Linux Hello ships a theme again and has to test it with each SDDM release. A fault that neither SDDM nor the layer notices, such as a box in the wrong place, is seen by everybody at the login screen. On the lock screen point 3 of the amendment of 2026-12-27 stays: Linux Hello draws nothing there, because KDE does not want other programs' code in it. SDDM is different in that themes are its documented way to change the screen.
+**Consequences.** *Easier:* people read the rule before they meet it, on the login screen they know. *Harder:* Linux Hello ships a theme again and has to test it with each SDDM release. A fault that neither SDDM nor the layer notices, such as a box in the wrong place, is seen by everybody at the login screen. On the lock screen point 3 of the amendment of 2026-12-27 stays: Linux Hello draws nothing there, because KDE does not want other programs' code in it. SDDM is different in that themes are its documented way to change the screen.
 
 ## Consequences
 
