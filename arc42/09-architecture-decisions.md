@@ -55,6 +55,7 @@ These ADRs decide how Linux Hello works. Each row says in one sentence what the 
 | [ADR-0033](../adr/0033-ctap2-requests-reach-the-agent.md) | The virtual security key's helper reads the browser's request and makes one typed call per command on the Agent; only the helper's account may make those calls, and only for a user whose virtual key exists. The Agent decides, asks the user and calls the providers; the helper never does. Amends ADR-0014 and ADR-0030. | accepted |
 | [ADR-0034](../adr/0034-prompt-ui-program.md) | The passkey confirmation window is the program `linuxhello-prompt`. Only the Agent starts it, as `linuxhello-prompt@<uid>.service`, and accepts it only when its AppArmor label and the unit systemd names for it match a unit it started. Amended 2026-12-22: its click counts only where the bus can pin the calling process. Amended 2026-12-24: it takes the keyboard back from a window that opens just after it. Amended 2026-12-28: it takes its colours from the desktop, through a file with eight colours that it checks. | accepted |
 | [ADR-0035](../adr/0035-portable-passkeys-in-a-separate-database.md) | Portable passkeys live in a separate KeePassXC database that holds only passkeys and that Linux Hello can open under the PIN; it never holds the secret to the person's passwords. Changes invariant 2 of `linux-hello`. | accepted |
+| [ADR-0036](../adr/0036-tpm-forgets-a-wrong-pin-after-ten-minutes.md) | The TPM forgets a wrong PIN after ten minutes, where its settings are free | Proposed |
 
 **The Agent and how programs talk to it**
 
