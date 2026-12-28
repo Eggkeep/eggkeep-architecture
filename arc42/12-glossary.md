@@ -129,7 +129,7 @@ Web Authentication, the W3C standard that lets a web page create and use passkey
 
 ### Anti-hammering
 
-The TPM's protection against guessing: after a number of wrong authorisation values it refuses all tries for a while. The TPM keeps one counter for the whole machine, so Linux Hello also counts each user's wrong PINs itself and stops them before they reach the TPM. Linux Hello never changes the TPM's own settings for this. Also called dictionary-attack protection.
+The TPM's protection against guessing: after a number of wrong authorisation values it refuses all tries for a while. The TPM keeps one counter for the whole machine, so Linux Hello also counts each user's wrong PINs itself and stops them before they reach the TPM. Where nobody has set the TPM's administration password, Linux Hello lets the TPM forget a wrong try after ten minutes; it changes no other setting of this protection ([ADR-0036](../adr/0036-tpm-forgets-a-wrong-pin-after-ten-minutes.md)). Also called dictionary-attack protection.
 
 ### Paused PIN
 
