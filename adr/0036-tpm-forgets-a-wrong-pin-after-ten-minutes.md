@@ -14,7 +14,7 @@ date: 2026-12-28
 
 ## Status
 
-Accepted, 2026-12-28, on the maintainer's decision the same day: option A of [linux-hello#831](https://github.com/LinuxHello/linux-hello/issues/831). The trial below then showed a cost that the question had not named, for disks that are encrypted with a PIN in the same chip. The maintainer confirmed the decision knowing that. Not built.
+Accepted, 2026-12-28, on the maintainer's decision the same day: option A of [linux-hello#831](https://github.com/LinuxHello/linux-hello/issues/831). The trial below then showed a cost that the question had not named, for disks that are encrypted with a PIN in the same chip. The maintainer confirmed the decision knowing that. Built with linux-hello#831 and tested on a software TPM; not tried on a real one.
 
 ## Context
 
@@ -57,6 +57,6 @@ Windows sets the time to ten minutes, and did so together with a longer smallest
 
 - **Guessing gets faster, for Linux Hello.** Somebody with the computer in hand can try about 144 PINs a day instead of 12. A PIN has at least six digits, so trying all million takes about 19 years.
 - **Guessing gets faster, for others too.** Whoever unlocks their encrypted disk with a PIN in the same chip gets the same ten minutes. With six digits that is again about 19 years. With **four digits** it is about 70 days instead of more than two years. Linux Hello cannot reliably see whether a disk uses the chip that way, so the guide has to say it.
-- The documents that promise that Linux Hello never changes the chip's settings change with the code.
+- One more command for the TPM is written by hand: `tss-esapi` 7.x does not have it. The library's own call replaces it as soon as there is one.
 
-**Tests the code will name:** `a_long_time_to_forget_becomes_ten_minutes`, `a_shorter_time_is_left_alone`, `nothing_is_sent_to_a_tpm_with_an_administration_password`, `the_other_settings_are_written_back_unchanged`, `the_change_can_be_turned_off`.
+**Tests:** `a_long_time_to_forget_becomes_ten_minutes`, `a_shorter_time_is_left_alone`, `nothing_is_sent_to_a_tpm_with_an_administration_password`, `the_other_settings_are_written_back_unchanged`, `only_no_or_nothing_lets_the_time_change`.
