@@ -131,7 +131,7 @@ It cannot enforce the setting either. A website does not tell an authenticator w
 2. **What it does not do.** It checks nothing and refuses nothing. The documentation of the setting says so in its first sentence, because the name promises more.
 3. **The name stays,** so that policy files keep working. When several rules match, `true` still wins.
 4. **Where the person reads it.** In the window that asks them to confirm, while they confirm.
-5. **How the window learns it.** It calls `GetPasskeyNotices(t request) -> as` on `io.github.LinuxHello.Agent1`. The answer is a list of short codes, and the window has one fixed sentence for each. The only code today is `second-passkey`. The list is empty when there is nothing to say. A later notice is a new code and needs no new name; a window that does not know a code leaves it out.
+5. **How the window learns it.** It calls `GetPasskeyNotices(t request) -> as` on `io.github.LinuxHello.Agent1`. The answer is a list of short codes, and the window has one fixed sentence for each. The codes are `second-passkey`, and since 2026-12-28 `new-passkey`: the website wants to make a passkey and does not ask for one the person has, so that the window can say which of the two it is. The list is empty when there is nothing to say. A later notice is a new code and needs no new name; a window that does not know a code leaves it out.
 6. **Who may call.** Only the window the Agent started for that request, as for its other calls ([ADR-0034](0034-prompt-ui-program.md), point 3).
 7. **A reminder never stops a passkey.** If the window cannot get the notices, it shows none and asks as usual.
 
