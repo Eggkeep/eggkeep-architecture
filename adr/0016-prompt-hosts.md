@@ -14,7 +14,7 @@ date: 2026-11-08
 
 ## Status
 
-Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*). Amendment accepted 2026-12-26, on the maintainer's decision the same day (option A on [linux-hello#766](https://github.com/LinuxHello/linux-hello/issues/766)): SDDM gets PAM lines of its own, which correct point 2 (see *Amendment 2026-12-26*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#768](https://github.com/LinuxHello/linux-hello/issues/768)): the lock screen keeps the PAM module's text, and the slot is no longer a goal (see *Amendment 2026-12-27*).
+Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*). Amendment accepted 2026-12-26, on the maintainer's decision the same day (option A on [linux-hello#766](https://github.com/LinuxHello/linux-hello/issues/766)): SDDM gets PAM lines of its own, which correct point 2 (see *Amendment 2026-12-26*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#768](https://github.com/LinuxHello/linux-hello/issues/768)): the lock screen keeps the PAM module's text, and the slot is no longer a goal (see *Amendment 2026-12-27*). Amendment accepted 2026-12-28, on the maintainer's decision the same day (option A on [linux-hello#854](https://github.com/LinuxHello/linux-hello/issues/854)): one line of text on SDDM's login screen after a restart (see *Amendment 2026-12-28*).
 
 ## Context
 
@@ -128,6 +128,42 @@ Today the lock screen unlocks with the PIN and the finger. It shows Linux Hello 
 4. **Linux Hello offers KDE fixes that help every unlock method.** The first two are in [the note about KDE](../notes/kde-lock-screen-slot-proposal.md#what-linux-hello-offers-kde-instead). Nothing in Linux Hello waits for them. Each is sent only after the maintainer has approved its text.
 
 **Consequences of the amendment.** *Easier:* nothing on the lock screen depends on KDE's internal files, and there is one component less to build. *Harder:* two of the [user-experience requirements](../arc42/08-user-experience.md) are given up on the lock screen: always showing which method is active (UX1), and looking the same as the login screen (UX5). What a person learns there is only what the module can say in a line of text. `workspace.dsl` and [section 5](../arc42/05-building-block-view.md) lose the component `Lock Screen Prompt`.
+
+### Amendment 2026-12-28: one line on SDDM's login screen after a restart
+
+**In one sentence:** after a restart the login screen says "This computer was restarted. Use your PIN to log in." before anybody types, in a box on top of the login screen the person already has.
+
+**Why.** After a restart a finger and the face do not count until the PIN was typed once ([ADR-0029](0029-biometric-unlock-tpm-policy.md)). People meet that rule first at the login screen. On a Kubuntu computer that screen is SDDM, a login program whose look is a *theme*: a directory of files that SDDM loads. SDDM's usual theme, Breeze, shows nothing that Linux Hello says, and `pam_linuxhello`, the part of Linux Hello that a login program loads, starts only after the person has pressed Enter. So a finger is refused without a word and looks like a broken reader. The maintainer asked for the line on 2026-12-28 ([linux-hello#836](https://github.com/LinuxHello/linux-hello/issues/836)).
+
+**What stands in the way.** Point 2 of the amendment of 2026-11-21 says that SDDM is not given a Linux Hello theme. It was decided because no theme can show the module's questions. This line needs no question from the module.
+
+| Option | For | Against |
+| :-- | :-- | :-- |
+| **A. A thin layer over the theme in use:** a theme of ours that loads the person's own theme and draws one box on top | The person's login screen stays as it is; tried at a real login | Linux Hello becomes the theme that SDDM starts, so a fault in it reaches the login screen |
+| B. Nothing on SDDM; the website and the setup explain the rule | Nothing can break | The person learns it from a finger that does not work |
+| C. Only in Linux Hello's own login screen, the greeter for greetd | It can ask the Agent and show more than one line | Few people replace their login screen |
+
+**Decision: option A.** Not built yet.
+
+1. **The layer is a theme named `linuxhello`.** It reads the name of the theme in use from `/etc/sddm.conf.d/kde_settings.conf`, where KDE's system settings write it, loads that theme with its own settings, and draws the box on top. A person who changes the theme in the system settings gets the new one below the box.
+2. **A file of its own switches it on:** `/etc/sddm.conf.d/zz-linuxhello.conf` names the theme. No file of SDDM or KDE is changed. Without that file SDDM looks as before, so removing the package or deleting the file is the way back.
+3. **The line comes from a small file that the Agent writes** and the layer reads when the login screen opens. The layer asks the Agent nothing and starts no program. The file says only that the PIN is needed first, and names no person. How the Agent writes it is settled in the implementation brief.
+4. **A fault never stops the login screen.** If the theme below cannot be loaded, the layer loads SDDM's built-in theme. If the layer itself cannot be loaded, SDDM does the same.
+5. **Only for SDDM with Qt 6**, the version in Ubuntu 26.04. Nothing was tried on Ubuntu 24.04, and nothing is shipped for the Plasma Login Manager.
+
+**What was tried,** on 2026-12-28 in a virtual machine with Ubuntu 26.04 and SDDM 0.21, each time with a real start of the login screen and a real login with the account password:
+
+| Case | The login screen | The login |
+| :-- | :-- | :-- |
+| Breeze below, with the line | Breeze and the box below the password field | Works, also after a wrong password; "Login Failed" is shown as before |
+| Breeze below, no line to show | Breeze without a box | Works |
+| Another theme below (Maya) | Maya; SDDM's keyboard on the screen covered the box | Works |
+| The theme below is broken or missing | SDDM's built-in theme | Works |
+| The layer itself is broken or deleted | SDDM's built-in theme | Works |
+
+**Not tried:** the PIN and the finger with the layer, several screens, a theme that loads and then hangs, and a change of the theme in KDE's system settings.
+
+**Consequences.** *Easier:* people read the rule before they meet it, on the login screen they know. *Harder:* Linux Hello ships a theme again and has to test it with each SDDM release. A fault that neither SDDM nor the layer notices, such as a box in the wrong place, is seen by everybody at the login screen. On the lock screen point 3 of the amendment of 2026-12-27 stays: Linux Hello draws nothing there, because KDE does not want other programs' code in it. SDDM is different in that themes are its documented way to change the screen.
 
 ## Consequences
 
