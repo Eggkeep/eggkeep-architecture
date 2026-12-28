@@ -14,7 +14,7 @@ date: 2026-11-22
 
 ## Status
 
-Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and not built yet: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#827](https://github.com/LinuxHello/linux-hello/issues/827)): one PIN opens a round of changes to the fingers and the face, and a new finger is tested (see *Amendment 2026-12-28*).
+Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and not built yet: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#827](https://github.com/LinuxHello/linux-hello/issues/827)): one PIN opens a round of changes to the fingers and the face, and a new finger is tested (see *Amendment 2026-12-28*). Amendment proposed 2026-12-28 ([linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830)), not accepted yet: the account password ends a paused PIN once (see *Amendment 2026-12-28, second part*).
 
 ## Context
 
@@ -274,3 +274,35 @@ Tests the code will name: `a_round_opens_only_after_the_pin`, `in_an_open_round_
 **Easier:** adding several fingers is one PIN and some touches, and the person sees at once that each finger works.
 
 **Harder:** for up to a minute after the last change, a stranger at the open page can add a finger or take one away; two more names that cannot be taken back.
+
+## Amendment 2026-12-28, second part: the account password ends a paused PIN once
+
+Status of this amendment: proposed for [linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830); the maintainer accepts it by accepting its pull request. Not built. That the account password ends the pause is the maintainer's wish of 2026-12-28; how often it may do so is the open question, put as a decision issue in linux-hello.
+
+**In one sentence:** the owner whose PIN is paused, because too many wrong PINs were typed on the computer, gets it back at once with the account password, and then has three wrong tries.
+
+**What the pause is.** The Trusted Platform Module (TPM, the chip that keeps the keys) counts wrong PINs for the whole computer and forgets one only after a time, on the tested computer after two hours. When it has counted half of the tries it allows, 16 of 32 there, the Agent, the Linux Hello system service, pauses every PIN ([ADR-0024](0024-agent-status-interface.md), amendment of 2026-12-28). The other half is a reserve. This amendment says who may use the reserve, and how much of it.
+
+**What there is to weigh.** The reserve belongs to everybody on the computer. When it is used up, no PIN works for anybody until the chip forgets a try. So one person must not be able to use it all, by accident, as a prank or with a program. And whoever knows only the account password must not get many guesses at the PIN, because the PIN opens the passkeys and the account password does not.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. Once per person, until the count is below half again** (proposed) | One person uses at most three tries of the reserve, so 15 tries last for at least five people | After a second prank on the same day the owner waits, or signs in with a finger, the face or the account password |
+| B. Once until the right PIN, as for a lock of one person | The owner can end the pause after every prank | A user who alternates between the right PIN and wrong ones uses up the whole reserve, and then the PIN is paused for everybody |
+| C. Never: only time ends the pause | Nothing to build, and no guesses | The owner waits up to two hours after a prank |
+
+**Option A,** in these parts:
+
+1. **No new name.** `EndPinLock(s prompt_id)` of the amendment of 2026-12-27 ends a pause too, with the same polkit action and the same question for the account password. When the person's own lock and the pause hold at the same time, one password ends both.
+2. **What it gives.** The caller, and nobody else, may have a PIN checked again. A right PIN costs nothing and can be used as often as needed. After three wrong PINs the pause holds again for this person. The person's own lock goes on counting beside it, and whichever comes first stops them.
+3. **Once.** After that, `EndPinLock` for a pause is refused with `LimitReached` until the chip's count has fallen below half. The Agent stores the use and the wrong tries with its count of wrong PINs, so a restart does not bring them back.
+4. **The chip is not touched.** Its count is not reset and its settings are not changed. The provider's stop one try before the limit holds for everybody, also after the account password.
+5. **When nothing is locked or paused** the call is `InvalidArgument`, as before.
+6. **Root** may end the pause for any user, and the limit of point 3 does not apply to root. The provider's stop does.
+7. **The audit log** records that a pause was ended, and for which user.
+
+Tests the code will name: `the_account_password_ends_a_paused_pin`, `a_pause_is_ended_only_once_until_the_count_is_below_half`, `three_wrong_pins_after_the_early_end_pause_the_pin_again`, `one_user_cannot_use_up_the_reserve`, `ending_a_pause_does_not_end_it_for_another_user`, `the_last_try_before_the_limit_is_kept_after_an_early_end`, `a_restart_does_not_give_the_early_end_of_a_pause_back`.
+
+**Easier:** after a prank the owner is back in seconds instead of hours, and nobody loses passkeys.
+
+**Harder:** three more guesses at the PIN for whoever knows the account password; the Agent has to know the chip's count before each check of a PIN.

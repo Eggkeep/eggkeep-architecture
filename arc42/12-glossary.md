@@ -131,6 +131,10 @@ Web Authentication, the W3C standard that lets a web page create and use passkey
 
 The TPM's protection against guessing: after a number of wrong authorisation values it refuses all tries for a while. The TPM keeps one counter for the whole machine, so Linux Hello also counts each user's wrong PINs itself and stops them before they reach the TPM. Linux Hello never changes the TPM's own settings for this. Also called dictionary-attack protection.
 
+### Paused PIN
+
+Proposed, not built: a time in which Linux Hello checks no PIN for anybody on the computer, because the TPM has counted half of the wrong tries it allows. It keeps the TPM out of its own, much longer lockout, which would refuse every PIN. A finger, the face and the account password still sign a person in. It differs from a locked PIN, which stops one person after that person's own wrong tries ([ADR-0024](../adr/0024-agent-status-interface.md), amendment of 2026-12-28).
+
 ### Encrypted TPM session
 
 A conversation with the TPM in which the sensitive parts of each command, such as the authorisation value, are scrambled with a key that only this program and the TPM can work out. Linux Hello starts one for every command that carries or proves the user's PIN-derived value: the key is agreed by encrypting a random number to a key inside the TPM, so someone who records everything that passes between the program and the chip cannot derive it. Without it, the plain "password session" would send the value in clear (ADR-0021, decision 3).
