@@ -7,7 +7,7 @@ owner: "@atterdag"
 concepts: [policy, routing-policy, windows-hello-for-business, arc42]
 tags: [architecture, arc42, policy]
 sources: ["08-crosscutting-concepts.md", "12-glossary.md", "../adr/0014-agent-bus.md", "../adr/0018-user-policy-layer.md", "../adr/0023-pam-module-and-login-failure.md", "https://github.com/LinuxHello/linux-hello/blob/main/docs/architecture/policy-semantics.md", "https://github.com/LinuxHello/linux-hello/blob/main/policy/policy.example.toml"]
-date: 2026-12-27
+date: 2026-12-29
 ---
 
 # 8. Crosscutting concepts: policy
@@ -52,13 +52,13 @@ When two of the administrator's files disagree, the stricter value wins.
 | PIN | `lockout_attempts`, `lockout_minutes` | How many wrong PINs lock the user, and how long the first lockout lasts; later ones are longer (below). These set the Agent's own count per user; the TPM has limits of its own, which are shared by all users. Linux Hello changes one of them, the time to forget a wrong try, and only where nobody has set the TPM's administration password ([ADR-0036](../adr/0036-tpm-forgets-a-wrong-pin-after-ten-minutes.md)) | The TPM's protection against guessing |
 | Methods | `biometrics_allowed` | Whether fingerprint and face may be used at all | Allow use of biometrics |
 | Methods | `face_requires_ir` | Only a face seen by an infrared camera counts, which a photograph cannot fool as easily. The face helper asks Howdy's camera for its picture formats and does not start Howdy when none is greyscale ([ADR-0023](../adr/0023-pam-module-and-login-failure.md), amendment of 2026-12-04) | Enhanced anti-spoofing |
-| Methods | `require_hardware_tpm` | Refuse a TPM emulated in software | Use a hardware security device |
+| Methods | `require_hardware_tpm` | Meant to refuse a TPM emulated in software, as virtual machines have. **Not enforced yet:** the setting is read and shown, but refuses nothing ([linux-hello#898](https://github.com/LinuxHello/linux-hello/issues/898)). What to refuse is an open decision ([linux-hello#901](https://github.com/LinuxHello/linux-hello/issues/901)) | Use a hardware security device |
 | Context | `methods`, `factors`, `reverify_after` | Per situation: which methods are allowed, how many must succeed, and after how long the user must prove who they are again | None; Linux Hello's own addition |
 | Website | `provider`, `prompt`, `factors`, `require_second_credential` | Per website or group of websites: the key store (`tpm`, `keepassxc` or `any`), the prompt level, how many methods must succeed, and whether to remind the person, when a passkey is made, to make a second one elsewhere so that a lost one can be replaced. The passkey window shows the reminder; Linux Hello cannot check whether a second passkey exists ([ADR-0018](../adr/0018-user-policy-layer.md), amendment of 2026-12-23) | None; Linux Hello's own addition |
 
 **How long a PIN lockout lasts.** A person who mistypes should wait only a little, and somebody who keeps guessing should soon wait long. So the lockouts grow. By default the first one comes after five wrong PINs and lasts 3 minutes. After it, three more wrong PINs are enough for the next one. The lockouts last 3, 5, 10 and 15 minutes and then double each time, up to a day. The right PIN starts the count again: five tries, and 3 minutes. For example, somebody who only guesses gets 14 tries in the first 33 minutes. During a lockout the account password still works, and so do the finger and the face where they are allowed. `lockout_minutes` is the length of the first lockout; when an administrator sets another length than 3 minutes, it doubles from the start. The maintainer chose these steps on 2026-12-27 ([linux-hello#791](https://github.com/LinuxHello/linux-hello/issues/791)).
 
-*State:* the growing lockouts are built and tested with a first length of 15 minutes that doubles each time, and five tries before every lockout. The shorter steps and the three tries are written on a branch of linux-hello and not merged yet.
+*State:* built and tested, with these steps and the three tries.
 
 ## An example
 
@@ -91,4 +91,4 @@ require_second_credential = true
 
 ## What exists today
 
-Built and tested: the schema and its strict parsing (any unknown key makes a file unparseable, and a test parses the example above), the three layers and how they combine, the PIN-only state, and the user's layer with `GetUserPolicy` and `SetUserPolicy`, which needs the user's PIN. The Agent follows the answers at every sign-in and every passkey request. Not built: `linuxhello-ctl policy edit`; the settings page changes the user's layer. The comment at the top of the example file still calls the key names proposals; until a release, they may change.
+Built and tested: the schema and its strict parsing (any unknown key makes a file unparseable, and a test parses the example above), the three layers and how they combine, the PIN-only state, and the user's layer with `GetUserPolicy` and `SetUserPolicy`, which needs the user's PIN. The Agent follows the answers at every sign-in and every passkey request. Not built: `linuxhello-ctl policy edit`; the settings page changes the user's layer. Built only as a setting, without effect: `require_hardware_tpm`. The comment at the top of the example file still calls the key names proposals; until a release, they may change.
