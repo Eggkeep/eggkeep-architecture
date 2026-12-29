@@ -308,3 +308,7 @@ Tests the code will name: `the_account_password_ends_a_paused_pin`, `a_pause_is_
 **Easier:** after a prank the owner is back in seconds instead of hours, and nobody loses passkeys.
 
 **Harder:** three more guesses at the PIN for whoever knows the account password; the Agent has to know the chip's count before each check of a PIN.
+
+### Amendment 2026-12-29: the pages ask for the PIN in the passkey window
+
+Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874)). Not built yet. Where this ADR says that a page sends the PIN with `ExpectPin`, it calls `AskForPin` instead, and Linux Hello's own window asks. The calls that make the changes stay as they are. The page where the PIN is chosen or changed keeps its fields. Everything else is in [ADR-0034](0034-prompt-ui-program.md), *Amendment 2026-12-29*.
