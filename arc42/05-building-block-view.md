@@ -7,7 +7,7 @@ owner: "@atterdag"
 concepts: [c4, containers, components, arc42]
 tags: [architecture, arc42, c4]
 sources: ["README.md", "12-glossary.md", "../workspace.dsl", "../adr/0003-destructive-reset.md", "../adr/0005-provider-path.md", "../adr/0008-code-documentation-mapped-to-c4.md", "../adr/0012-dbus-names.md", "../adr/0014-agent-bus.md", "../adr/0015-face-capture-and-enrolment.md", "../adr/0016-prompt-hosts.md", "../adr/0017-browser-path.md", "../adr/0018-user-policy-layer.md", "../adr/0020-presence-and-verification.md", "../adr/0021-pin-transport.md", "../adr/0023-pam-module-and-login-failure.md", "../spikes/0119-rp-bound-credential-keys.md", "../spikes/0120-resident-keys-presence-and-uv.md", "../spikes/0121-uhid-helper-privilege.md", "../spikes/0138-virtual-ctap-session-binding.md", "https://docs.arc42.org/section-5/"]
-date: 2026-12-23
+date: 2026-12-29
 ---
 
 # 5. Building block view
@@ -130,7 +130,7 @@ The table lists the containers so that you can look one up. The subsections afte
 
 **What it is.** A command-line tool.
 
-**What it does.** For the user, `pin set` and `pin change` set and change the PIN, `passkey-file` sets up the file for portable passkeys, and `status` and `doctor` say in words what is wrong. `notify`, which the desktop runs after sign-in, tells the user when the PIN is about to expire. For the administrator, `policy show` and `policy reset` read and remove one user's policy layer, and `purge` removes everything Linux Hello keeps for one user. These three work on the files directly and need no running Agent, so that root can repair a broken policy even when the Agent cannot start.
+**What it does.** For the user, `pin set` and `pin change` set and change the PIN, `passkey-file` sets up the file for portable passkeys, and `status` and `doctor` say in words what is wrong. `notify`, which the desktop runs after sign-in, tells the user when the PIN is about to expire. For the administrator, `policy show` and `policy reset` read and remove one user's policy layer, and `purge` removes everything Linux Hello keeps for one user. These three work on the files directly and need no running Agent, so that root can repair a broken policy even when the Agent cannot start. Two more help with the administrator's own policy files: `policy check` says whether files are good before they are placed, with the Agent's own parser, and `policy effective` prints the rules in force for one person. `policy effective`, `status` and `doctor` also print their answer as JSON, for tools that watch many computers.
 
 **State: partly built.** The commands above are built and tested. A command for the reset after a forgotten PIN is not built; the settings page does it.
 
