@@ -14,7 +14,7 @@ date: 2026-11-22
 
 ## Status
 
-Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and not built yet: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#827](https://github.com/LinuxHello/linux-hello/issues/827)): one PIN opens a round of changes to the fingers and the face, and a new finger is tested (see *Amendment 2026-12-28*). Amendment accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207) ([linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830)), and not built yet: the account password ends a paused PIN once (see *Amendment 2026-12-28, second part*).
+Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built: nothing yet. The implementation issues are [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and not built yet: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#827](https://github.com/LinuxHello/linux-hello/issues/827)): one PIN opens a round of changes to the fingers and the face, and a new finger is tested (see *Amendment 2026-12-28*). Amendment accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207) ([linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830)), and not built yet: the account password ends a paused PIN once (see *Amendment 2026-12-28, second part*). Amended 2026-12-29, second part (accepted, option A of [linux-hello#802](https://github.com/LinuxHello/linux-hello/issues/802)): KDE's administrator window takes the PIN or a finger, except for what needs the account password; see *Amendment 2026-12-29, second part*.
 
 ## Context
 
@@ -312,3 +312,32 @@ Tests the code will name: `the_account_password_ends_a_paused_pin`, `a_pause_is_
 ### Amendment 2026-12-29: the pages ask for the PIN in the passkey window
 
 Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874)). Not built yet. Where this ADR says that a page sends the PIN with `ExpectPin`, it calls `AskForPin` instead, and Linux Hello's own window asks. The calls that make the changes stay as they are. The page where the PIN is chosen or changed keeps its fields. Everything else is in [ADR-0034](0034-prompt-ui-program.md), *Amendment 2026-12-29*.
+
+### Amendment 2026-12-29, second part: KDE's administrator window takes the PIN or a finger, except where the account password is meant
+
+Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#802](https://github.com/LinuxHello/linux-hello/issues/802)). Not built yet.
+
+**In one sentence:** the window "Authentication Required", which opens for an update or a system setting, takes the PIN or a finger, but the reset of a forgotten PIN and the early end of a PIN lock or pause still need the account password.
+
+**Why.** The account password is meant to be the way around Linux Hello when something is wrong. This window is the last place on the desktop where people meet it in daily use.
+
+**The problem.** The window belongs to KDE and works for *polkit*, the Linux service that decides who may do what. polkit asks through one list of PAM modules, `polkit-1`, for every question, and does not tell a module which question it is. In a trial on Ubuntu 26.04 a PIN was therefore also accepted for the action `io.github.LinuxHello.reset`. Whoever knows the PIN could then delete it and the passkeys with it.
+
+1. **`pam_linuxhello` gets a line in `polkit-1`,** written and removed by `linuxhello-pam` like the others, with a value of its own for the option `context`: `admin-window`.
+2. **The rules are those of `sudo`.** The policy gets no new context: a method that is off for `sudo` is off here, and the face stays off unless the administrator allows it.
+3. **While the Agent itself waits for the account password of a person,** because it has asked polkit for a reset or for the early end of a lock or a pause, it offers this window no method for that person. The module then steps aside, and the window asks for the password. The Agent knows this without polkit's help: a window for its own question can only open after it has asked.
+4. **A yes from polkit that the Agent did not ask for does nothing.** The Agent acts only on the answer to its own question. This is so today.
+5. **Somebody must be at the computer.** On Ubuntu 26.04 polkit's helper runs outside the person's session. For this context the Agent therefore looks at the sessions of the person who is asked: one of them is at the computer, in front and not locked, and none is remote.
+6. **The question is sent as a message too.** KDE's window drops the question of a PAM module and always shows "Password".
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. PIN and finger, except for the reset and the locks** (chosen) | The password is only the way around | One more rule in the Agent |
+| B. PIN and finger for everything | The least to build | Whoever knows the PIN can delete it and the passkeys |
+| C. The account password only | Nothing changes | People meet the password in daily use |
+
+**What this does not protect.** An administrator who knows the PIN can run the reset with `sudo`, which takes the PIN. The rule matters for people who are not administrators. While the Agent waits, another question of polkit for the same person also wants the password; that is only a nuisance.
+
+**Not tried:** Ubuntu 24.04, whose polkit is older and starts its helper in another way.
+
+**Tests the code will name:** `the_admin_window_takes_the_pin`, `while_the_agent_waits_for_the_password_the_admin_window_gets_no_method`, `the_admin_window_follows_the_rules_of_sudo`, `a_remote_session_gets_no_method_in_the_admin_window`.

@@ -14,7 +14,7 @@ date: 2026-11-17
 
 ## Status
 
-Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [linux-hello#214](https://github.com/LinuxHello/linux-hello/issues/214), the interface behind [#155](https://github.com/LinuxHello/linux-hello/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/LinuxHello/linux-hello/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#825](https://github.com/LinuxHello/linux-hello/issues/825); proposed 2026-12-27): a locked PIN is said before the sign-in (see *Amendment 2026-12-27*). Amendment accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207) ([linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830)): a PIN that is paused to protect the TPM (see *Amendment 2026-12-28*).
+Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [linux-hello#214](https://github.com/LinuxHello/linux-hello/issues/214), the interface behind [#155](https://github.com/LinuxHello/linux-hello/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/LinuxHello/linux-hello/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#825](https://github.com/LinuxHello/linux-hello/issues/825); proposed 2026-12-27): a locked PIN is said before the sign-in (see *Amendment 2026-12-27*). Amendment accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207) ([linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830)): a PIN that is paused to protect the TPM (see *Amendment 2026-12-28*). Amended 2026-12-29 (accepted, option A of [linux-hello#844](https://github.com/LinuxHello/linux-hello/issues/844)): the person is told once how many wrong PINs were typed while they were away; see *Amendment 2026-12-29*.
 
 ## Context
 
@@ -175,6 +175,29 @@ Accepted 2026-12-28 as the consequence of point 5 of the amendment of [ADR-0029]
 4. **What it gives away.** Somebody at the screen learns that nobody has signed in with this person's PIN since the start. The login screen of a computer that was just started says as much.
 
 Tests the code will name: `after_a_start_the_prompt_says_that_the_pin_comes_first`, `pin_first_is_not_said_for_a_locked_pin`, `pin_first_is_said_only_where_a_finger_or_a_face_would_count`.
+
+### Amendment 2026-12-29: the person hears that somebody typed wrong PINs
+
+Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#844](https://github.com/LinuxHello/linux-hello/issues/844)). Not built yet.
+
+**In one sentence:** after the next sign-in Linux Hello says once how many wrong PINs were typed for this person and when, and the settings page keeps the line until the person has seen it.
+
+**Why.** Today only the system's log knows. A right PIN clears the count, so an owner who comes back finds a locked PIN without a reason, or never learns that somebody tried.
+
+1. **What the Agent keeps,** beside the count of the PIN lock: how many wrong PINs were typed for the person since they were last told, and the times of the first and the last. Never what was typed. A right PIN does not clear it.
+2. **The code `wrong-pins: <number>,<first>,<last>`** in `GetStatus`, from **three** wrong PINs on, so that a slip of one's own is not reported. The times are seconds since 1 January 1970. The sentence: "Somebody typed 8 wrong PINs between 12:05 and 12:20." Its severity is `warning` until the person was told and `info` after that.
+3. **Two calls without an argument,** for the caller's own record: `WrongPinsTold()`, by the notification once it was shown, and `WrongPinsSeen()`, by the button *That was me* or *OK* on the settings page. The second one deletes the record. It is also deleted after 30 days.
+4. **Only for the signed-in person,** about their own PIN. The code is never in `GetPromptStatus`, so nobody reads it at the login or the lock screen, and no other account learns of it.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. A notification once, and a line on the settings page** (chosen) | The person learns of it without looking for it | Their own typing mistakes are reported too, from three on |
+| B. Only the line on the settings page | Quiet | Hardly anybody looks there |
+| C. Only the log, as before | Nothing to build | Tries at the PIN stay unseen |
+
+**What this does not promise.** A program that runs as the person can call `WrongPinsSeen()` and so hide the line. The system's log keeps the record. Wrong PINs that were never sent to the Agent, such as an account password typed at the login screen in place of a PIN, may be counted as wrong PINs.
+
+**Tests the code will name:** `wrong_pins_are_told_after_a_right_one`, `two_wrong_pins_are_not_reported`, `the_record_holds_no_pin`, `nobody_else_learns_of_wrong_pins`, `the_sign_in_screens_say_nothing_of_wrong_pins`, `seen_wrong_pins_are_forgotten`.
 
 ## Consequences
 

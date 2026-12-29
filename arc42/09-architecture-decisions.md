@@ -56,6 +56,7 @@ These ADRs decide how Linux Hello works. Each row says in one sentence what the 
 | [ADR-0034](../adr/0034-prompt-ui-program.md) | The passkey confirmation window is the program `linuxhello-prompt`. Only the Agent starts it, as `linuxhello-prompt@<uid>.service`, and accepts it only when its AppArmor label and the unit systemd names for it match a unit it started. Amended 2026-12-22: its click counts only where the bus can pin the calling process. Amended 2026-12-24: it takes the keyboard back from a window that opens just after it. Amended 2026-12-28: it takes its colours from the desktop, through a file with eight colours that it checks. | accepted |
 | [ADR-0035](../adr/0035-portable-passkeys-in-a-separate-database.md) | Portable passkeys live in a separate KeePassXC database that holds only passkeys and that Linux Hello can open under the PIN; it never holds the secret to the person's passwords. Changes invariant 2 of `linux-hello`. | accepted |
 | [ADR-0036](../adr/0036-tpm-forgets-a-wrong-pin-after-ten-minutes.md) | The TPM forgets a wrong PIN after ten minutes, where its settings are free | Accepted |
+| [ADR-0037](../adr/0037-own-package-repository.md) | The packages come from an apt repository of our own on the project's site, with its own signing key, filled only from certified releases | Accepted |
 
 **The Agent and how programs talk to it**
 
