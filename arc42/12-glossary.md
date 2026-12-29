@@ -489,7 +489,7 @@ How strongly a relying party's request is confirmed, set per *relying-party clas
 
 ### Prompt UI
 
-The window that appears during a session when a website asks for a passkey. It shows which site is asking, which method is running and, if there are several passkeys, lets the user choose one. The Agent starts it as a confined system service and trusts no other window to answer ([ADR-0020](../adr/0020-presence-and-verification.md), [ADR-0034](../adr/0034-prompt-ui-program.md)). Built, and tested in a virtual machine.
+The window that appears during a session when a website asks for a passkey. It shows which site is asking, which method is running and, if there are several passkeys, lets the user choose one. The same window can ask for the PIN when a settings page needs it, so that the page never sees the PIN; no page uses that yet. The Agent starts it as a confined system service and trusts no other window to answer ([ADR-0020](../adr/0020-presence-and-verification.md), [ADR-0034](../adr/0034-prompt-ui-program.md)). Built, and tested in a virtual machine.
 
 ### Property, security property
 

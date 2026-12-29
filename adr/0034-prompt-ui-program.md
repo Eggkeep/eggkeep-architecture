@@ -175,7 +175,7 @@ Decided by the maintainer on [linux-hello#826](https://github.com/LinuxHello/lin
 
 ## Amendment 2026-12-29 (accepted): the same window asks for the PIN for the settings pages and the setup
 
-Decided by the maintainer on [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874) (option A). Not built yet.
+Decided by the maintainer on [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874) (option A). The Agent's side and the window are built; the settings pages and the setup do not use them yet. After a wrong PIN the question goes on under a new number, which is how the window learns of it.
 
 **In one sentence:** when a settings page or the setup needs the PIN, the window that people know from passkeys opens and asks for it, and the page never sees it.
 
