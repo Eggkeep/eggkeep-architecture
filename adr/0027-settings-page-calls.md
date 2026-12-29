@@ -361,3 +361,28 @@ Accepted by the maintainer on 2026-12-29, when they asked for the fixes of the s
 | B. Only the account password in this window | Nothing to get wrong | Takes back what the second part gave |
 
 **Tests:** `the_admin_window_is_only_for_the_person_who_sees_it`, `the_admin_window_looks_at_the_person_and_at_who_asks`, `the_admin_window_names_who_shows_it_in_one_way`.
+
+### Amendment 2026-12-29, fourth part: a first PIN needs the account password
+
+Status of this amendment: accepted with the maintainer's merge of the pull request that adds it. The maintainer asked for it on 2026-12-29, with the fixes of the security review's update of that day ([the review](https://linuxhello.github.io/security-review.html), finding R-34). It brings one new name, the polkit action `io.github.LinuxHello.set-first-pin`.
+
+**In one sentence:** whoever sets a PIN for the first time, or after a reset, types their account password once, in the window of the desktop.
+
+**The problem.** The PIN is what everything else asks for: a new finger, a change of the rules, `sudo`. `SetPin` asked for nothing. The packages turn Linux Hello on for `sudo` before anybody has a PIN, so a program that runs as a person without one could choose a PIN, answer `sudo` with it and be root. The person would have done nothing.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. The account password before a first PIN** (chosen) | Closes the gap at its root, also after a reset; the same window as for the reset | One more question in the setup; a first PIN cannot be set over SSH |
+| B. Turn `sudo` on only once there is a PIN | No question more | The program sets the PIN first and waits; the administrator's choice at the installation means less |
+| C. Nothing | Nothing to do | Any program of such a person becomes root |
+
+1. **When.** `SetPin` takes the PIN as before and checks it against the rules. Then the Agent asks polkit, the service that decides whether a program may do a privileged action, for `io.github.LinuxHello.set-first-pin`, with `auth_self` and only in the session in front, as for the reset. It stores the PIN only after a yes.
+2. **`ChangePin` stays as it is:** it needs the current PIN.
+3. **The administrator window** gets no method for that person while polkit asks, as for the reset (second part, point 3).
+4. **Root** sets its own PIN without the question.
+5. **After "I forgot my PIN"** the password is typed twice, for the reset and for the new PIN. Letting the first answer count for both would let any program of the person set the PIN in between.
+6. **How it ends:** `cancelled` when the person closes the window; `failure` with `not-recognised` for a wrong password, and where nobody can be asked, as over SSH; `failure` without a reason when polkit is missing.
+
+**What this does not protect.** A program of the person can draw a window that looks like the one that asks for the password.
+
+**Tests:** `a_first_pin_needs_the_account_password`, `a_first_pin_is_not_set_without_the_account_password`, `every_polkit_action_asks_for_the_persons_own_password_in_front_only`.
