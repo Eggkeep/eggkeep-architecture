@@ -341,3 +341,23 @@ Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [li
 **Not tried:** Ubuntu 24.04, whose polkit is older and starts its helper in another way.
 
 **Tests the code will name:** `the_admin_window_takes_the_pin`, `while_the_agent_waits_for_the_password_the_admin_window_gets_no_method`, `the_admin_window_follows_the_rules_of_sudo`, `a_remote_session_gets_no_method_in_the_admin_window`.
+
+### Amendment 2026-12-29, third part: the administrator window is only for the person who sees it
+
+Accepted by the maintainer on 2026-12-29, when they asked for the fixes of the security review's update of that day ([the review](https://linuxhello.github.io/security-review.html), finding R-33). It replaces point 5 of the second part.
+
+**In one sentence:** the PIN or a finger answers KDE's window "Authentication Required" only when the program that shows the window runs as the same person and is at this computer.
+
+**The problem.** *polkit*, the Linux service that decides who may do what, lets anybody name an administrator who is to approve an action. Its helper then runs the PAM modules for that administrator, as root. The Agent looked only at where the administrator is. So another user, also one who had come in over SSH, could start the fingerprint reader of an administrator who sat at the computer, and a touch would have approved what the other user wanted.
+
+1. **Who shows the window.** On Ubuntu 26.04 the program that shows it, KDE's own or one in a terminal, talks to polkit's helper over a socket that is the helper's standard input. The kernel says which process and which user are at the other end. The PAM module asks it, and steps aside unless that user is the one who is to approve. The window then takes the account password.
+2. **What the Agent is told.** The module calls `Authenticate` with `admin-window:` and the number of that process. Only root may name a process; from anybody else the call is `Denied`. When root names none, the window gets no method.
+3. **What the Agent checks.** As before, the person has a session at this computer that is in front and not locked, and none that is remote. The named process must also be at this computer, by the same rules as for `sudo` ([ADR-0023](0023-pam-module-and-login-failure.md)).
+4. **What does not work any more:** approving with a finger what another user asked for on their screen. The account password still does it.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. Look at who shows the window** (chosen) | The window keeps the PIN and the finger for the person who sees it | Depends on how polkit starts its helper; where that is not known, only the password works |
+| B. Only the account password in this window | Nothing to get wrong | Takes back what the second part gave |
+
+**Tests:** `the_admin_window_is_only_for_the_person_who_sees_it`, `the_admin_window_looks_at_the_person_and_at_who_asks`, `the_admin_window_names_who_shows_it_in_one_way`.

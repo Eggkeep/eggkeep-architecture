@@ -371,6 +371,28 @@ KDE has two more services, `kde-fingerprint` for a reader and, from Plasma 6.8, 
 
 **Tests the code will name:** `a_finger_in_the_sensor_service_opens_without_a_question`, `a_miss_in_the_sensor_service_waits_for_the_next_touch`, `the_sensor_service_gives_the_reader_back_after_two_minutes`, `time_that_ran_out_is_not_unavailable`, `the_password_service_starts_no_sensor_when_the_other_one_does`, `two_factors_stay_in_one_sign_in`.
 
+### Amendment 2026-12-29 (accepted): what waits at the unlocked screen ends when it locks
+
+Status of this amendment: accepted by the maintainer on 2026-12-29, when they asked for the fixes of the security review's update of that day ([the review](https://linuxhello.github.io/security-review.html), finding R-35).
+
+**In one sentence:** when a person's screen locks, the Agent, the Linux Hello system service, ends every attempt of theirs that waits for somebody at the unlocked screen, and before a finger or a face counts it looks again whether they are there.
+
+The second part of the amendment of 2026-12-24 starts no sensor for `sudo` while the screen is locked, because "otherwise the finger that unlocks the screen could answer a `sudo` that waits behind it". The check was made once, when the attempt began. A program could start `sudo` first and lock the screen afterwards: the fingerprint reader was then reserved for `sudo`, the lock screen did not get it, and the touch that should open the screen gave the program its answer. For a process inside a login session, such as a text console, the check did not look at the lock at all.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. End the attempt at the lock, and check again before a match counts** (chosen) | The reader is free for the lock screen at once, and a lock that the Agent hears late changes nothing | A `sudo` that waits in a terminal during a lock asks again afterwards |
+| B. Only check again before a match counts | Smaller | The reader stays reserved for up to a minute, so the lock screen has no finger |
+| C. No finger for `sudo` | Nothing to get wrong | Takes away what people use most |
+
+1. **Which attempts.** Those for `sudo` and `session`, and those of KDE's administrator window ([ADR-0027](0027-settings-page-calls.md), amendment of 2026-12-29, second part). The login screen and the lock screen are not affected.
+2. **What ends them.** A lock of the person's session and a suspend, both as logind, the systemd service that keeps the login sessions, reports them. When it is not known whose screen locked, everybody's attempts end.
+3. **The second look.** When a finger or a face matched, and for every method in the administrator window, the Agent asks logind again. Unless the person and the program that asks are still in front of the unlocked screen, the attempt fails.
+4. **A locked session is not "in front"**, for a process with a session of its own as for one that Plasma started.
+5. **How it ends.** As a failure and not as "unavailable", so that `sudo` asks again and does not go on to the account password.
+6. **What stays open.** Point 4 of the second part of 2026-12-24: a finger that touches the reader while the screen is open answers whatever waits at that moment.
+7. **Tests:** `a_lock_ends_a_waiting_sudo_and_no_touch_counts_for_it`, `a_match_counts_only_while_the_person_is_still_at_the_unlocked_screen`, `a_lock_ends_what_waits_for_that_person`.
+
 ## Consequences
 
 **Easier:** the code in the host process is small enough to review as a whole; a login never depends on an async runtime inside `sudo`.
