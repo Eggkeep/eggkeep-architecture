@@ -64,4 +64,4 @@ The kernel does not tell the helper which program opened the device file, so the
 
 ## What exists today
 
-Decided in this ADR, not built: the helper, the rule file and the Agent's logind listener. Tested in a virtual machine with stand-ins: every step above, in spike 0138.
+Built and tested: the helper `linuxhello-ctap`, the rule file `71-linuxhello-session-key.rules`, and the part of the Agent that follows logind, the service that knows who is at the computer, and keeps the virtual key only for the person in front with an unlocked screen ([linux-hello#533](https://github.com/LinuxHello/linux-hello/issues/533)). Before that, spike 0138 tested every step above in a virtual machine with stand-ins for the helper and the Agent. A passkey sign-in in Firefox and Chromium as snaps, which the list above calls not tested, has since worked in a virtual machine with a software TPM ([linux-hello#739](https://github.com/LinuxHello/linux-hello/pull/739)).
