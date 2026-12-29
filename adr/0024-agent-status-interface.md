@@ -184,9 +184,9 @@ Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [li
 
 **Why.** Today only the system's log knows. A right PIN clears the count, so an owner who comes back finds a locked PIN without a reason, or never learns that somebody tried.
 
-1. **What the Agent keeps,** beside the count of the PIN lock: how many wrong PINs were typed for the person since they were last told, and the times of the first and the last. Never what was typed. A right PIN does not clear it.
-2. **The code `wrong-pins: <number>,<first>,<last>`** in `GetStatus`, from **three** wrong PINs on, so that a slip of one's own is not reported. The times are seconds since 1 January 1970. The sentence: "Somebody typed 8 wrong PINs between 12:05 and 12:20." Its severity is `warning` until the person was told and `info` after that.
-3. **Two calls without an argument,** for the caller's own record: `WrongPinsTold()`, by the notification once it was shown, and `WrongPinsSeen()`, by the button *That was me* or *OK* on the settings page. The second one deletes the record. It is also deleted after 30 days.
+1. **What the Agent keeps,** beside the count of the PIN lock: how many wrong PINs were typed for the person since they were last told, and the times of the first and the last. Never what was typed. A right PIN does not clear it when there were three or more; one or two before the right one were the person's own slip, and they must not add up over the weeks.
+2. **The code `wrong-pins: <number>,<first>,<last>`** in `GetStatus`, from **three** wrong PINs on, so that a slip of one's own is not reported. The times are seconds since 1 January 1970. The sentence: "Somebody typed 8 wrong PINs for your account." It has no times, because the Agent does not know the person's time zone: the settings page writes the times from the code ("between 12:05 and 12:20"), and the notification says how long ago the last one was. Its severity is `warning` until the person was told and `info` after that.
+3. **Two calls without an argument,** for the caller's own record: `WrongPinsTold()`, by the notification once it was shown, and `WrongPinsSeen()`, by the button *OK* on the settings page. The second one deletes the record. It is also deleted after 30 days.
 4. **Only for the signed-in person,** about their own PIN. The code is never in `GetPromptStatus`, so nobody reads it at the login or the lock screen, and no other account learns of it.
 
 | Option | Pros | Cons |
@@ -197,7 +197,7 @@ Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [li
 
 **What this does not promise.** A program that runs as the person can call `WrongPinsSeen()` and so hide the line. The system's log keeps the record. Wrong PINs that were never sent to the Agent, such as an account password typed at the login screen in place of a PIN, may be counted as wrong PINs.
 
-**Tests the code will name:** `wrong_pins_are_told_after_a_right_one`, `two_wrong_pins_are_not_reported`, `the_record_holds_no_pin`, `nobody_else_learns_of_wrong_pins`, `the_sign_in_screens_say_nothing_of_wrong_pins`, `seen_wrong_pins_are_forgotten`.
+**Tests the code will name:** `wrong_pins_are_told_after_a_right_one`, `two_wrong_pins_are_not_reported`, `the_record_holds_no_pin`, `nobody_else_learns_of_wrong_pins`, `the_sign_in_screens_say_nothing_of_wrong_pins`, `seen_wrong_pins_are_forgotten`, `slips_of_ones_own_do_not_add_up`.
 
 ## Consequences
 
