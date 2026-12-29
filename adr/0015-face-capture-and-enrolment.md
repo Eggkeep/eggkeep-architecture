@@ -95,5 +95,5 @@ Howdy is not in Ubuntu's archive. Today a person has to find its download page, 
 
 - UX6a (RGB preview with IR-driven guidance) is not met in 1.0; [section 8](../arc42/08-crosscutting-concepts.md#user-experience) and the `Face Enrolment Module` and `Camera Stream Owner` components in [workspace.dsl](../workspace.dsl) must follow once accepted. The `Camera Stream Owner` stays only if a preview is built later.
 - Howdy's model files, root-only CLI and absence of liveness checks are its properties, not ours; the security view of the face method rests on them.
-- With the amendments of 2026-12-27, which are not built yet: the setup wizard and the settings page need a Qt module for the camera picture, and each new Howdy release has to be tested and its checksum updated by hand.
+- With the amendments of 2026-12-27, of which the installation of Howdy is built and the camera picture is not: the setup wizard and the settings page need a Qt module for the camera picture, and each new Howdy release has to be tested and its checksum updated by hand.
 - Not verified: running `compare.py` as a non-root user, the model file permissions, and the Howdy polkit policies (spike 0008).

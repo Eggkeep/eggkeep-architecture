@@ -175,7 +175,7 @@ Decided by the maintainer on [linux-hello#826](https://github.com/LinuxHello/lin
 
 ## Amendment 2026-12-29 (accepted): the same window asks for the PIN for the settings pages and the setup
 
-Decided by the maintainer on [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874) (option A). The Agent's side and the window are built; the settings pages and the setup do not use them yet. After a wrong PIN the question goes on under a new number, which is how the window learns of it.
+Decided by the maintainer on [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874) (option A). Built: the Agent's side and the window in [linux-hello pull request 880](https://github.com/LinuxHello/linux-hello/pull/880), the settings pages and the setup in [881](https://github.com/LinuxHello/linux-hello/pull/881). One more place than point 6 names keeps its fields: the set-up of the passkey file, which needs the PIN and the file's password together. After a wrong PIN the question goes on under a new number, which is how the window learns of it.
 
 **In one sentence:** when a settings page or the setup needs the PIN, the window that people know from passkeys opens and asks for it, and the page never sees it.
 
