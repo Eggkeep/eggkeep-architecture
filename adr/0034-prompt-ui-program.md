@@ -14,7 +14,7 @@ date: 2026-12-11
 
 ## Status
 
-Accepted, 2026-12-22: option A, decided by the maintainer on [linux-hello#593](https://github.com/LinuxHello/linux-hello/issues/593). Proposed 2026-12-11 for [linux-hello#175](https://github.com/LinuxHello/linux-hello/issues/175). Names of programs, profiles and units are one-way doors (invariant 7 of linux-hello's `AGENTS.md`), so accepting this is the maintainer's decision. Amended 2026-12-22 (accepted, option A of [linux-hello#613](https://github.com/LinuxHello/linux-hello/issues/613)): systemd names the caller's unit, and a click counts only from a process the bus can pin; see *Amendment 2026-12-22*. Amended again 2026-12-22 (accepted, option A of [linux-hello#666](https://github.com/LinuxHello/linux-hello/issues/666)): on Ubuntu 24.04, polkit recognises the Agent by its account alone; see *Second amendment 2026-12-22*. Amended 2026-12-24 (accepted, option A of [linux-hello#735](https://github.com/LinuxHello/linux-hello/issues/735)): the window opens again when another window takes the keyboard just after it opened; see *Amendment 2026-12-24*. Amended 2026-12-28 (accepted, option A of [linux-hello#826](https://github.com/LinuxHello/linux-hello/issues/826)): the window takes its colours from the person's desktop; see *Amendment 2026-12-28*.
+Accepted, 2026-12-22: option A, decided by the maintainer on [linux-hello#593](https://github.com/LinuxHello/linux-hello/issues/593). Proposed 2026-12-11 for [linux-hello#175](https://github.com/LinuxHello/linux-hello/issues/175). Names of programs, profiles and units are one-way doors (invariant 7 of linux-hello's `AGENTS.md`), so accepting this is the maintainer's decision. Amended 2026-12-22 (accepted, option A of [linux-hello#613](https://github.com/LinuxHello/linux-hello/issues/613)): systemd names the caller's unit, and a click counts only from a process the bus can pin; see *Amendment 2026-12-22*. Amended again 2026-12-22 (accepted, option A of [linux-hello#666](https://github.com/LinuxHello/linux-hello/issues/666)): on Ubuntu 24.04, polkit recognises the Agent by its account alone; see *Second amendment 2026-12-22*. Amended 2026-12-24 (accepted, option A of [linux-hello#735](https://github.com/LinuxHello/linux-hello/issues/735)): the window opens again when another window takes the keyboard just after it opened; see *Amendment 2026-12-24*. Amended 2026-12-28 (accepted, option A of [linux-hello#826](https://github.com/LinuxHello/linux-hello/issues/826)): the window takes its colours from the person's desktop; see *Amendment 2026-12-28*. Amended 2026-12-29 (accepted, option A of [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874)): the same window asks for the PIN for the settings pages and the setup; see *Amendment 2026-12-29*.
 
 ## Context
 
@@ -172,3 +172,37 @@ Decided by the maintainer on [linux-hello#826](https://github.com/LinuxHello/lin
 **Easier:** the window looks the same as the setup wizard and the settings page.
 
 **Harder:** one more file that the window reads and has to check. The change gives an attacker little: a program of the same person can already draw a window of its own that looks like this one (point 4 of the decision).
+
+## Amendment 2026-12-29 (accepted): the same window asks for the PIN for the settings pages and the setup
+
+Decided by the maintainer on [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874) (option A). Not built yet.
+
+**In one sentence:** when a settings page or the setup needs the PIN, the window that people know from passkeys opens and asks for it, and the page never sees it.
+
+**The problem.** The passkey window is one place that asks for the PIN. The settings pages and the setup have fields of their own, each a little different, so nobody can learn what a real PIN question looks like. The pages run inside KDE's System Settings, a large program that loads parts from many sources and is not locked down as the window is. The PIN passes through its memory.
+
+**How it works.** The page starts a change as it does today, for example `EnrolFingerprint` on a prompt that it opened ([ADR-0027](0027-settings-page-calls.md)), and the [Agent](../arc42/12-glossary.md#agent) then waits for a PIN. Today the page announces the PIN with `ExpectPin` and sends it. Now it calls `AskForPin` instead, and the Agent opens the window.
+
+1. **`AskForPin(s prompt_id)`** on `io.github.LinuxHello.Agent1`: for a prompt that the caller opened for itself, and on which a change waits for the PIN, the Agent starts `linuxhello-prompt@<uid>.service`. It is refused while another question of this person waits, a passkey's or a page's: one window, one question.
+2. **The Agent says what the PIN is for, not the page.** It knows which call waits, and gives the window a code for it: a finger or the face is added or deleted, the list of passkeys is opened, a rule is changed. The window has a fixed sentence for each code. So a program cannot make the window claim something else.
+3. **Three calls for the window alone,** accepted only from the window that the Agent started for this question, as point 3 of the decision and the first amendment say: `GetPinRequest() -> (t request, s reason)`, `ExpectRequestedPin(t request)`, after which the PIN goes over the PIN socket ([ADR-0021](0021-pin-transport.md)), and `RefusePinRequest(t request)`.
+4. **A wrong PIN is said in the window,** which asks again. It counts like any other. The window closes with the right PIN, when the person refuses, when the PIN is locked or paused, and after two minutes. The page hears only how it ended, with the `Result` signal that it knows.
+5. **Only the PIN counts here.** No finger and no face: whoever finds the computer unlocked with a sleeping owner beside it could otherwise add a finger of their own with the owner's hand (ADR-0027).
+6. **What stays as it is.** The page where a PIN is chosen or changed keeps its fields, because the new PIN is typed twice and compared there. One PIN for a round of changes (ADR-0027, amendment of 2026-12-28) stays: the window opens once at its beginning. `ExpectPin` stays for the PAM module and the command line.
+7. **If the window cannot open,** the change ends as `unavailable` and the page says so. The page shows no field of its own instead: a second way to ask would teach people to accept it.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. The one window** (chosen) | The same everywhere; only a small, confined program handles the PIN for these changes | New calls, and the window learns a second task |
+| B. Each page draws a pop-up that looks like the window | Quick; the Agent does not change | The PIN still passes through System Settings; copies drift apart |
+| C. Fields on the pages, as before | Nothing to build | Each page asks in its own way |
+
+**What this does not stop,** as point 4 of the decision says: a program of the same person can draw a window that looks like this one. The change makes the real question look the same each time; it does not make it impossible to imitate.
+
+**Not reached:** the lock screen, the login screen and `sudo` in a terminal, because other programs draw them. KDE's administrator window is a question of its own ([linux-hello#802](https://github.com/LinuxHello/linux-hello/issues/802)).
+
+**Easier:** people learn one question, and the pages lose their code for it.
+
+**Harder:** the settings pages now depend on the window. Where it cannot start, nobody can add a finger or a face on the pages. The Agent keeps two kinds of waiting question apart.
+
+**Tests the code will name:** `a_page_asks_and_only_the_window_gets_the_question`, `the_window_is_told_the_reason_by_the_agent`, `a_wrong_pin_in_the_window_asks_again_and_counts`, `one_question_at_a_time_for_a_person`, `a_refused_question_changes_nothing`, `no_finger_answers_a_question_for_the_pin`, `a_window_that_ends_without_an_answer_ends_the_change`.
