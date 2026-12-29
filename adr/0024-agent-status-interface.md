@@ -178,7 +178,7 @@ Tests the code will name: `after_a_start_the_prompt_says_that_the_pin_comes_firs
 
 ### Amendment 2026-12-29: the person hears that somebody typed wrong PINs
 
-Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#844](https://github.com/LinuxHello/linux-hello/issues/844)). Not built yet.
+Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#844](https://github.com/LinuxHello/linux-hello/issues/844)). Built in [linux-hello pull request 884](https://github.com/LinuxHello/linux-hello/pull/884). Tried with packages in virtual machines: the notification with Ubuntu 24.04 and 26.04, the line on the settings page with 26.04.
 
 **In one sentence:** after the next sign-in Linux Hello says once how many wrong PINs were typed for this person and when, and the settings page keeps the line until the person has seen it.
 
@@ -197,7 +197,7 @@ Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [li
 
 **What this does not promise.** A program that runs as the person can call `WrongPinsSeen()` and so hide the line. The system's log keeps the record. Wrong PINs that were never sent to the Agent, such as an account password typed at the login screen in place of a PIN, may be counted as wrong PINs.
 
-**Tests the code will name:** `wrong_pins_are_told_after_a_right_one`, `two_wrong_pins_are_not_reported`, `the_record_holds_no_pin`, `nobody_else_learns_of_wrong_pins`, `the_sign_in_screens_say_nothing_of_wrong_pins`, `seen_wrong_pins_are_forgotten`, `slips_of_ones_own_do_not_add_up`.
+**Tests:** `wrong_pins_are_told_after_a_right_one`, `two_wrong_pins_are_not_reported`, `the_record_holds_no_pin`, `nobody_else_learns_of_wrong_pins`, `the_sign_in_screens_say_nothing_of_wrong_pins`, `seen_wrong_pins_are_forgotten`, `slips_of_ones_own_do_not_add_up`.
 
 ## Consequences
 
