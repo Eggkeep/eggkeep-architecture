@@ -6,14 +6,14 @@ status: answered
 owner: "@atterdag"
 concepts: [greetd, greeter, login-screen, pam, pam-linuxhello, plasma, wayland]
 tags: [spike, plasma, ux]
-sources: ["../notes/ui-proposals-2026-11.md", "https://github.com/LinuxHello/linux-hello/issues/311", "../adr/0016-prompt-hosts.md", "../adr/0023-pam-module-and-login-failure.md", "../adr/0024-agent-status-interface.md", "https://man.archlinux.org/man/greetd-ipc.7.en"]
+sources: ["../notes/ui-proposals-2026-11.md", "https://github.com/Eggkeep/eggkeep/issues/311", "../adr/0016-prompt-hosts.md", "../adr/0023-pam-module-and-login-failure.md", "../adr/0024-agent-status-interface.md", "https://man.archlinux.org/man/greetd-ipc.7.en"]
 date: 2026-11-21
-issue: https://github.com/LinuxHello/linux-hello/issues/311
+issue: https://github.com/Eggkeep/eggkeep/issues/311
 ---
 
 # Spike 0311: a Linux Hello greeter for greetd
 
-This spike has not run yet; it is tracked in [linux-hello#311](https://github.com/LinuxHello/linux-hello/issues/311).
+This spike has not run yet; it is tracked in [eggkeep#311](https://github.com/Eggkeep/eggkeep/issues/311).
 
 ## Question
 
@@ -100,4 +100,4 @@ What a login screen must do besides signing in (step 6). None of these is built 
 
 ## Answer
 
-**Yes.** A QML greeter under greetd signs a person in with `pam_linuxhello` and starts Plasma on Wayland and another desktop (Weston). It shows the module's question word for word, its information lines and its error lines with their kind, including a condition before anything is typed. This holds point 1 of the ADR-0016 amendment of 2026-11-21: Linux Hello's login screen is its own greeter for greetd. What a real login screen needs besides that (the users, shutdown, keyboard layout, accessibility, monitors) is listed above as work for the greeter ([#319](https://github.com/LinuxHello/linux-hello/issues/319)), not as a reason against it.
+**Yes.** A QML greeter under greetd signs a person in with `pam_linuxhello` and starts Plasma on Wayland and another desktop (Weston). It shows the module's question word for word, its information lines and its error lines with their kind, including a condition before anything is typed. This holds point 1 of the ADR-0016 amendment of 2026-11-21: Linux Hello's login screen is its own greeter for greetd. What a real login screen needs besides that (the users, shutdown, keyboard layout, accessibility, monitors) is listed above as work for the greeter ([#319](https://github.com/Eggkeep/eggkeep/issues/319)), not as a reason against it.

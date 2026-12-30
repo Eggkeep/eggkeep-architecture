@@ -6,9 +6,9 @@ status: open
 owner: "@atterdag"
 concepts: [tpm, root-key, policy-session, policy-signed, policy-nv, nv-index, clear-stclear, dictionary-attack, lockout, biometrics, unlock, swtpm]
 tags: [spike, security, tpm]
-sources: ["0011-tpm-root-key-change-auth.md", "0142-revoke-old-root-key-blob.md", "../adr/0029-biometric-unlock-tpm-policy.md", "https://github.com/LinuxHello/linux-hello/issues/136", "https://trustedcomputinggroup.org/resource/tpm-library-specification/"]
+sources: ["0011-tpm-root-key-change-auth.md", "0142-revoke-old-root-key-blob.md", "../adr/0029-biometric-unlock-tpm-policy.md", "https://github.com/Eggkeep/eggkeep/issues/136", "https://trustedcomputinggroup.org/resource/tpm-library-specification/"]
 date: 2026-12-04
-issue: https://github.com/LinuxHello/linux-hello/issues/136
+issue: https://github.com/Eggkeep/eggkeep/issues/136
 ---
 
 # Spike 0136: Tie a biometric match to the TPM
@@ -19,7 +19,7 @@ Linux Hello keeps each user's passkeys in the Trusted Platform Module (TPM), a c
 
 The user should not have to type the PIN for every signature. After they typed it once, a fingerprint or a look at the camera should be enough. But the TPM cannot see a finger or a face. fprintd (the Linux service that reads fingerprint sensors) and Howdy (the face program Linux Hello uses) answer only "match" or "no match", and that answer is computed by ordinary software. So something in software has to turn "match" into "open the root key", and the project's first rule ("the PIN is the root; biometrics only satisfy a TPM policy, never a flag in a daemon", invariant 1 of `linux-hello`'s AGENTS.md) says that this something must not be a simple flag that a program sets.
 
-Issue [linux-hello#136](https://github.com/LinuxHello/linux-hello/issues/136) compared three answers:
+Issue [eggkeep#136](https://github.com/Eggkeep/eggkeep/issues/136) compared three answers:
 
 - **A.** The Agent, Linux Hello's system service, keeps the PIN-derived value in memory for the whole session and uses it when a match comes in. This is the "flag in a daemon" the rule forbids, only with a secret instead of a boolean.
 - **B.** The root key gets a second way in, a TPM *policy*: a rule that the TPM itself checks before it uses the key. The rule says "the PIN was entered since the last reboot, and the Agent vouches for this use". Lock, logout and reboot close the way in, inside the TPM.

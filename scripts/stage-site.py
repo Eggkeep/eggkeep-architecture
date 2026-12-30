@@ -35,8 +35,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-REPO_URL = "https://github.com/LinuxHello/linux-hello-architecture/blob/main/"
-RAW_URL = "https://raw.githubusercontent.com/LinuxHello/linux-hello-architecture/main/"
+REPO_URL = "https://github.com/Eggkeep/eggkeep-architecture/blob/main/"
+RAW_URL = "https://raw.githubusercontent.com/Eggkeep/eggkeep-architecture/main/"
 ROOT = Path(__file__).resolve().parent.parent
 
 FRONTMATTER = re.compile(r"\A---\n.*?\n---\n", re.S)
@@ -169,7 +169,7 @@ def main() -> int:
     if len(sys.argv) != 1:
         print("usage: stage-site.py (no arguments)", file=sys.stderr)
         return 2
-    out = Path(tempfile.mkdtemp(prefix="linuxhello-site-"))
+    out = Path(tempfile.mkdtemp(prefix="eggkeep-site-"))
     shutil.copyfile(ROOT / "workspace.dsl", out / "workspace.dsl")
     # The site's static files: logo, favicon and stylesheet (site/), passed as --assets-dir.
     shutil.copytree(ROOT / "site", out / "assets")

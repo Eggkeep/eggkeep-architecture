@@ -1,7 +1,7 @@
 name: Site
 
 # Generates the architecture website with structurizr-site-generatr (scripts/build-site.sh) and
-# publishes it on GitHub Pages at https://linuxhello.github.io/linux-hello-architecture/.
+# publishes it on GitHub Pages at https://eggkeep.github.io/eggkeep-architecture/.
 # A pull request only builds the site, so a change that breaks it shows before merge; a push to main
 # builds and publishes. Actions are pinned to commit SHAs; Dependabot updates them.
 on:

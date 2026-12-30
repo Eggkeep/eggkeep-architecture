@@ -13,7 +13,7 @@ sources:
   - https://github.com/boltgolt/howdy/tree/v2.6.1
   - https://github.com/davisking/dlib-models
 date: 2026-11-01
-issue: https://github.com/LinuxHello/linux-hello/issues/13
+issue: https://github.com/Eggkeep/eggkeep/issues/13
 ---
 
 # Spike: licences of libwebauthn, KeePassXC, fprintd and Howdy

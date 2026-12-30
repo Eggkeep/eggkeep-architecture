@@ -8,7 +8,7 @@ concepts: [tpm, tss-esapi, pin, change-auth, swtpm]
 tags: [spike, m0]
 sources: ["https://docs.rs/tss-esapi/7.7.0/tss_esapi/struct.Context.html#method.object_change_auth", "https://trustedcomputinggroup.org/resource/tpm-library-specification/"]
 date: 2026-11-08
-issue: https://github.com/LinuxHello/linux-hello/issues/11
+issue: https://github.com/Eggkeep/eggkeep/issues/11
 ---
 
 # Spike: Change the TPM root key's authorisation in place with tss-esapi

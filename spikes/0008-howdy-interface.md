@@ -10,7 +10,7 @@ sources:
   - https://github.com/boltgolt/howdy/tree/v2.6.1
   - https://github.com/boltgolt/howdy/tree/d3ab99382f88f043d15f15c1450ab69433892a1c
 date: 2026-11-08
-issue: https://github.com/LinuxHello/linux-hello/issues/8
+issue: https://github.com/Eggkeep/eggkeep/issues/8
 ---
 
 # Spike: Howdy interface for live preview, enrolment and test

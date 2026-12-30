@@ -35,6 +35,6 @@ Rules for the Lead (ADR-0031):
 - The recommendation comes first and names one letter. No "it depends".
 - Situation, Complication and Resolution in plain words, at most two lines each.
 - Each option has one gain and one cost, in the reader's terms, not the implementation's.
-- Post it as an issue in LinuxHello/linux-hello labelled `decision`, the question as its title.
+- Post it as an issue in Eggkeep/eggkeep labelled `decision`, the question as its title.
 - Record the reply in the issue, act on it, and close the issue.
 -->

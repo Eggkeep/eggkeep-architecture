@@ -1,19 +1,19 @@
 /*
- * Linux Hello — C4 workspace (System Context, Container, Component)
+ * Eggkeep — C4 workspace (System Context, Container, Component)
  * Source notes: docs/architecture/ (Arc42 sections, README.md)
  * Status: draft, UNTESTED — validate with the Structurizr CLI before use.
- * Date: 2026-12-23 (compared with the code: who opens the TPM, and the services that are deployed; LinuxHello/linux-hello#727)
+ * Date: 2026-12-23 (compared with the code: who opens the TPM, and the services that are deployed; Eggkeep/eggkeep#727)
  */
-workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the Linux desktop" {
+workspace "Eggkeep" "Biometric- and PIN-gated passkeys and secrets for the Linux desktop" {
 
     model {
         user = person "Desktop user" "Signs in to the session, websites and apps; enrols methods"
         admin = person "Administrator" "Authorises a trust-chain reset"
 
-        linuxHello = softwareSystem "Linux Hello" "PIN-rooted, biometric-unlocked credential layer integrating upstream Linux components" {
+        eggkeep = softwareSystem "Eggkeep" "PIN-rooted, biometric-unlocked credential layer integrating upstream Linux components" {
 
-            agent = container "Linux Hello Agent" "Unlock state, auth state, routing policy, PIN, enrolment and reset orchestration" "Rust daemon, systemd system service, D-Bus on the system bus (ADR-0014)" {
-                dbusApi = component "D-Bus API" "io.github.LinuxHello.Agent1 on the system bus; verifies peer credentials of every caller, keeps state per uid and sends it by method reply or unicast signal, never a broadcast that names a user or a method (ADR-0014)" "zbus"
+            agent = container "Eggkeep Agent" "Unlock state, auth state, routing policy, PIN, enrolment and reset orchestration" "Rust daemon, systemd system service, D-Bus on the system bus (ADR-0014)" {
+                dbusApi = component "D-Bus API" "io.github.Eggkeep.Agent1 on the system bus; verifies peer credentials of every caller, keeps state per uid and sends it by method reply or unicast signal, never a broadcast that names a user or a method (ADR-0014)" "zbus"
                 unlockState = component "Unlock State Manager" "Session unlock, expiry and re-prompt rules; state proven by TPM policy sessions, not flags" "Rust"
                 authState = component "Auth State Publisher" "Signals MethodsAvailable, ActiveMethod, State, Result per prompt (UX1-UX4) and Closed when a prompt closes" "zbus signals"
                 policyEngine = component "Routing Policy Engine" "Merges default, user and admin layers; answers allowed methods per context, provider and prompt level per relying party, PIN rules; fails closed on unparseable policy" "Rust"
@@ -29,9 +29,9 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
                 auditLog = component "Audit Logger" "Structured journald events for every unlock, sign, PIN change and reset" "Rust"
             }
 
-            pamModule = container "pam_linuxhello" "Thin synchronous PAM client of the Agent: opens the prompt, waits with a hard deadline and maps the answer to a PAM code (ADR-0023)" "Rust cdylib, Linux-PAM" {
+            pamModule = container "pam_eggkeep" "Thin synchronous PAM client of the Agent: opens the prompt, waits with a hard deadline and maps the answer to a PAM code (ADR-0023)" "Rust cdylib, Linux-PAM" {
                 pamEntry = component "PAM Entry Points" "pam_sm_authenticate and pam_sm_open_session" "Rust FFI"
-                agentClient = component "Agent Client" "Opens the prompt and hands the conversation to the Agent's orchestrator over the system bus; connects within 250 ms and waits within the policy deadline; sends the PIN to the Agent's PIN socket, never as a D-Bus message; returns PAM_AUTHINFO_UNAVAIL when Linux Hello is unavailable and never PAM_SUCCESS for that case (P-20); starts no thread, executor or subprocess in the host process (ADR-0023)" "Rust, synchronous; its own D-Bus codec, no zbus (ADR-0023, amendment 2026-11-21)"
+                agentClient = component "Agent Client" "Opens the prompt and hands the conversation to the Agent's orchestrator over the system bus; connects within 250 ms and waits within the policy deadline; sends the PIN to the Agent's PIN socket, never as a D-Bus message; returns PAM_AUTHINFO_UNAVAIL when Eggkeep is unavailable and never PAM_SUCCESS for that case (P-20); starts no thread, executor or subprocess in the host process (ADR-0023)" "Rust, synchronous; its own D-Bus codec, no zbus (ADR-0023, amendment 2026-11-21)"
             }
 
             faceHelper = container "Face Helper" "Runs Howdy for the Agent, one request per connection, and answers with one byte: from one socket a face check or whether a model exists, writing nothing; from a second socket the recording or deletion of face models, the only unit that may write them; started by systemd from sockets only the Agent's group may use, in units and AppArmor profiles of its own with the camera and nothing of the Agent's (ADR-0023, amendments 2026-12-01, 2026-12-02 and 2026-12-04)" "Rust, socket-activated systemd unit" {
@@ -47,32 +47,32 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
                 kpxcDatabase = component "Passkey Database" "Reads and writes the KDBX 4 file that holds only passkeys, shared with KeePassXC, and signs with them; writes only when the file is made and when a passkey is created or deleted (ADR-0035)" "Rust, keepass"
             }
 
-            ctapHelper = container "Virtual CTAP Authenticator" "Presents Linux Hello as a FIDO security key to browsers and apps; reads each request and passes it to the Agent as one typed call, and decides nothing itself (ADR-0005 option B, ADR-0033)" "Rust daemon, uhid (privileged helper)" {
-                ctapKeyInterface = component "Key Interface" "io.github.LinuxHello.Ctap1 on the system bus: CreateKey(uid) and RemoveKey(uid), which create and remove a user's virtual security key; only the Agent's account may call them, and a uid that names no user is refused (ADR-0030)" "zbus"
+            ctapHelper = container "Virtual CTAP Authenticator" "Presents Eggkeep as a FIDO security key to browsers and apps; reads each request and passes it to the Agent as one typed call, and decides nothing itself (ADR-0005 option B, ADR-0033)" "Rust daemon, uhid (privileged helper)" {
+                ctapKeyInterface = component "Key Interface" "io.github.Eggkeep.Ctap1 on the system bus: CreateKey(uid) and RemoveKey(uid), which create and remove a user's virtual security key; only the Agent's account may call them, and a uid that names no user is refused (ADR-0030)" "zbus"
                 ctapTranslator = component "Request Translator" "Joins the 64-byte CTAPHID reports of a request, decodes the CBOR of authenticatorGetInfo, authenticatorMakeCredential and authenticatorGetAssertion, calls the matching Ctap member of Agent1 for the key's owner and encodes the answer; sends keep-alives while a call is pending and turns a browser's cancel into CtapCancel; answers every other command 0x01 without a call; decides nothing (ADR-0033)" "Rust"
             }
 
             plasma = container "Plasma Integration" "Prompts, greeter and lock-screen integration, enrolment and settings" "Rust/cxx-qt, QML, KCM" {
                 authPrompt = component "Auth Prompt QML Component" "Shared method indicator and switcher; renders Agent auth state (UX1-UX5). One QML module in the system QML directory, imported by every host below (spike 0009)" "QML"
-                agentLink = component "Agent Link" "The QML plugin io.github.LinuxHello.AgentLink: follows a prompt over the Agent's D-Bus interface (Ping, WatchPrompts, Subscribe, GetState and the state signals) and hands the Auth Prompt its state; Rust with cxx-qt, one bridge module allowed unsafe code (ADR-0028)" "Rust, cxx-qt"
-                promptUi = component "Prompt UI" "In-session presence, verification and credential/provider-choice dialogs, and the PIN for a change on a settings page, outside the calling app. Shows the relying-party id from the request and labels from the Credential Index, never client text; program linuxhello-prompt, a confined process (own AppArmor profile, not dumpable) that only the Agent starts, as linuxhello-prompt@<uid>.service (ADR-0034); a click is never a verification (spike 0120, ADR-0020)" "Rust, QML"
-                greeter = component "Linux Hello Greeter" "Linux Hello's own login screen: the program linuxhello-greeter, run by greetd under cage. It shows every PAM question and line with its kind, lists the installed desktops from the session files and starts the chosen one through greetd. Talks to greetd's socket through the Greetd object of the Agent Link plugin, and to the Agent only to ask whether it runs; runs no command (ADR-0016, amendment of 2026-11-21; ADR-0028, amendment of 2026-11-22)" "QML, Rust"
-                kcm = component "Linux Hello Settings Module" "Own settings page next to Users in System Settings (kcm_users has no extension point, spike 0010): methods, policy (UX7a)" "KCM, QML"
+                agentLink = component "Agent Link" "The QML plugin io.github.Eggkeep.AgentLink: follows a prompt over the Agent's D-Bus interface (Ping, WatchPrompts, Subscribe, GetState and the state signals) and hands the Auth Prompt its state; Rust with cxx-qt, one bridge module allowed unsafe code (ADR-0028)" "Rust, cxx-qt"
+                promptUi = component "Prompt UI" "In-session presence, verification and credential/provider-choice dialogs, and the PIN for a change on a settings page, outside the calling app. Shows the relying-party id from the request and labels from the Credential Index, never client text; program eggkeep-prompt, a confined process (own AppArmor profile, not dumpable) that only the Agent starts, as eggkeep-prompt@<uid>.service (ADR-0034); a click is never a verification (spike 0120, ADR-0020)" "Rust, QML"
+                greeter = component "Eggkeep Greeter" "Eggkeep's own login screen: the program eggkeep-greeter, run by greetd under cage. It shows every PAM question and line with its kind, lists the installed desktops from the session files and starts the chosen one through greetd. Talks to greetd's socket through the Greetd object of the Agent Link plugin, and to the Agent only to ask whether it runs; runs no command (ADR-0016, amendment of 2026-11-21; ADR-0028, amendment of 2026-11-22)" "QML, Rust"
+                kcm = component "Eggkeep Settings Module" "Own settings page next to Users in System Settings (kcm_users has no extension point, spike 0010): methods, policy (UX7a)" "KCM, QML"
                 faceEnrol = component "Face Enrolment Module" "Capture, recognition test and delete through Howdy; status text and the test result, no live preview in 1.0 (ADR-0015; UX6a deferred)" "QML, Rust"
                 pinSettings = component "PIN Settings" "Change PIN, rules, lockout status, forgot-PIN link (UX7b)" "QML"
-                wizard = component "Enrolment Wizard" "First run: PIN, then optional fingerprint and face (UX8); program linuxhello-setup, opened once at the first login of a person without a PIN (ADR-0028)" "Rust, QML"
+                wizard = component "Enrolment Wizard" "First run: PIN, then optional fingerprint and face (UX8); program eggkeep-setup, opened once at the first login of a person without a PIN (ADR-0028)" "Rust, QML"
                 usersKcmPatch = component "Users Page Entries" "Optional, not planned: Face and PIN entries beside fingerprint need an upstream change to kcm_users in plasma-workspace (spike 0010)" "QML patch"
             }
 
-            cli = container "linuxhello-ctl" "Enrol, change PIN, reset, inspect" "Rust CLI" {
+            cli = container "eggkeep-ctl" "Enrol, change PIN, reset, inspect" "Rust CLI" {
                 cliCommands = component "Command Parser" "enrol, pin change, reset, policy show" "clap"
                 cliAgentClient = component "Agent Client" "Calls the Agent D-Bus API" "zbus"
             }
 
             policyStore = container "User Policy" "User layer, kept by the Agent" "TOML" "Data"
-            adminPolicyStore = container "Admin Policy" "Admin layer: /etc/linuxhello/policy.d/*.toml, root-owned; locked keys win" "TOML" "Data"
+            adminPolicyStore = container "Admin Policy" "Admin layer: /etc/eggkeep/policy.d/*.toml, root-owned; locked keys win" "TOML" "Data"
 
-            secProfiles = container "Security Profiles" "Confinement and detection shipped with Linux Hello" "AppArmor, Tetragon, alert rules" {
+            secProfiles = container "Security Profiles" "Confinement and detection shipped with Eggkeep" "AppArmor, Tetragon, alert rules" {
                 aaProfiles = component "AppArmor Profiles" "One enforce profile per daemon and CLI; units refuse to start unconfined" "AppArmor"
                 tetraPolicies = component "Tetragon TracingPolicies" "Optional: TPM access, policy and PAM writes, ptrace, network Sigkill" "Tetragon YAML"
                 alertRules = component "Alert Rules" "Alerts on Tetragon events and audit log entries" "LogQL"
@@ -88,7 +88,7 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
         tpm = softwareSystem "TPM 2.0" "Kernel resource manager /dev/tpmrm0" "External"
         camera = softwareSystem "Camera" "UVC camera with RGB and IR as separate V4L2 nodes; Howdy holds the IR stream while it captures; the BRIO streams RGB and IR together only in some start orders (spike 0012)" "External"
         secretService = softwareSystem "Secret Service (KWallet)" "Token and secret storage" "External"
-        greetd = softwareSystem "greetd" "Small login service: runs PAM for the person signing in and starts the chosen desktop; the screen is a separate greeter program it talks to over a socket. SDDM and the Plasma Login Manager still work with pam_linuxhello, through PAM text only (ADR-0016, amendment of 2026-11-21)" "External"
+        greetd = softwareSystem "greetd" "Small login service: runs PAM for the person signing in and starts the chosen desktop; the screen is a separate greeter program it talks to over a socket. SDDM and the Plasma Login Manager still work with pam_eggkeep, through PAM text only (ADR-0016, amendment of 2026-11-21)" "External"
         lockScreen = softwareSystem "kscreenlocker" "Plasma lock screen; a part of the Plasma shell package from 6.8" "External"
         systemSettings = softwareSystem "KDE System Settings" "Hosts KCMs; Users page with a fixed fingerprint entry" "External"
         browsers = softwareSystem "Browsers" "Firefox, Chromium" "External"
@@ -96,7 +96,7 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
         relyingParties = softwareSystem "Relying parties" "Websites and identity providers" "External"
         apparmor = softwareSystem "AppArmor" "Kernel LSM, mandatory access control" "External"
         tetragon = softwareSystem "Tetragon" "eBPF runtime security (optional)" "External"
-        udev = softwareSystem "udev" "Creates device files and sets who may open them. Linux Hello ships two rules: /dev/uhid for the uhid helper only (spike 0121), and each virtual key's hidraw file for the one user named in its uniq field, without the uaccess tag (71-linuxhello-session-key.rules, ADR-0025)" "External"
+        udev = softwareSystem "udev" "Creates device files and sets who may open them. Eggkeep ships two rules: /dev/uhid for the uhid helper only (spike 0121), and each virtual key's hidraw file for the one user named in its uniq field, without the uaccess tag (71-eggkeep-session-key.rules, ADR-0025)" "External"
         logind = softwareSystem "systemd-logind" "Tracks sessions and seats: which session is in front on a seat, and whether it is locked (LockedHint)" "External"
         journald = softwareSystem "systemd-journald" "System log" "External"
         logStack = softwareSystem "Log stack" "e.g. Alloy, Loki, Grafana" "External"
@@ -119,7 +119,7 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
         browsers -> relyingParties "WebAuthn ceremonies" "HTTPS"
         uhid -> ctapHelper "Delivers CTAP2 reports" "/dev/uhid"
         greetd -> linuxPam "Authenticates via" "PAM"
-        lockScreen -> linuxPam "Authenticates via the kde service, where pam_linuxhello asks for the PIN, and on Plasma 6 via kde-fingerprint, where it waits for the finger and the face (ADR-0023, amendment of 2026-12-28); shows the module's text, on Plasma 6.6 and 6.8 (ADR-0016, amendment of 2026-12-27)" "PAM"
+        lockScreen -> linuxPam "Authenticates via the kde service, where pam_eggkeep asks for the PIN, and on Plasma 6 via kde-fingerprint, where it waits for the finger and the face (ADR-0023, amendment of 2026-12-28); shows the module's text, on Plasma 6.6 and 6.8 (ADR-0016, amendment of 2026-12-27)" "PAM"
 
         # KDE integration
         greetd -> greeter "Starts the greeter; passes each PAM question and line with its kind" "greetd IPC, unix socket"
@@ -186,7 +186,7 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
         dbusApi -> credStore "Finds a site's passkeys for a request with no allow list, and resolves the handles in an allow list (spike 0120)"
         unlockState -> logind "Follows which session is in front and whether it is locked (ADR-0025)" "D-Bus"
         unlockState -> ctapKeyInterface "Asks it to create the virtual key for the user whose session is in front and unlocked, and to remove it on lock, switch or logout (ADR-0025)" "D-Bus: CreateKey and RemoveKey, callable only by the Agent's account (ADR-0030)"
-        udev -> ctapHelper "Applies Linux Hello's rules to the devices the helper creates: /dev/uhid for the helper only, each virtual key's hidraw file for its one owner (ADR-0025)" "udev rules"
+        udev -> ctapHelper "Applies Eggkeep's rules to the devices the helper creates: /dev/uhid for the helper only, each virtual key's hidraw file for its one owner (ADR-0025)" "udev rules"
         tpmProviderApi -> tpmKeys "Does the one operation a request asks for"
         tpmKeys -> tpm "Commands" "/dev/tpmrm0"
         dbusApi -> kpxcProviderApi "Credential operations for a request it allowed, with the password of the passkey file (ADR-0033, ADR-0035)" "Unix socket owned by systemd"
@@ -227,8 +227,8 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
                 systemBus = infrastructureNode "System bus" "dbus-daemon; its policy files: any user calls the Agent's interface; only the Agent's user owns the name and sends its signals; only the Agent calls the uhid helper" "D-Bus system bus"
                 tpmDevice = infrastructureNode "TPM resource manager" "/dev/tpmrm0, open to the TPM provider's unit only" "Kernel"
                 uhidDevice = infrastructureNode "uhid device" "/dev/uhid, open to the uhid helper only" "Kernel"
-                stateDir = infrastructureNode "State directory" "/var/lib/linuxhello, mode 0700" "Filesystem"
-                adminPolicyDir = infrastructureNode "Admin policy" "/etc/linuxhello/policy.d, read-only for the Agent" "Filesystem"
+                stateDir = infrastructureNode "State directory" "/var/lib/eggkeep, mode 0700" "Filesystem"
+                adminPolicyDir = infrastructureNode "Admin policy" "/etc/eggkeep/policy.d, read-only for the Agent" "Filesystem"
                 agentInstance = containerInstance agent
                 tpmProviderInstance = containerInstance tpmProvider
                 ctapInstance = containerInstance ctapHelper
@@ -236,11 +236,11 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
                 kpxcInstance = containerInstance kpxcBridge
             }
         }
-        systemd -> agentInstance "Starts and sandboxes" "linuxhello-agent.service"
-        systemd -> tpmProviderInstance "Starts and sandboxes" "linuxhello-tpm-provider.service"
-        systemd -> ctapInstance "Starts and sandboxes" "linuxhello-ctap.service"
-        systemd -> faceInstance "Starts for each request" "linuxhello-face.socket, linuxhello-face-enrol.socket"
-        systemd -> kpxcInstance "Starts for a request, as the person whose file it is" "linuxhello-kpxc-bridge@<uid>.socket"
+        systemd -> agentInstance "Starts and sandboxes" "eggkeep-agent.service"
+        systemd -> tpmProviderInstance "Starts and sandboxes" "eggkeep-tpm-provider.service"
+        systemd -> ctapInstance "Starts and sandboxes" "eggkeep-ctap.service"
+        systemd -> faceInstance "Starts for each request" "eggkeep-face.socket, eggkeep-face-enrol.socket"
+        systemd -> kpxcInstance "Starts for a request, as the person whose file it is" "eggkeep-kpxc-bridge@<uid>.socket"
         apparmorLsm -> agentInstance "Confines (enforce)"
         apparmorLsm -> tpmProviderInstance "Confines (enforce)"
         apparmorLsm -> ctapInstance "Confines (enforce)"
@@ -255,15 +255,15 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
     }
 
     views {
-        systemContext linuxHello "Context" {
+        systemContext eggkeep "Context" {
             include *
             autoLayout lr
         }
-        deployment linuxHello "Workstation" "AgentDeployment" {
+        deployment eggkeep "Workstation" "AgentDeployment" {
             include *
             autoLayout lr
         }
-        container linuxHello "Containers" {
+        container eggkeep "Containers" {
             include *
             autoLayout lr
         }
@@ -308,13 +308,13 @@ workspace "Linux Hello" "Biometric- and PIN-gated passkeys and secrets for the L
         properties {
             // Tables as the default; AnchorLink gives every heading an id, so #anchors have a target.
             "generatr.markdown.flexmark.extensions" "Tables,AnchorLink"
-            // Linux Hello branding (linux-hello-branding, applications.md): a Hello Blue header band
+            // Eggkeep branding (eggkeep-branding, applications.md): a Hello Blue header band
             // with white text and the white horizontal logo; the brand tile as favicon, in PNG
             // because the generator takes no SVG favicon. The files are in site/.
             "generatr.style.colors.primary" "#248de0"
             "generatr.style.colors.secondary" "#ffffff"
-            "generatr.style.logoPath" "linuxhello-horizontal-white.svg"
-            "generatr.style.faviconPath" "linuxhello-tile-32.png"
+            "generatr.style.logoPath" "eggkeep-horizontal-white.svg"
+            "generatr.style.faviconPath" "eggkeep-tile-32.png"
             "generatr.style.customStylesheet" "site.css"
         }
         styles {

@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [face-helper, howdy, latency, cancellation, camera]
 tags: [spike, face, performance]
-sources: ["../adr/0015-face-capture-and-enrolment.md", "../adr/0023-pam-module-and-login-failure.md", "../arc42/10-quality-requirements.md", "0008-howdy-interface.md", "0510-howdy-as-its-own-user.md", "https://github.com/LinuxHello/linux-hello/issues/153", "https://github.com/LinuxHello/linux-hello/issues/209", "https://github.com/boltgolt/howdy/tree/v3.0.2"]
+sources: ["../adr/0015-face-capture-and-enrolment.md", "../adr/0023-pam-module-and-login-failure.md", "../arc42/10-quality-requirements.md", "0008-howdy-interface.md", "0510-howdy-as-its-own-user.md", "https://github.com/Eggkeep/eggkeep/issues/153", "https://github.com/Eggkeep/eggkeep/issues/209", "https://github.com/boltgolt/howdy/tree/v3.0.2"]
 date: 2026-12-08
-issue: https://github.com/LinuxHello/linux-hello/issues/153
+issue: https://github.com/Eggkeep/eggkeep/issues/153
 ---
 
 # Spike 0153: face-check time and cancellation with Howdy as a new process
@@ -42,7 +42,7 @@ The issue asked for hardware with an infrared camera. This run used the test VM,
 4. **A cancelled check.** A script connected to the helper's socket, sent `check lh ir` with the grey picture showing (so Howdy would run its whole 4 s), waited 200, 700, 1500 or 3000 ms, and then closed its end, as the Agent does when it stops a method. Every 5 ms it then looked through `/proc` for a running `compare.py` and for any process with the camera open. The loopback camera's own picture source keeps the camera open all the time and was not counted.
 5. **After the kills.** The face picture again, and one more check, to see that the camera still worked.
 
-The Agent's own part, from the screen's request to the Agent's answer, was measured in the same run by `face-real.sh` (linux-hello#209).
+The Agent's own part, from the screen's request to the Agent's answer, was measured in the same run by `face-real.sh` (eggkeep#209).
 
 ## Evidence
 
@@ -55,7 +55,7 @@ The Agent's own part, from the screen's request to the Agent's answer, was measu
 | warm | 0 | 0.72 | 0.89 s | 86 MB |
 | warm | 0 | 0.76 | 0.90 s | 86 MB |
 
-A first run of the same script gave 1.02 s cold and 0.71 s three times warm. Through the whole chain, from the screen's request to the Agent's success, `face-real.sh` measured 1.06, 0.86 and 0.76 s in this run (the first one cold); linux-hello#209 measured 1.11, 0.81 and 0.86 s.
+A first run of the same script gave 1.02 s cold and 0.71 s three times warm. Through the whole chain, from the screen's request to the Agent's success, `face-real.sh` measured 1.06, 0.86 and 0.76 s in this run (the first one cold); eggkeep#209 measured 1.11, 0.81 and 0.86 s.
 
 The processor time is higher than the wall-clock time because dlib uses more than one processor. The cold run's peak memory is most likely the files read from disk, which Linux counts against the service that read them; the warm runs, 86 MB, are closer to what the process itself holds. That reading is an assumption: the spike did not separate the two.
 
@@ -97,7 +97,7 @@ So the camera is free at most about 110 ms after another method wins: up to 50 m
 
 **Keep a new Howdy process for every check.** In the test VM a face check takes 0.7 s with a warm page cache and 1.0 to 1.1 s with a cold one, through the whole chain. That is within the 2 s budget L4 and leaves 0.9 s or more for the parts the VM cannot measure: opening the lid, waking the computer and the camera, and the session after the Agent's answer.
 
-Most of that time is start-up: 0.50 s warm and 0.79 s cold pass before the first frame. A matcher that stays running between checks could save at most that much. It would cost about 86 MB of memory at all times for each seat, a screen and keyboard where someone can sign in. It would also give up what a new process per check gives: a fresh, short-lived process for every check ([ADR-0023](../adr/0023-pam-module-and-login-failure.md), amendment of 2026-12-01). If code got into a long-running matcher through a crafted picture, it would stay there for later checks. The saving is not worth that while the budget holds. Revisit it if the run on real hardware (linux-hello#136) measures L4 above 2 s. No amendment to ADR-0015 is needed.
+Most of that time is start-up: 0.50 s warm and 0.79 s cold pass before the first frame. A matcher that stays running between checks could save at most that much. It would cost about 86 MB of memory at all times for each seat, a screen and keyboard where someone can sign in. It would also give up what a new process per check gives: a fresh, short-lived process for every check ([ADR-0023](../adr/0023-pam-module-and-login-failure.md), amendment of 2026-12-01). If code got into a long-running matcher through a crafted picture, it would stay there for later checks. The saving is not worth that while the budget holds. Revisit it if the run on real hardware (eggkeep#136) measures L4 above 2 s. No amendment to ADR-0015 is needed.
 
 **A stopped face check lets go of the camera within about 110 ms.** Howdy was gone and the camera free about 10 ms after the Agent hung up, at every point tried: before the camera opened, while it streamed, and late in the run. The camera worked for the next check. The worry that the face check holds the camera after the fingerprint has won does not hold for the camera device itself.
 
@@ -107,7 +107,7 @@ What this changes: nothing in the code or the decisions. Arc42 section 10.4, bud
 
 ### Not covered
 
-These need a laptop with an infrared camera, and stay with linux-hello#136:
+These need a laptop with an infrared camera, and stay with eggkeep#136:
 
 - **The infrared light.** Whether a killed Howdy leaves the camera's infrared emitter on. On many laptops a separate tool switches it on, and the loopback camera has none.
 - **A real camera's start.** How long a real camera takes to open and deliver its first frame, after a boot and after a resume. The loopback camera has its picture ready, so here the first frame came at once.

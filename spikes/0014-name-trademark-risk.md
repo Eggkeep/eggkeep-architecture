@@ -16,7 +16,7 @@ sources:
   - https://crates.io/api/v1/crates/linux-hello
   - https://rdap.org/domain/linuxhello.org
 date: 2026-11-08
-issue: https://github.com/LinuxHello/linux-hello/issues/14
+issue: https://github.com/Eggkeep/eggkeep/issues/14
 ---
 
 # Spike: Trademark risk of the name Linux Hello
@@ -51,7 +51,7 @@ Every command or query above is **tested** (browser session and `curl`, 2026-11-
 
 ## Blocks
 
-The name is a one-way door: package names, D-Bus names and links depend on it. Blocks the crate and package names ADR ([#22](https://github.com/LinuxHello/linux-hello/issues/22)), the D-Bus name ADR ([#17](https://github.com/LinuxHello/linux-hello/issues/17), already written as [ADR-0012](../adr/0012-dbus-names.md)) and the first release.
+The name is a one-way door: package names, D-Bus names and links depend on it. Blocks the crate and package names ADR ([#22](https://github.com/Eggkeep/eggkeep/issues/22)), the D-Bus name ADR ([#17](https://github.com/Eggkeep/eggkeep/issues/17), already written as [ADR-0012](../adr/0012-dbus-names.md)) and the first release.
 
 ## Evidence
 

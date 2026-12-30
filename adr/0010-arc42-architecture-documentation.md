@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [arc42, c4, documentation, governance]
 tags: [adr, architecture, docs]
-sources: ["../arc42/README.md", "0008-code-documentation-mapped-to-c4.md", "https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md", "https://arc42.org/overview", "https://docs.arc42.org/home/"]
+sources: ["../arc42/README.md", "0008-code-documentation-mapped-to-c4.md", "https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md", "https://arc42.org/overview", "https://docs.arc42.org/home/"]
 date: 2026-11-05
 ---
 
@@ -14,7 +14,7 @@ date: 2026-11-05
 
 ## Status
 
-Accepted, 2026-11-18, on the maintainer's decision (proposed 2026-11-05). [ADR-0011](0011-architecture-repository.md) (accepted) moves the Arc42 sections, `workspace.dsl`, the ADRs and the spikes to `LinuxHello/linux-hello-architecture`; the structure decided here stays.
+Accepted, 2026-11-18, on the maintainer's decision (proposed 2026-11-05). [ADR-0011](0011-architecture-repository.md) (accepted) moves the Arc42 sections, `workspace.dsl`, the ADRs and the spikes to `Eggkeep/eggkeep-architecture`; the structure decided here stays.
 
 ## Context
 
@@ -38,8 +38,8 @@ The architecture lived in one note, `docs/architecture/target-architecture.md` (
 2. Existing content was moved into the sections, not rewritten. A section, or a sub-section, with no content says **Gap** and what it would need; nothing is invented to fill it.
 3. C4 stays in [workspace.dsl](../workspace.dsl) at its current path. Sections 3, 5 and 7 name its views and do not redraw them. Other diagrams are Mermaid.
 4. ADRs stay in [docs/adr/](README.md). Section 9 links the ADR index and does not copy it.
-5. A crosscutting concept with a note of its own stays beside the sections and section 8 links it: today [policy-semantics.md](https://github.com/LinuxHello/linux-hello/blob/main/docs/architecture/policy-semantics.md). The security properties stay in [docs/security/](https://github.com/LinuxHello/linux-hello/blob/main/docs/security/README.md); section 10 links them as quality scenarios.
-6. `target-architecture.md` is kept as a short note that maps its former headings to the new sections, so links in issues and briefs still lead somewhere. Source of truth item 3 in [AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#source-of-truth) becomes the Arc42 notes and `workspace.dsl`.
+5. A crosscutting concept with a note of its own stays beside the sections and section 8 links it: today [policy-semantics.md](https://github.com/Eggkeep/eggkeep/blob/main/docs/architecture/policy-semantics.md). The security properties stay in [docs/security/](https://github.com/Eggkeep/eggkeep/blob/main/docs/security/README.md); section 10 links them as quality scenarios.
+6. `target-architecture.md` is kept as a short note that maps its former headings to the new sections, so links in issues and briefs still lead somewhere. Source of truth item 3 in [AGENTS.md](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#source-of-truth) becomes the Arc42 notes and `workspace.dsl`.
 
 ## Consequences
 

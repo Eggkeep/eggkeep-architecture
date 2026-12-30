@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [prompt-ui, systemd, polkit, cgroup, apparmor, agent, impostor, same-user-attacker]
 tags: [spike, m0, security]
-sources: ["0177-prompt-identity-in-the-users-session.md", "0120-resident-keys-presence-and-uv.md", "../adr/0020-presence-and-verification.md", "https://github.com/LinuxHello/linux-hello/issues/177", "https://github.com/LinuxHello/linux-hello/issues/175"]
+sources: ["0177-prompt-identity-in-the-users-session.md", "0120-resident-keys-presence-and-uv.md", "../adr/0020-presence-and-verification.md", "https://github.com/Eggkeep/eggkeep/issues/177", "https://github.com/Eggkeep/eggkeep/issues/175"]
 date: 2026-11-17
-issue: https://github.com/LinuxHello/linux-hello/issues/177
+issue: https://github.com/Eggkeep/eggkeep/issues/177
 ---
 
 # Spike: Starting the presence prompt from the Agent, so that an impostor cannot copy the start

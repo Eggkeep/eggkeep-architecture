@@ -11,7 +11,7 @@ sources:
   - https://github.com/linux-credentials/credentialsd/issues/26
   - https://github.com/linux-credentials/xdg-desktop-portal
 date: 2026-11-01
-issue: https://github.com/LinuxHello/linux-hello/issues/5
+issue: https://github.com/Eggkeep/eggkeep/issues/5
 ---
 
 # Spike: credentialsd provider API and portal on KDE Plasma

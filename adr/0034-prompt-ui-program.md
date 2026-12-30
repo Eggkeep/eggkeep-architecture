@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [prompt-ui, apparmor, systemd, polkit, cgroup, peer-credentials, presence, naming]
 tags: [adr, naming, security]
-sources: ["0014-agent-bus.md", "0020-presence-and-verification.md", "0021-pin-transport.md", "0022-crate-and-package-names.md", "0026-clients-reach-the-agent-directly.md", "0028-plasma-agent-backend.md", "0030-uhid-helper-names-and-agent-link.md", "../spikes/0120-resident-keys-presence-and-uv.md", "../spikes/0177-prompt-identity-in-the-users-session.md", "../spikes/0177-prompt-launch-by-the-system-manager.md", "../workspace.dsl", "https://github.com/LinuxHello/linux-hello/issues/175"]
+sources: ["0014-agent-bus.md", "0020-presence-and-verification.md", "0021-pin-transport.md", "0022-crate-and-package-names.md", "0026-clients-reach-the-agent-directly.md", "0028-plasma-agent-backend.md", "0030-uhid-helper-names-and-agent-link.md", "../spikes/0120-resident-keys-presence-and-uv.md", "../spikes/0177-prompt-identity-in-the-users-session.md", "../spikes/0177-prompt-launch-by-the-system-manager.md", "../workspace.dsl", "https://github.com/Eggkeep/eggkeep/issues/175"]
 date: 2026-12-11
 ---
 
@@ -14,7 +14,7 @@ date: 2026-12-11
 
 ## Status
 
-Accepted, 2026-12-22: option A, decided by the maintainer on [linux-hello#593](https://github.com/LinuxHello/linux-hello/issues/593). Proposed 2026-12-11 for [linux-hello#175](https://github.com/LinuxHello/linux-hello/issues/175). Names of programs, profiles and units are one-way doors (invariant 7 of linux-hello's `AGENTS.md`), so accepting this is the maintainer's decision. Amended 2026-12-22 (accepted, option A of [linux-hello#613](https://github.com/LinuxHello/linux-hello/issues/613)): systemd names the caller's unit, and a click counts only from a process the bus can pin; see *Amendment 2026-12-22*. Amended again 2026-12-22 (accepted, option A of [linux-hello#666](https://github.com/LinuxHello/linux-hello/issues/666)): on Ubuntu 24.04, polkit recognises the Agent by its account alone; see *Second amendment 2026-12-22*. Amended 2026-12-24 (accepted, option A of [linux-hello#735](https://github.com/LinuxHello/linux-hello/issues/735)): the window opens again when another window takes the keyboard just after it opened; see *Amendment 2026-12-24*. Amended 2026-12-28 (accepted, option A of [linux-hello#826](https://github.com/LinuxHello/linux-hello/issues/826)): the window takes its colours from the person's desktop; see *Amendment 2026-12-28*. Amended 2026-12-29 (accepted, option A of [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874)): the same window asks for the PIN for the settings pages and the setup; see *Amendment 2026-12-29*.
+Accepted, 2026-12-22: option A, decided by the maintainer on [eggkeep#593](https://github.com/Eggkeep/eggkeep/issues/593). Proposed 2026-12-11 for [eggkeep#175](https://github.com/Eggkeep/eggkeep/issues/175). Names of programs, profiles and units are one-way doors (invariant 7 of linux-hello's `AGENTS.md`), so accepting this is the maintainer's decision. Amended 2026-12-22 (accepted, option A of [eggkeep#613](https://github.com/Eggkeep/eggkeep/issues/613)): systemd names the caller's unit, and a click counts only from a process the bus can pin; see *Amendment 2026-12-22*. Amended again 2026-12-22 (accepted, option A of [eggkeep#666](https://github.com/Eggkeep/eggkeep/issues/666)): on Ubuntu 24.04, polkit recognises the Agent by its account alone; see *Second amendment 2026-12-22*. Amended 2026-12-24 (accepted, option A of [eggkeep#735](https://github.com/Eggkeep/eggkeep/issues/735)): the window opens again when another window takes the keyboard just after it opened; see *Amendment 2026-12-24*. Amended 2026-12-28 (accepted, option A of [eggkeep#826](https://github.com/Eggkeep/eggkeep/issues/826)): the window takes its colours from the person's desktop; see *Amendment 2026-12-28*. Amended 2026-12-29 (accepted, option A of [eggkeep#874](https://github.com/Eggkeep/eggkeep/issues/874)): the same window asks for the PIN for the settings pages and the setup; see *Amendment 2026-12-29*.
 
 ## Context
 
@@ -71,7 +71,7 @@ For the names, `linuxhello-presence` and `linuxhello-confirm` were considered. `
 
 **Easier:**
 
-- [linux-hello#175](https://github.com/LinuxHello/linux-hello/issues/175) can be split and briefed: the crate, the unit, the profile, the polkit rule and the Agent's peer check each have a name and a rule.
+- [eggkeep#175](https://github.com/Eggkeep/eggkeep/issues/175) can be split and briefed: the crate, the unit, the profile, the polkit rule and the Agent's peer check each have a name and a rule.
 - The threat model keeps one line for the window: *a program of the same user can end the window or imitate it*; the risk that remains is a wrong name on screen, not a wrong signature.
 
 **Harder:**
@@ -89,7 +89,7 @@ For the names, `linuxhello-presence` and `linuxhello-confirm` were considered. `
 
 ## Amendment 2026-12-22 (accepted): systemd names the caller's unit, and a click needs a pinned process
 
-Decided by the maintainer on [linux-hello#613](https://github.com/LinuxHello/linux-hello/issues/613) (option A), on the evidence of [spike 0175](../spikes/0175-prompt-caller-check.md). It replaces how point 3 of the decision learns the caller's control group, and closes the gap that *Harder* names: a process number can be reused.
+Decided by the maintainer on [eggkeep#613](https://github.com/Eggkeep/eggkeep/issues/613) (option A), on the evidence of [spike 0175](../spikes/0175-prompt-caller-check.md). It replaces how point 3 of the decision learns the caller's control group, and closes the gap that *Harder* names: a process number can be reused.
 
 The spike found two things. The Agent's sandbox hides other users' processes, so the Agent cannot read their control group; systemd answers the same question. And the bus gives a *pidfd* (`ProcessFD`, a handle that keeps pointing at one process) on Ubuntu 26.04, but not on 24.04, where only the process number is known.
 
@@ -110,11 +110,11 @@ The spike found two things. The Agent's sandbox hides other users' processes, so
 
 ## Second amendment 2026-12-22 (accepted): on Ubuntu 24.04, polkit recognises the Agent by its account alone
 
-Decided by the maintainer on [linux-hello#666](https://github.com/LinuxHello/linux-hello/issues/666) (option A). It changes point 2 of the decision for one release of Ubuntu.
+Decided by the maintainer on [eggkeep#666](https://github.com/Eggkeep/eggkeep/issues/666) (option A). It changes point 2 of the decision for one release of Ubuntu.
 
 [polkit](../arc42/12-glossary.md#polkit) is the Linux service that decides whether a program may do a privileged action. The Agent needs its permission for two things: to start and stop the passkey window, and to use the fingerprint reader for another account through fprintd, the service that reads fingerprint sensors. Linux Hello's rules give it only to a process that runs under the Agent's account `linuxhello` *and* in the Agent's own system service.
 
-On Ubuntu 24.04 polkit (version 124) does not tell a rule which service a process is in: the field is always empty. So the rules answer nobody there. This was measured in a virtual machine ([linux-hello#664](https://github.com/LinuxHello/linux-hello/issues/664)): the window is refused, and with it every passkey.
+On Ubuntu 24.04 polkit (version 124) does not tell a rule which service a process is in: the field is always empty. So the rules answer nobody there. This was measured in a virtual machine ([eggkeep#664](https://github.com/Eggkeep/eggkeep/issues/664)): the window is refused, and with it every passkey.
 
 1. **On Ubuntu 24.04 the two rules ask for the account alone.** They allow the same actions as the strict rules and nothing more: start and stop of `linuxhello-prompt@<uid>.service` for a person's account, and the three fprintd actions of `50-linuxhello-agent.rules`.
 2. **Every other release keeps the strict rules.** The rules for 24.04 are files of their own with the same installed names, so a machine has one set or the other, never both.
@@ -133,7 +133,7 @@ On Ubuntu 24.04 polkit (version 124) does not tell a rule which service a proces
 
 ## Amendment 2026-12-24 (accepted): the window takes the keyboard back
 
-Decided by the Lead on [linux-hello#735](https://github.com/LinuxHello/linux-hello/issues/735), under the maintainer's instruction of 2026-12-24 that the Lead's recommendations stand; the maintainer reviews it when certifying. It adds how the window behaves on the screen, which the decision left open.
+Decided by the Lead on [eggkeep#735](https://github.com/Eggkeep/eggkeep/issues/735), under the maintainer's instruction of 2026-12-24 that the Lead's recommendations stand; the maintainer reviews it when certifying. It adds how the window behaves on the screen, which the decision left open.
 
 **The problem.** The first test with real browsers found it. A website asks for a passkey and the window opens. Up to two seconds later Chromium opens a box of its own, "Use your security key", and the desktop gives that box the keyboard. The person sees no Linux Hello, and who types the PIN anyway types it into the browser. Firefox draws its box inside its own window, so there the window kept the keyboard.
 
@@ -154,7 +154,7 @@ On [Wayland](https://wayland.freedesktop.org/), the system through which Linux d
 
 ## Amendment 2026-12-28 (accepted): the window takes its colours from the desktop
 
-Decided by the maintainer on [linux-hello#826](https://github.com/LinuxHello/linux-hello/issues/826) (option A).
+Decided by the maintainer on [eggkeep#826](https://github.com/Eggkeep/eggkeep/issues/826) (option A).
 
 **The problem.** The brand guide says that Linux Hello's windows follow the desktop: people choose their colours for reasons such as high contrast or colour blindness, and a window that asks for a PIN and ignores those colours looks like a foreign one. The passkey window had fixed dark blue colours. Plasma, KDE's desktop, keeps the person's colours in `~/.config/kdeglobals`, and the window may not read the home directory.
 
@@ -175,7 +175,7 @@ Decided by the maintainer on [linux-hello#826](https://github.com/LinuxHello/lin
 
 ## Amendment 2026-12-29 (accepted): the same window asks for the PIN for the settings pages and the setup
 
-Decided by the maintainer on [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874) (option A). Built: the Agent's side and the window in [linux-hello pull request 880](https://github.com/LinuxHello/linux-hello/pull/880), the settings pages and the setup in [881](https://github.com/LinuxHello/linux-hello/pull/881). One more place than point 6 names keeps its fields: the set-up of the passkey file, which needs the PIN and the file's password together. After a wrong PIN the question goes on under a new number, which is how the window learns of it.
+Decided by the maintainer on [eggkeep#874](https://github.com/Eggkeep/eggkeep/issues/874) (option A). Built: the Agent's side and the window in [linux-hello pull request 880](https://github.com/Eggkeep/eggkeep/pull/880), the settings pages and the setup in [881](https://github.com/Eggkeep/eggkeep/pull/881). One more place than point 6 names keeps its fields: the set-up of the passkey file, which needs the PIN and the file's password together. After a wrong PIN the question goes on under a new number, which is how the window learns of it.
 
 **In one sentence:** when a settings page or the setup needs the PIN, the window that people know from passkeys opens and asks for it, and the page never sees it.
 
@@ -199,7 +199,7 @@ Decided by the maintainer on [linux-hello#874](https://github.com/LinuxHello/lin
 
 **What this does not stop,** as point 4 of the decision says: a program of the same person can draw a window that looks like this one. The change makes the real question look the same each time; it does not make it impossible to imitate.
 
-**Not reached:** the lock screen, the login screen and `sudo` in a terminal, because other programs draw them. KDE's administrator window is a question of its own ([linux-hello#802](https://github.com/LinuxHello/linux-hello/issues/802)).
+**Not reached:** the lock screen, the login screen and `sudo` in a terminal, because other programs draw them. KDE's administrator window is a question of its own ([eggkeep#802](https://github.com/Eggkeep/eggkeep/issues/802)).
 
 **Easier:** people learn one question, and the pages lose their code for it.
 

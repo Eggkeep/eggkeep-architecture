@@ -8,7 +8,7 @@ concepts: [tpm, credential, relying-party, p-03, hmac, authorisation, noda]
 tags: [spike, m0]
 sources: ["0094-virtual-ctap-end-to-end.md", "0011-tpm-root-key-change-auth.md", "https://trustedcomputinggroup.org/resource/tpm-library-specification/"]
 date: 2026-11-08
-issue: https://github.com/LinuxHello/linux-hello/issues/119
+issue: https://github.com/Eggkeep/eggkeep/issues/119
 ---
 
 # Spike: Binding each TPM credential key to its relying party inside the TPM

@@ -14,7 +14,7 @@ sources:
   - https://github.com/systemd/systemd/tree/v259
   - https://github.com/torvalds/linux/tree/v7.0
 date: 2026-11-06
-issue: https://github.com/LinuxHello/linux-hello/issues/7
+issue: https://github.com/Eggkeep/eggkeep/issues/7
 ---
 
 # Spike: PAM module publishes method state over the Agent's D-Bus API
@@ -65,7 +65,7 @@ Every finding below: **tested** as source reading (files fetched at the named ta
 
 ## Runtime check (2026-11-08)
 
-The desk research left the runtime open. `make vm-test-pam` in the workstation repository ran it in the test VM (Ubuntu 24.04 with sudo 1.9.15p5, Ubuntu 26.04 with sudo-rs 0.2.13) with the Agent from linux-hello#115 on the system bus under its enforcing profile. A probe run by `pam_exec` in a PAM stack recorded its uids and called the Agent (`GetState` with a bad id: the Agent answers `invalid argument`, so the call reached it), then tried the session bus of a logged-in user (`DBUS_SESSION_BUS_ADDRESS` set to its socket). **Tested** on both releases, by hand:
+The desk research left the runtime open. `make vm-test-pam` in the workstation repository ran it in the test VM (Ubuntu 24.04 with sudo 1.9.15p5, Ubuntu 26.04 with sudo-rs 0.2.13) with the Agent from eggkeep#115 on the system bus under its enforcing profile. A probe run by `pam_exec` in a PAM stack recorded its uids and called the Agent (`GetState` with a bad id: the Agent answers `invalid argument`, so the call reached it), then tried the session bus of a logged-in user (`DBUS_SESSION_BUS_ADDRESS` set to its socket). **Tested** on both releases, by hand:
 
 | Context | Process uids in the probe | System bus | Session bus of the user |
 | :-- | :-- | :-- | :-- |

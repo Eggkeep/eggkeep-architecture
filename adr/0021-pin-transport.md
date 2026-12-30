@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [pin, pam, agent, unix-socket, so-peercred, tpm-sessions, zeroize]
 tags: [adr, security, pin]
-sources: ["0014-agent-bus.md", "../spikes/0011-tpm-root-key-change-auth.md", "https://github.com/LinuxHello/linux-hello/issues/140"]
+sources: ["0014-agent-bus.md", "../spikes/0011-tpm-root-key-change-auth.md", "https://github.com/Eggkeep/eggkeep/issues/140"]
 date: 2026-12-23
 ---
 
@@ -14,7 +14,7 @@ date: 2026-12-23
 
 ## Status
 
-Accepted, 2026-11-15, on the maintainer's decision the same day (proposed 2026-11-15). Amends [ADR-0014](0014-agent-bus.md) for the PIN only. Answers [issue 140](https://github.com/LinuxHello/linux-hello/issues/140). The maintainer chose the dedicated Agent socket (option A below) and accepted decisions 2 to 5 as written. Amendment accepted 2026-11-18, on the maintainer's decision the same day (proposed 2026-11-18): the control call is `ExpectPin(prompt_id)` (see *Amendment 2026-11-18*). Amendment accepted 2026-11-19, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-19): the parameters of the PIN stretching (see *Amendment 2026-11-19*). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21, option A): when a PIN expires and what happens then (see *Amendment 2026-11-21*). Amendment accepted 2026-12-04, on the maintainer's decision the same day (proposed 2026-12-04, option A): the PIN history is keyed by the TPM (see *Amendment 2026-12-04*), answering [linux-hello issue 353](https://github.com/LinuxHello/linux-hello/issues/353). Amendment accepted 2026-12-23, on the maintainer's decision the same day (option A of [linux-hello#677](https://github.com/LinuxHello/linux-hello/issues/677)): the call that sets up the passkey file (see *Amendment 2026-12-23*).
+Accepted, 2026-11-15, on the maintainer's decision the same day (proposed 2026-11-15). Amends [ADR-0014](0014-agent-bus.md) for the PIN only. Answers [issue 140](https://github.com/Eggkeep/eggkeep/issues/140). The maintainer chose the dedicated Agent socket (option A below) and accepted decisions 2 to 5 as written. Amendment accepted 2026-11-18, on the maintainer's decision the same day (proposed 2026-11-18): the control call is `ExpectPin(prompt_id)` (see *Amendment 2026-11-18*). Amendment accepted 2026-11-19, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-19): the parameters of the PIN stretching (see *Amendment 2026-11-19*). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21, option A): when a PIN expires and what happens then (see *Amendment 2026-11-21*). Amendment accepted 2026-12-04, on the maintainer's decision the same day (proposed 2026-12-04, option A): the PIN history is keyed by the TPM (see *Amendment 2026-12-04*), answering [linux-hello issue 353](https://github.com/Eggkeep/eggkeep/issues/353). Amendment accepted 2026-12-23, on the maintainer's decision the same day (option A of [eggkeep#677](https://github.com/Eggkeep/eggkeep/issues/677)): the call that sets up the passkey file (see *Amendment 2026-12-23*).
 
 ## Context
 
@@ -33,7 +33,7 @@ Only the Agent and the TPM provider may open the TPM, and the PAM module verifie
 2. **The TPM gets a stretched PIN, not the raw PIN.** A per-user salt stored with the root-key blob feeds a slow key-derivation function; the text is normalised (NFKC) first. A TPM bus trace or a captured command then does not reveal the PIN. The function and its cost are chosen in the follow-up brief.
 3. **TPM sessions are salted HMAC sessions with parameter encryption**, bound to the storage primary, in place of the password sessions of spike 0011.
 4. **Memory hygiene.** `zeroize` on every buffer that holds the PIN or the stretched value; no secret type implements `Debug`; core dumps are disabled for the Agent (the hardening issue).
-5. **The PIN is checked only by the TPM** (P-12), and the Agent throttles first (the per-user counter of [#137](https://github.com/LinuxHello/linux-hello/issues/137)).
+5. **The PIN is checked only by the TPM** (P-12), and the Agent throttles first (the per-user counter of [#137](https://github.com/Eggkeep/eggkeep/issues/137)).
 6. **Names the tests will use** (properties in `docs/security/properties.md`, written in the code issues after this ADR is accepted): `pin_is_never_a_dbus_message_body`, `tpm_sessions_encrypt_the_authorisation_value`, `pin_buffers_are_cleared_after_use`. P-12 keeps its existing test, `pin_is_never_compared_outside_the_tpm`.
 
 ### Amendment 2026-11-18 (accepted): the control call is `ExpectPin(prompt_id)`
@@ -102,7 +102,7 @@ In plain words: when a PIN is changed, the Agent keeps a fingerprint of the PIN 
 
 ### Amendment 2026-11-23 (accepted): what the PIN history lets an attacker do
 
-The amendment of 2026-11-20 said that finding the PIN behind a history entry is as slow as guessing a PIN against the TPM's key material offline. That comparison is wrong, and this amendment replaces it. It is the answer to finding R-11 of the [security review of 22 November 2026](https://linuxhello.github.io/security-review.html).
+The amendment of 2026-11-20 said that finding the PIN behind a history entry is as slow as guessing a PIN against the TPM's key material offline. That comparison is wrong, and this amendment replaces it. It is the answer to finding R-11 of the [security review of 22 November 2026](https://eggkeep.github.io/security-review.html).
 
 In plain words: the current PIN can only be tested by the TPM, which counts wrong tries and locks, so nobody can guess it at their own speed. A history entry is different. It is a stored fingerprint of a former PIN, made with Argon2id (the deliberately slow function that stretches a PIN) and a salt kept beside it, and a program that can read the record file can test guesses against it on its own processor, with no TPM and no limit on tries. At about 0.11 seconds for one guess on one processor core, every four-digit PIN is tried in about 19 minutes and every six-digit PIN in about 31 hours. A former PIN is not harmless: people choose a new PIN close to the old one, so a former PIN predicts the current one.
 
@@ -136,7 +136,7 @@ In plain words: the Agent writes down when the PIN was last set or changed. When
 
    Once the system settings page exists the sentences can name it; a sentence may change, a code may not (ADR-0024, points 3 and 5).
 7. **What starts and ends the count.** `SetPin` writes the first `changed_at`. `ChangePin` writes a new one, only when the change succeeds; a change that fails leaves the old time, as it leaves the old PIN and the history. A reset ([ADR-0003](0003-destructive-reset.md)) deletes the record and the time with it.
-8. **Where the message reaches the person.** In `linuxhello-ctl status`, and on the login and lock screens through `GetStatus` ([#213](https://github.com/LinuxHello/linux-hello/issues/213)). The PAM module is not changed: it stays the thin client of [ADR-0023](0023-pam-module-and-login-failure.md). `linuxhello-ctl doctor` reads files and checks no user's PIN, so it does not report these codes.
+8. **Where the message reaches the person.** In `linuxhello-ctl status`, and on the login and lock screens through `GetStatus` ([#213](https://github.com/Eggkeep/eggkeep/issues/213)). The PAM module is not changed: it stays the thin client of [ADR-0023](0023-pam-module-and-login-failure.md). `linuxhello-ctl doctor` reads files and checks no user's PIN, so it does not report these codes.
 9. **Later, option B.** A later amendment may make the login and lock screens ask for `ChangePin` when they see `pin-expired`. That needs no change to the record or to the codes above.
 10. **Tests the code will name:** `a_pin_expires_after_the_policys_days`, `an_expired_pin_still_signs_in`, `status_says_a_pin_expires_soon_from_fourteen_days_before`, `a_change_starts_the_count_again`, `a_change_that_fails_keeps_the_old_time`, `a_record_without_a_time_counts_from_the_files_modification`, `a_time_in_the_future_counts_as_now`, `a_record_with_a_malformed_time_is_untrusted`, `no_expiry_is_reported_without_the_policy_key_or_without_a_pin`.
 
@@ -144,7 +144,7 @@ Not decided here: option B, and the wording of the sentences in the system setti
 
 ### Amendment 2026-11-23 (accepted): the provider never spends the TPM's last try
 
-Decision 5 says the Agent throttles wrong PINs first, per user, so that the TPM's own protection against guessing ([anti-hammering](../arc42/12-glossary.md#anti-hammering)), which keeps one counter of wrong tries for the whole machine, is never reached. Two gaps in that were found by the [security review of 22 November 2026](https://linuxhello.github.io/security-review.html), finding R-02, and this amendment closes them in the TPM provider.
+Decision 5 says the Agent throttles wrong PINs first, per user, so that the TPM's own protection against guessing ([anti-hammering](../arc42/12-glossary.md#anti-hammering)), which keeps one counter of wrong tries for the whole machine, is never reached. Two gaps in that were found by the [security review of 22 November 2026](https://eggkeep.github.io/security-review.html), finding R-02, and this amendment closes them in the TPM provider.
 
 In plain words: the Agent forgets a user's wrong tries after the right PIN, but the TPM's counter only falls with time, one step per lockout interval. A user who types four wrong PINs and then the right one, over and over, never reaches the Agent's limit of five, while the TPM's counter climbs. When it reaches the TPM's limit, the TPM refuses every authorisation of every user until an administrator ends the lockout. Separately, the Agent gives up on a request after 15 seconds and closes the connection, but the provider serves one request at a time and would still make the check later, and the TPM would count a wrong try that the Agent never recorded.
 
@@ -156,7 +156,7 @@ In plain words: the Agent forgets a user's wrong tries after the right PIN, but 
 
 ### Amendment 2026-12-01 (accepted): which key a session's salt is encrypted to
 
-Decision 3 says the TPM sessions are salted and "bound to the storage primary". They were salted to it, not bound, and that left a gap that the [security review of 22 November 2026](https://linuxhello.github.io/security-review.html) found (finding R-25). This amendment says which key each session's salt is encrypted to, and why.
+Decision 3 says the TPM sessions are salted and "bound to the storage primary". They were salted to it, not bound, and that left a gap that the [security review of 22 November 2026](https://eggkeep.github.io/security-review.html) found (finding R-25). This amendment says which key each session's salt is encrypted to, and why.
 
 In plain words: an [encrypted TPM session](../arc42/12-glossary.md#encrypted-tpm-session) starts with the TPM provider choosing a random number, the salt, and encrypting it to a key inside the TPM, so that only the TPM can read it. Both sides then make the session key from it. The provider must know the public half of that key to encrypt to it. Until now it used the *storage primary*, the key the TPM makes again at every start from a secret it never gives out, and it took that key's public half from the TPM's own answer. A person who has clipped a device onto the wires between the processor and a separate TPM chip, and who can change what passes, could answer in the TPM's place with a key of their own. They could then read the salt, work out the session key and read the value derived from the PIN, for example the new value during a PIN change. Recording the wires without changing them gains nothing, and that case was already tested.
 
@@ -167,7 +167,7 @@ In plain words: an [encrypted TPM session](../arc42/12-glossary.md#encrypted-tpm
 
 ### Amendment 2026-12-01 (accepted): the PIN is stretched for one user
 
-The amendment of 2026-11-19 fixes how a PIN is turned into the value the TPM is given: Argon2id, a slow function, with a random salt that belongs to the user. It left out who the user is, and the [security review of 22 November 2026](https://linuxhello.github.io/security-review.html) found the consequence (finding R-19). This amendment adds the user.
+The amendment of 2026-11-19 fixes how a PIN is turned into the value the TPM is given: Argon2id, a slow function, with a random salt that belongs to the user. It left out who the user is, and the [security review of 22 November 2026](https://eggkeep.github.io/security-review.html) found the consequence (finding R-19). This amendment adds the user.
 
 In plain words: each user's PIN record is a small file in the Agent's state directory. It holds the salt, the cost settings and the user's [root key](../arc42/12-glossary.md#root-key) in the form only the TPM can open. Nothing in the file says whose it is. Anyone who can write that directory could copy their own record over another user's, for example from Bob's place to Alice's. The Agent would then check the PIN typed at Alice's login against Bob's key, and Bob's PIN would open it. The Agent's own account can write the directory, and so can the face-recognition helper Howdy while it runs inside the Agent's service. Mixing the user into the stretching closes this: Bob's PIN stretched for Alice is not the value Bob's key was made with, so the TPM refuses it as a wrong PIN.
 
@@ -212,7 +212,7 @@ In plain words: setting up the file works like changing a PIN. The settings page
 | **A. One call, `SetPasskeyFile`;** `ExpectPin` announces both secrets (chosen) | One new name; the same steps as `ChangePin`, which clients already follow | `ExpectPin` also announces something that is not a PIN |
 | B. Two calls, `SetPasskeyFile` and `ExpectPasskeyFilePassword` | Each name says exactly which secret comes next | Two names that can never be taken back, and a second table of who may send what |
 
-**Option A,** decided by the maintainer on [linux-hello#677](https://github.com/LinuxHello/linux-hello/issues/677). Built and tested ([linux-hello#675](https://github.com/LinuxHello/linux-hello/issues/675)); the settings page does not offer it yet ([linux-hello#704](https://github.com/LinuxHello/linux-hello/issues/704)).
+**Option A,** decided by the maintainer on [eggkeep#677](https://github.com/Eggkeep/eggkeep/issues/677). Built and tested ([eggkeep#675](https://github.com/Eggkeep/eggkeep/issues/675)); the settings page does not offer it yet ([eggkeep#704](https://github.com/Eggkeep/eggkeep/issues/704)).
 
 1. **The method.** `SetPasskeyFile(s prompt_id)` on `io.github.LinuxHello.Agent1`. It returns nothing at once. Success of the call means the Agent has started and waits; the outcome arrives as the `Result` signal of the prompt.
 2. **The secrets, in order.** The current PIN first, then the file's password. The caller announces each with its own `ExpectPin(prompt_id)`. The Agent accepts the second only after the TPM has accepted the first, so a password sent too early is never tried as a PIN.

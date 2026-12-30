@@ -14,7 +14,7 @@ date: 2026-11-08
 
 ## Status
 
-Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-16, on the maintainer's decision the same day: what identifies a caller (see *Amendment 2026-11-16*); it changes the *Policy* point and is the answer to [linux-hello#162](https://github.com/LinuxHello/linux-hello/issues/162). Amendment accepted 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17): the errors, the result and the contract of the interface (see *Amendment 2026-11-17*), the answer to [linux-hello#156](https://github.com/LinuxHello/linux-hello/issues/156). Amendment accepted 2026-11-22 on the maintainer's standing approval of the lead's recommendations: screens learn of a prompt by a signal, and only its opener may change it (see *Amendment 2026-11-22*), the answer to [linux-hello#317](https://github.com/LinuxHello/linux-hello/issues/317). A second amendment the same day, on the same approval: the Agent says how each method ended (see *Amendment 2026-11-22, second*), for [linux-hello#338](https://github.com/LinuxHello/linux-hello/issues/338).
+Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-16, on the maintainer's decision the same day: what identifies a caller (see *Amendment 2026-11-16*); it changes the *Policy* point and is the answer to [eggkeep#162](https://github.com/Eggkeep/eggkeep/issues/162). Amendment accepted 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17): the errors, the result and the contract of the interface (see *Amendment 2026-11-17*), the answer to [eggkeep#156](https://github.com/Eggkeep/eggkeep/issues/156). Amendment accepted 2026-11-22 on the maintainer's standing approval of the lead's recommendations: screens learn of a prompt by a signal, and only its opener may change it (see *Amendment 2026-11-22*), the answer to [eggkeep#317](https://github.com/Eggkeep/eggkeep/issues/317). A second amendment the same day, on the same approval: the Agent says how each method ended (see *Amendment 2026-11-22, second*), for [eggkeep#338](https://github.com/Eggkeep/eggkeep/issues/338).
 
 ## Context
 
@@ -40,13 +40,13 @@ Constraints from the model ([workspace.dsl](../workspace.dsl)): the PAM module a
 
 ### Amendment 2026-11-16: the Agent tells callers apart by uid and connection, not by process
 
-The *Policy* point above says the Agent decides from the caller's uid, pid and AppArmor label. **It reads the uid and the connection's unique bus name, and decides on nothing else.** The pid and the label are not used. In particular the Agent does not try to tell `pam_linuxhello` from any other process of the same uid: the module runs inside `sudo`, the greeter helper and the lock screen, so no label or pid names "the PAM module", only its host process, and a host that runs as the user is the user's own to trust (M2 in the [threat model](https://github.com/LinuxHello/linux-hello/blob/main/docs/security/threat-model.md)).
+The *Policy* point above says the Agent decides from the caller's uid, pid and AppArmor label. **It reads the uid and the connection's unique bus name, and decides on nothing else.** The pid and the label are not used. In particular the Agent does not try to tell `pam_linuxhello` from any other process of the same uid: the module runs inside `sudo`, the greeter helper and the lock screen, so no label or pid names "the PAM module", only its host process, and a host that runs as the user is the user's own to trust (M2 in the [threat model](https://github.com/Eggkeep/eggkeep/blob/main/docs/security/threat-model.md)).
 
 What the Agent enforces on the prompt calls:
 
 - Only root, or the user the prompt is for, may open a prompt for that user.
 - A prompt belongs to the uid it was opened for and is named by its identifier. A caller of another uid cannot read, report on, replace or close it.
-- An open prompt is replaced only by the connection that opened it; another connection of the same uid is refused ([linux-hello#204](https://github.com/LinuxHello/linux-hello/issues/204)). Reporting, closing and subscribing are not tied to the connection.
+- An open prompt is replaced only by the connection that opened it; another connection of the same uid is refused ([eggkeep#204](https://github.com/Eggkeep/eggkeep/issues/204)). Reporting, closing and subscribing are not tied to the connection.
 - A reader gets only its own uid's prompts, and signals are unicast to the peer that subscribed.
 - A prompt dies with its opener's connection and after five minutes without a report.
 
@@ -58,7 +58,7 @@ The user-visible Plasma pieces (Prompt UI, settings page) stay in the user's ses
 
 ### Amendment 2026-11-17 (accepted): errors, results and the contract of the interface
 
-The interface is a one-way door once the PAM module and the prompt component ship. Six gaps are cheap to close before they do ([linux-hello#156](https://github.com/LinuxHello/linux-hello/issues/156)). `Unsubscribe` and the `Closed` signal are built ([#203](https://github.com/LinuxHello/linux-hello/issues/203)); the rest is decided here.
+The interface is a one-way door once the PAM module and the prompt component ship. Six gaps are cheap to close before they do ([eggkeep#156](https://github.com/Eggkeep/eggkeep/issues/156)). `Unsubscribe` and the `Closed` signal are built ([#203](https://github.com/Eggkeep/eggkeep/issues/203)); the rest is decided here.
 
 1. **Errors have names of their own.** The Agent replies with `io.github.LinuxHello.Error.<Name>`, a closed set: `Denied`, `LimitReached`, `InvalidArgument`, `InvalidPolicy`, `Unavailable`, `Damaged`. They have the meanings of today's generic errors (`AccessDenied`, `LimitsExceeded`, `InvalidArgs`, `Failed`), and a client matches the name, never the text. The text of every error is fixed and carries nothing of the request, except `InvalidPolicy`.
 2. **`InvalidPolicy` names the caller's own mistake.** `SetUserPolicy` with a layer the schema rejects returns `InvalidPolicy` with the validation message: the key or line and what is wrong. The text is the caller's own, so nothing leaks; it is built by the parser from a closed set of phrases and the offending key, never from another user's file or an admin file. Test: `invalid_user_policy_names_the_offending_key`. A refusal that would tell a caller something about a prompt, a user or a file that is not theirs stays `Denied` with the same fixed text whether or not it exists (P-04, P-05).
@@ -90,7 +90,7 @@ In plain words: the Agent now tells a screen when a sign-in that it may show sta
 
 ### Amendment 2026-11-22 (accepted), second: the Agent says how each method ended
 
-The screens of Linux Hello show one tile per method of a sign-in attempt, and the boards of the [UI proposals](../notes/ui-proposals-2026-11.md) say on each tile how that method ended: "Fingerprint: Matched", "Face: Not recognised", "PIN: Wrong PIN". The Agent runs the fingerprint, the face and the PIN at the same time and knows how each ended, but its signals do not say: `Result` reports the attempt as a whole and names no method, and `ActiveMethods` only lists the methods still running. The PAM module can tell a wrong PIN because it sent the PIN itself; a screen that did not send it cannot ([linux-hello#338](https://github.com/LinuxHello/linux-hello/issues/338)).
+The screens of Linux Hello show one tile per method of a sign-in attempt, and the boards of the [UI proposals](../notes/ui-proposals-2026-11.md) say on each tile how that method ended: "Fingerprint: Matched", "Face: Not recognised", "PIN: Wrong PIN". The Agent runs the fingerprint, the face and the PIN at the same time and knows how each ended, but its signals do not say: `Result` reports the attempt as a whole and names no method, and `ActiveMethods` only lists the methods still running. The PAM module can tell a wrong PIN because it sent the PIN itself; a screen that did not send it cannot ([eggkeep#338](https://github.com/Eggkeep/eggkeep/issues/338)).
 
 In plain words: when one method of an attempt ends, the Agent now tells the subscribers which one, and how.
 
@@ -116,7 +116,7 @@ In plain words: when one method of an attempt ends, the Agent now tells the subs
 
 **Harder:**
 
-- The Agent is a system service. A flaw in caller checking or in per-uid separation exposes other users' state. Each separation rule needs a security property and a test named after it before code ([AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md)).
+- The Agent is a system service. A flaw in caller checking or in per-uid separation exposes other users' state. Each separation rule needs a security property and a test named after it before code ([AGENTS.md](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md)).
 - Per-user data (root-key blobs, user policy) is read and written by a service that is not the user: the layout of `/var/lib/linuxhello/` and the ownership of the user policy file need their own decisions.
 - [Section 5](../arc42/05-building-block-view.md) and [section 7](../arc42/07-deployment-view.md) state the bus as "session" and as a gap; they follow this ADR once accepted.
 

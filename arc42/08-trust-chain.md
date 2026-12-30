@@ -1,12 +1,12 @@
 ---
 type: architecture
-subject: "Arc42 section 8, trust chain: what the PIN, the fingerprint, the face and the account password each may unlock in Linux Hello"
+subject: "Arc42 section 8, trust chain: what the PIN, the fingerprint, the face and the account password each may unlock in Eggkeep"
 artifact: arc42-08-trust-chain
 status: active
 owner: "@atterdag"
 concepts: [trust-chain, pin, tpm, destructive-reset, arc42]
 tags: [architecture, arc42, security]
-sources: ["08-crosscutting-concepts.md", "12-glossary.md", "../adr/0003-destructive-reset.md", "../adr/0020-presence-and-verification.md", "../spikes/0011-tpm-root-key-change-auth.md", "https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#invariants"]
+sources: ["08-crosscutting-concepts.md", "12-glossary.md", "../adr/0003-destructive-reset.md", "../adr/0020-presence-and-verification.md", "../spikes/0011-tpm-root-key-change-auth.md", "https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#invariants"]
 date: 2026-12-27
 ---
 
@@ -14,7 +14,7 @@ date: 2026-12-27
 
 Part of [section 8](08-crosscutting-concepts.md) of the [Arc42 architecture documentation](README.md).
 
-This note answers the question: which proof of identity unlocks what? Linux Hello accepts three proofs, the PIN, a fingerprint or face, and the account password, and they are deliberately not equal. The order between them is called the [trust chain](12-glossary.md#trust-chain), and every part of Linux Hello follows it. After reading this note you know why the PIN matters most, what a fingerprint may and may not do, and why forgetting the PIN deletes the user's passkeys. Terms that may be new to you are in the [glossary](12-glossary.md).
+This note answers the question: which proof of identity unlocks what? Eggkeep accepts three proofs, the PIN, a fingerprint or face, and the account password, and they are deliberately not equal. The order between them is called the [trust chain](12-glossary.md#trust-chain), and every part of Eggkeep follows it. After reading this note you know why the PIN matters most, what a fingerprint may and may not do, and why forgetting the PIN deletes the user's passkeys. Terms that may be new to you are in the [glossary](12-glossary.md).
 
 ## The chain in three sentences
 
@@ -22,11 +22,11 @@ The **PIN is the root**: it unlocks the user's keys in the TPM, the computer's s
 
 ## Each link of the chain
 
-**The PIN.** When the user first sets up Linux Hello, the TPM creates a [root key](12-glossary.md#root-key) for that user, and the PIN becomes the key's [authorisation value](12-glossary.md#authorisation-value): the TPM uses the root key only when it is given the right PIN. Every passkey the TPM provider creates for that user hangs under the root key, so without the PIN none of them can be used. Because the TPM checks the PIN itself, no program can unlock the keys by setting a flag. Two counters limit guessing: the Agent counts wrong PINs per user and locks that user for a while, and the TPM has its own counter for the whole machine ([anti-hammering](12-glossary.md#anti-hammering)), which the Agent's counter stops a user from reaching. The PIN never leaves the computer.
+**The PIN.** When the user first sets up Eggkeep, the TPM creates a [root key](12-glossary.md#root-key) for that user, and the PIN becomes the key's [authorisation value](12-glossary.md#authorisation-value): the TPM uses the root key only when it is given the right PIN. Every passkey the TPM provider creates for that user hangs under the root key, so without the PIN none of them can be used. Because the TPM checks the PIN itself, no program can unlock the keys by setting a flag. Two counters limit guessing: the Agent counts wrong PINs per user and locks that user for a while, and the TPM has its own counter for the whole machine ([anti-hammering](12-glossary.md#anti-hammering)), which the Agent's counter stops a user from reaching. The PIN never leaves the computer.
 
 *Example:* a four-digit PIN sounds weak, but it is useless away from this computer's TPM, and after five wrong tries (the default) the Agent locks the user's PIN for 3 minutes, and longer each time after that ([policy, how long a PIN lockout lasts](08-policy.md#the-settings)).
 
-**A fingerprint or face.** fprintd, the Linux fingerprint service, and Howdy, the Linux face-recognition program, report a match to the Agent. The match confirms the user instead of the PIN, so the user can touch the sensor rather than type. It is never the root: if the sensor fails or is missing, the PIN is always offered. A match is a yes or no from a program, which the TPM cannot check by itself, and the design forbids turning it into a flag in the Agent's memory (invariant 1 of [linux-hello's AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#invariants)). [ADR-0029](../adr/0029-biometric-unlock-tpm-policy.md) ties it to the TPM: the root key gets a policy that a match can satisfy only after the PIN was entered since the machine started and before the next lock or logout, and only with a fresh signature by the Agent's own TPM key. A compromised Agent, fprintd or Howdy can still approve uses inside that window ([linux-hello#136](https://github.com/LinuxHello/linux-hello/issues/136)).
+**A fingerprint or face.** fprintd, the Linux fingerprint service, and Howdy, the Linux face-recognition program, report a match to the Agent. The match confirms the user instead of the PIN, so the user can touch the sensor rather than type. It is never the root: if the sensor fails or is missing, the PIN is always offered. A match is a yes or no from a program, which the TPM cannot check by itself, and the design forbids turning it into a flag in the Agent's memory (invariant 1 of [eggkeep's AGENTS.md](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#invariants)). [ADR-0029](../adr/0029-biometric-unlock-tpm-policy.md) ties it to the TPM: the root key gets a policy that a match can satisfy only after the PIN was entered since the machine started and before the next lock or logout, and only with a fresh signature by the Agent's own TPM key. A compromised Agent, fprintd or Howdy can still approve uses inside that window ([eggkeep#136](https://github.com/Eggkeep/eggkeep/issues/136)).
 
 **Passkeys.** The TPM provider keeps each website's passkey as a key under the root key, and the Virtual CTAP Authenticator offers it to browsers as a USB security key would. A passkey is used only after the user is checked and only to sign; the private key never leaves the TPM.
 
@@ -40,7 +40,7 @@ A gentler reset would need a second way into the root key, such as a recovery ke
 
 ## The same chain on Windows
 
-| Link | Linux Hello | Windows Hello |
+| Link | Eggkeep | Windows Hello |
 | :-- | :-- | :-- |
 | Root | The PIN is the TPM authorisation of a per-user root key; every passkey hangs under it; the TPM and the Agent limit guessing; the PIN never leaves the computer | The PIN unlocks the TPM-protected Windows Hello container; the TPM limits guessing |
 | Shortcut | fprintd or Howdy confirm the user instead of the PIN; never the root; a failure falls back to the PIN. A TPM policy ties a match to an earlier PIN entry | The Windows Biometric Framework, with fingerprint and face data kept on the computer only; a match releases the container |

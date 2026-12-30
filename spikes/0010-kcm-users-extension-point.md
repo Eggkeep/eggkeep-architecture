@@ -13,7 +13,7 @@ sources:
   - https://bugs.kde.org/show_bug.cgi?id=454627
   - https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/7353
 date: 2026-11-08
-issue: https://github.com/LinuxHello/linux-hello/issues/10
+issue: https://github.com/Eggkeep/eggkeep/issues/10
 ---
 
 # Spike: Extension point in KDE's Users settings module

@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [governance, documentation, c4-model, ai-assisted-development]
 tags: [adr, documentation, ci]
-sources: ["https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md", "https://github.com/LinuxHello/linux-hello/blob/main/GOVERNANCE.md", "../workspace.dsl", "0006-attested-quality-gates-and-releases.md"]
+sources: ["https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md", "https://github.com/Eggkeep/eggkeep/blob/main/GOVERNANCE.md", "../workspace.dsl", "0006-attested-quality-gates-and-releases.md"]
 date: 2026-11-04
 ---
 
@@ -14,11 +14,11 @@ date: 2026-11-04
 
 ## Status
 
-Accepted, 2026-11-18, on the maintainer's decision (proposed 2026-11-04). [ADR-0011](0011-architecture-repository.md) (accepted) moves `workspace.dsl` to `LinuxHello/linux-hello-architecture`, pinned here as a submodule; the rules of this ADR stay. Amended 2026-11-05: generated code-level diagrams and published rustdoc (see *Amendment 2026-11-05*).
+Accepted, 2026-11-18, on the maintainer's decision (proposed 2026-11-04). [ADR-0011](0011-architecture-repository.md) (accepted) moves `workspace.dsl` to `Eggkeep/eggkeep-architecture`, pinned here as a submodule; the rules of this ADR stay. Amended 2026-11-05: generated code-level diagrams and published rustdoc (see *Amendment 2026-11-05*).
 
 ## Context
 
-The maintainer reviews behaviour, not Rust ([GOVERNANCE.md](https://github.com/LinuxHello/linux-hello/blob/main/GOVERNANCE.md)). Doc comments are the part of the code he and reviewers can read without reading the implementation, and most code here is written by agents, which skip documentation unless a gate demands it. On `main` (3e4bf10) the Agent crate had 38 undocumented items, including every field of the policy file it parses.
+The maintainer reviews behaviour, not Rust ([GOVERNANCE.md](https://github.com/Eggkeep/eggkeep/blob/main/GOVERNANCE.md)). Doc comments are the part of the code he and reviewers can read without reading the implementation, and most code here is written by agents, which skip documentation unless a gate demands it. On `main` (3e4bf10) the Agent crate had 38 undocumented items, including every field of the policy file it parses.
 
 The architecture is already modelled in C4: system context, containers and components in [workspace.dsl](../workspace.dsl), one crate per container ([ADR-0001](0001-monorepo-with-split-guardrails.md)). Nothing ties the code back to that model, so the two can drift without anyone noticing.
 

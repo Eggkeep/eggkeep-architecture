@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [webauthn, ctap, user-presence, user-verification, prompt-ui, apparmor, threat-model]
 tags: [adr, security, browser]
-sources: ["0017-browser-path.md", "../spikes/0094-virtual-ctap-end-to-end.md", "../spikes/0120-resident-keys-presence-and-uv.md", "https://github.com/LinuxHello/linux-hello/issues/139"]
+sources: ["0017-browser-path.md", "../spikes/0094-virtual-ctap-end-to-end.md", "../spikes/0120-resident-keys-presence-and-uv.md", "https://github.com/Eggkeep/eggkeep/issues/139"]
 date: 2026-12-23
 ---
 
@@ -14,7 +14,7 @@ date: 2026-12-23
 
 ## Status
 
-Accepted, 2026-11-15, on the maintainer's decision the same day (proposed 2026-11-15). Amends [ADR-0017](0017-browser-path.md), decision item 1 and the "silent use" consequence. Answers [issue 139](https://github.com/LinuxHello/linux-hello/issues/139), on the evidence of [spike 0120](../spikes/0120-resident-keys-presence-and-uv.md). The maintainer decided on 2026-11-15 that this issue closes on a decision first, and that the verification window is a hard cap of 60 seconds. The maintainer accepted the four recommendations at the end on 2026-11-15; they are part of the Decision below. Amendment accepted 2026-12-23, on the maintainer's decision the same day (option A of [linux-hello#680](https://github.com/LinuxHello/linux-hello/issues/680)): how the person chooses between several passkeys (see *Amendment 2026-12-23*).
+Accepted, 2026-11-15, on the maintainer's decision the same day (proposed 2026-11-15). Amends [ADR-0017](0017-browser-path.md), decision item 1 and the "silent use" consequence. Answers [issue 139](https://github.com/Eggkeep/eggkeep/issues/139), on the evidence of [spike 0120](../spikes/0120-resident-keys-presence-and-uv.md). The maintainer decided on 2026-11-15 that this issue closes on a decision first, and that the verification window is a hard cap of 60 seconds. The maintainer accepted the four recommendations at the end on 2026-11-15; they are part of the Decision below. Amendment accepted 2026-12-23, on the maintainer's decision the same day (option A of [eggkeep#680](https://github.com/Eggkeep/eggkeep/issues/680)): how the person chooses between several passkeys (see *Amendment 2026-12-23*).
 
 ## Context
 
@@ -35,7 +35,7 @@ Spike 0120 tested the mechanism on a software TPM, with a Tk stub for the prompt
 3. **The prompt process is confined:** its own AppArmor profile, not dumpable, no `ptrace`. It shows the relying-party id taken from the request and, for a choice, credential labels from the Credential Index, never other text from the client. The Agent accepts it only if it is the process the Agent expects, checked by its AppArmor label.
 4. **One prompt, one gesture and one signature per request.** A `getAssertion` with `up=false` is answered without the key (a well-formed response that does not verify, no counter increment), and the selection probes (`makeCredential` for `.dummy` and `make.me.blink`) are refused without a prompt. With several credentials the Prompt UI asks which one, so one signature is made; otherwise `numberOfCredentials` is not offered.
 5. **PIN prompt and `ptrace`.** Prefer the sensor; the PIN prompt remains for machines without one and the documentation says what it does not stop (an X11 client of the same user can observe it; Wayland is tested before 1.0). The prompt must be not dumpable; `ptrace_scope` 1 (the Ubuntu default) is documented as expected, not required; other distributions are tested later.
-6. **Authenticating the prompt in the user's session** is settled by a short spike before the confined-prompt issue ([#175](https://github.com/LinuxHello/linux-hello/issues/175)) is briefed.
+6. **Authenticating the prompt in the user's session** is settled by a short spike before the confined-prompt issue ([#175](https://github.com/Eggkeep/eggkeep/issues/175)) is briefed.
 7. **Names the tests will use** (each is a property in `docs/security/properties.md`, written in the code issues #173 to #176 after this ADR is accepted): `signature_without_a_sensor_gesture_is_refused_when_policy_requires_it`, `uv_flag_is_set_only_after_verification_for_this_request`, `repeated_assertion_for_one_ceremony_prompts_once`.
 
 ## Consequences
@@ -46,15 +46,15 @@ Spike 0120 tested the mechanism on a software TPM, with a Tk stub for the prompt
 
 - A machine without a sensor depends on the PIN, which an X client of the same user can observe under X11. Wayland was not tested.
 - A click-only class stays forgeable by M2 and is a degraded class. Chromium waits and Firefox ignores UV when `uv` is not advertised, so that class also breaks sites that require UV.
-- Three wrong PINs typed through the prompt lock the TPM (a denial of service, not a forgery); the per-user counter of [#137](https://github.com/LinuxHello/linux-hello/issues/137) is where this is limited.
+- Three wrong PINs typed through the prompt lock the TPM (a denial of service, not a forgery); the per-user counter of [#137](https://github.com/Eggkeep/eggkeep/issues/137) is where this is limited.
 - The pid check used for the prompt in the spike does not carry over to a prompt started in the user's session. What carries over: with a sensor the decision never passes through the prompt, and with a PIN the TPM checks it.
 - Not tested: a hardware TPM, fprintd and a real sensor, the QML prompt, Flatpak browsers, Firefox as a `.deb`, a real relying party, other distributions.
 
-**Follow-up:** the four code issues [#173](https://github.com/LinuxHello/linux-hello/issues/173) (sensor gesture), [#174](https://github.com/LinuxHello/linux-hello/issues/174) (UV window), [#175](https://github.com/LinuxHello/linux-hello/issues/175) (confined prompt) and [#176](https://github.com/LinuxHello/linux-hello/issues/176) (one prompt per ceremony), unblocked when this ADR is accepted; the threat-model rows (actor M2, T5 "silent use") in the linux-hello repository change in the pull request that bumps the pin.
+**Follow-up:** the four code issues [#173](https://github.com/Eggkeep/eggkeep/issues/173) (sensor gesture), [#174](https://github.com/Eggkeep/eggkeep/issues/174) (UV window), [#175](https://github.com/Eggkeep/eggkeep/issues/175) (confined prompt) and [#176](https://github.com/Eggkeep/eggkeep/issues/176) (one prompt per ceremony), unblocked when this ADR is accepted; the threat-model rows (actor M2, T5 "silent use") in the linux-hello repository change in the pull request that bumps the pin.
 
 ## Amendment 2026-12-23 (accepted): the person picks the account with `GetPasskeyAccounts` and `ChoosePasskeyAccount`
 
-Decided by the maintainer on [linux-hello#680](https://github.com/LinuxHello/linux-hello/issues/680) (option A). It says how point 4 of the decision, "with several credentials the Prompt UI asks which one", works.
+Decided by the maintainer on [eggkeep#680](https://github.com/Eggkeep/eggkeep/issues/680) (option A). It says how point 4 of the decision, "with several credentials the Prompt UI asks which one", works.
 
 A person can have two passkeys for one website, for example a private and a work account. When the website asks for a passkey without naming one, only the person knows which is meant. The [Prompt UI](../arc42/12-glossary.md#prompt-ui), the small window that asks them to confirm, had no way to learn the accounts or to report the choice, so the [Agent](../arc42/12-glossary.md#agent), the Linux Hello system service, signed with the newest passkey and did not say so.
 

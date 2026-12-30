@@ -1,6 +1,6 @@
 ---
 type: architecture
-subject: Former target architecture of Linux Hello, now split into the Arc42 sections
+subject: Former target architecture of Eggkeep, now split into the Arc42 sections
 artifact: target-architecture
 status: superseded
 owner: "@atterdag"
@@ -10,7 +10,7 @@ sources: ["README.md", "../adr/0010-arc42-architecture-documentation.md"]
 date: 2026-11-05
 ---
 
-# Linux Hello — Target Architecture (moved)
+# Eggkeep — Target Architecture (moved)
 
 This note was split into the [Arc42 sections](README.md) ([ADR-0010](../adr/0010-arc42-architecture-documentation.md)). The content moved unchanged; only the embedded copy of the C4 workspace was dropped, because [workspace.dsl](../workspace.dsl) is the only copy.
 

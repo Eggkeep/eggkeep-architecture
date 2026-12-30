@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [face-helper, howdy, systemd, file-permissions, confinement]
 tags: [spike, face, security]
-sources: ["../adr/0023-pam-module-and-login-failure.md", "0008-howdy-interface.md", "https://github.com/LinuxHello/linux-hello/issues/510", "https://github.com/LinuxHello/linux-hello/issues/273", "https://github.com/boltgolt/howdy/tree/v3.0.2", "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html"]
+sources: ["../adr/0023-pam-module-and-login-failure.md", "0008-howdy-interface.md", "https://github.com/Eggkeep/eggkeep/issues/510", "https://github.com/Eggkeep/eggkeep/issues/273", "https://github.com/boltgolt/howdy/tree/v3.0.2", "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html"]
 date: 2026-12-07
-issue: https://github.com/LinuxHello/linux-hello/issues/510
+issue: https://github.com/Eggkeep/eggkeep/issues/510
 ---
 
 # Spike 0510: Howdy's face matcher as a user of its own
@@ -37,7 +37,7 @@ One working day, in the test VM. It took half of one.
 
 ## Method
 
-**Where it ran.** The Ubuntu 26.04 test VM of the maintainer's workstation repository (4 processors, kernel 7.0.0, systemd 259), with Howdy 3.0.2 from the Howdy project's release page, and the loopback camera that linux-hello#273 set up: the kernel module `v4l2loopback` plays a camera that shows one still picture of a face, in greyscale like an infrared camera. `make vm-test-face` installed Howdy, the Agent (Linux Hello's system service), the face helper, their services and profiles, and ran the eight checks of `scripts/ci/face-real.sh`. All eight passed before the spike changed anything. The picture was copied into the VM for each run and deleted there afterwards, together with the face model recorded from it.
+**Where it ran.** The Ubuntu 26.04 test VM of the maintainer's workstation repository (4 processors, kernel 7.0.0, systemd 259), with Howdy 3.0.2 from the Howdy project's release page, and the loopback camera that eggkeep#273 set up: the kernel module `v4l2loopback` plays a camera that shows one still picture of a face, in greyscale like an infrared camera. `make vm-test-face` installed Howdy, the Agent (Linux Hello's system service), the face helper, their services and profiles, and ran the eight checks of `scripts/ci/face-real.sh`. All eight passed before the spike changed anything. The picture was copied into the VM for each run and deleted there afterwards, together with the face model recorded from it.
 
 **What was read.** Howdy 3.0.2's `paths.py`, `paths_factory.py` and `compare.py`, to see where Howdy looks for its files.
 

@@ -6,7 +6,7 @@ status: proposed
 owner: "@atterdag"
 concepts: [supply-chain, governance, ci, sovereignty]
 tags: [adr, ci, security, release]
-sources: ["0006-attested-quality-gates-and-releases.md", "0007-unattended-agent-loops.md", "https://github.com/LinuxHello/linux-hello/blob/main/.github/workflows/ci.yml", "https://github.com/LinuxHello/linux-hello/blob/main/.github/workflows/release.yml", "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners", "https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/managing-access-to-self-hosted-runners-using-groups", "https://reproducible-builds.org/docs/definition/"]
+sources: ["0006-attested-quality-gates-and-releases.md", "0007-unattended-agent-loops.md", "https://github.com/Eggkeep/eggkeep/blob/main/.github/workflows/ci.yml", "https://github.com/Eggkeep/eggkeep/blob/main/.github/workflows/release.yml", "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#hardening-for-self-hosted-runners", "https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/managing-access-to-self-hosted-runners-using-groups", "https://reproducible-builds.org/docs/definition/"]
 date: 2026-11-05
 ---
 
@@ -48,7 +48,7 @@ The workstation hosts a self-hosted runner for four kinds of job. None of them i
 
 ### Release rebuild: a veto, not a pen
 
-Release binaries are still built, signed and published by [`release.yml`](https://github.com/LinuxHello/linux-hello/blob/main/.github/workflows/release.yml) on GitHub-hosted runners, as ADR-0006 decides. The workstation adds an independent rebuild:
+Release binaries are still built, signed and published by [`release.yml`](https://github.com/Eggkeep/eggkeep/blob/main/.github/workflows/release.yml) on GitHub-hosted runners, as ADR-0006 decides. The workstation adds an independent rebuild:
 
 1. A `rebuild` job on the workstation builds the tagged commit with the same script and toolchain, then uploads only its `SHA256SUMS`.
 2. The `publish` job compares those checksums with the hosted build's. It publishes only if they are identical.

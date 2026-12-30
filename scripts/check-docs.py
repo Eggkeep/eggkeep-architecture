@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the notes of this repository (ADR-0011, the rules of linux-hello's AGENTS.md):
+"""Check the notes of this repository (ADR-0011, the rules of eggkeep's AGENTS.md):
 
 1. Every note has frontmatter with the keys type, subject, artifact, status, owner,
    concepts, tags, sources and date. Templates, the root README, AGENTS.md and CLAUDE.md, and
@@ -8,7 +8,7 @@
    file or directory in this repository. Anchors and URLs are not checked.
 3. No note uses an Obsidian [[wikilink]].
 4. Outside adr/, spikes/ and templates/, a line of text that names credentialsd also names
-   ADR-0005 or a spike: Linux Hello does not build on credentialsd (ADR-0005), so a note that
+   ADR-0005 or a spike: Eggkeep does not build on credentialsd (ADR-0005), so a note that
    mentions it is history or prior art and says where the decision is.
 
 Code blocks and inline code are examples, not links: they are not checked.

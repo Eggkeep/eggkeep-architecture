@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [tpm, pin, change-auth, nv-index, policy-secret, revocation, swtpm]
 tags: [spike, security, tpm]
-sources: ["0011-tpm-root-key-change-auth.md", "https://github.com/LinuxHello/linux-hello/issues/142", "https://trustedcomputinggroup.org/resource/tpm-library-specification/"]
+sources: ["0011-tpm-root-key-change-auth.md", "https://github.com/Eggkeep/eggkeep/issues/142", "https://trustedcomputinggroup.org/resource/tpm-library-specification/"]
 date: 2026-12-04
-issue: https://github.com/LinuxHello/linux-hello/issues/142
+issue: https://github.com/Eggkeep/eggkeep/issues/142
 ---
 
 # Spike 0142: Revoke the old root-key file on a PIN change
@@ -19,7 +19,7 @@ People usually change a PIN because someone else may have learned it. Linux Hell
 
 [Spike 0011](0011-tpm-root-key-change-auth.md) showed what a PIN change does today. The TPM writes a new root-key file with the new PIN, and Linux Hello deletes the old file. The old file still works with the old PIN. So someone who kept a copy of the old file (from a backup, a disk snapshot or a stolen disk image) and also knows the old PIN can still use every key the user has. A PIN change revokes nothing that was copied before it.
 
-This spike asks whether a PIN change can be made to happen *inside the TPM*, so that a copied old file is useless with the old PIN. It also asks what that costs: time per use, TPM storage, and what happens when the TPM's part is missing. It answers [linux-hello#142](https://github.com/LinuxHello/linux-hello/issues/142).
+This spike asks whether a PIN change can be made to happen *inside the TPM*, so that a copied old file is useless with the old PIN. It also asks what that costs: time per use, TPM storage, and what happens when the TPM's part is missing. It answers [eggkeep#142](https://github.com/Eggkeep/eggkeep/issues/142).
 
 ## Time box
 

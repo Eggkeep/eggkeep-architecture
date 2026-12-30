@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [licensing, governance]
 tags: [adr, one-way-door]
-sources: ["https://github.com/LinuxHello/linux-hello/blob/main/COPYING.LESSER", "https://github.com/LinuxHello/linux-hello/blob/main/GOVERNANCE.md"]
+sources: ["https://github.com/Eggkeep/eggkeep/blob/main/COPYING.LESSER", "https://github.com/Eggkeep/eggkeep/blob/main/GOVERNANCE.md"]
 date: 2026-11-01
 ---
 

@@ -6,7 +6,7 @@ status: rejected
 owner: "@atterdag"
 concepts: [agents, memory, retrieval, consistency, governance]
 tags: [adr, agents, memory]
-sources: ["0004-agent-roles.md", "0007-unattended-agent-loops.md", "0009-self-hosted-runner.md", "https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md"]
+sources: ["0004-agent-roles.md", "0007-unattended-agent-loops.md", "0009-self-hosted-runner.md", "https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md"]
 date: 2026-12-24
 ---
 
@@ -14,11 +14,11 @@ date: 2026-12-24
 
 ## Status
 
-Rejected, 2026-12-24, on the maintainer's decision the same day (option A of [linux-hello#733](https://github.com/LinuxHello/linux-hello/issues/733); proposed 2026-11-13). The memory is not adopted, so nothing below is binding.
+Rejected, 2026-12-24, on the maintainer's decision the same day (option A of [eggkeep#733](https://github.com/Eggkeep/eggkeep/issues/733); proposed 2026-11-13). The memory is not adopted, so nothing below is binding.
 
 **Why.** A first version was built in November 2026 to help the local implementer, a model on the maintainer's workstation that writes code from a brief. Neither has been used since 2026-11-15. Extending the memory would be work on a tool with no user.
 
-**What stays.** The scripts of the first version remain in the [workstation repository](https://github.com/LinuxHello/linux-hello-workstation), unchanged. The four issues that would have extended it (43 to 46 there) are closed. Taking the memory up again needs a new decision; the text below is kept as the starting point.
+**What stays.** The scripts of the first version remain in the [workstation repository](https://github.com/Eggkeep/eggkeep-workstation), unchanged. The four issues that would have extended it (43 to 46 there) are closed. Taking the memory up again needs a new decision; the text below is kept as the starting point.
 
 ## Context
 
@@ -29,7 +29,7 @@ Consistency is half the requirement. The agents must also **apply critical think
 Facts that shape the design:
 
 1. **Sources disagree.** The maintainer's notes, the issues, the ADRs and the code describe the same things at different dates, and some notes are out of date. A retrieval that returns the nearest text hides this.
-2. **Part of the material is private.** The maintainer keeps private notes that name machines, models and paths. This repository, `linux-hello` and its issues are public ([AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md), invariant 8). An agent that drafts a public brief and can retrieve private text can publish it.
+2. **Part of the material is private.** The maintainer keeps private notes that name machines, models and paths. This repository, `linux-hello` and its issues are public ([AGENTS.md](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md), invariant 8). An agent that drafts a public brief and can retrieve private text can publish it.
 3. **Agents write too.** Model output stored as knowledge becomes a fact the next run cites. The invented method in a draft would then be "known".
 4. **The authority already exists.** Issues, pull requests, ADRs and code on GitHub, and the workstation's configuration in git, are where a decision is made and reviewed. A second store of truth would drift from them.
 
@@ -104,7 +104,7 @@ The first indexer reads the maintainer's private notes (text only; images, audio
 
 **Harder:**
 
-- The service, the indexer and the tier rule are new code that sits between the maintainer's private notes and public drafts. A flaw in the tier check leaks private text into public artefacts, so the tier rule needs a security property and a test named after it before code ([AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md)).
+- The service, the indexer and the tier rule are new code that sits between the maintainer's private notes and public drafts. A flaw in the tier check leaks private text into public artefacts, so the tier rule needs a security property and a test named after it before code ([AGENTS.md](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md)).
 - Conflict detection is heuristic: same topic, different kind and date. It will miss some conflicts and flag some that are not.
 - Notes carry no reliable status today. The index treats an unmarked note as undated evidence until the maintainer marks it, so some retrieval will be down-ranked until then.
 - Changing the embedding model re-embeds everything.

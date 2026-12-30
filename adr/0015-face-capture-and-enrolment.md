@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [howdy, face, enrolment, preview, camera]
 tags: [adr, face]
-sources: ["../spikes/0008-howdy-interface.md", "../spikes/0012-camera-rgb-ir-concurrent.md", "../arc42/08-crosscutting-concepts.md", "../arc42/02-constraints.md", "https://github.com/LinuxHello/linux-hello/issues/785", "https://github.com/LinuxHello/linux-hello/issues/784"]
+sources: ["../spikes/0008-howdy-interface.md", "../spikes/0012-camera-rgb-ir-concurrent.md", "../arc42/08-crosscutting-concepts.md", "../arc42/02-constraints.md", "https://github.com/Eggkeep/eggkeep/issues/785", "https://github.com/Eggkeep/eggkeep/issues/784"]
 date: 2026-11-08
 ---
 
@@ -14,7 +14,7 @@ date: 2026-11-08
 
 ## Status
 
-Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)): a picture of the person before the recording, which the maintainer chose the same day (option A on [linux-hello#785](https://github.com/LinuxHello/linux-hello/issues/785); see *Amendment 2026-12-27*), and Linux Hello installing Howdy for a person who asks for it ([linux-hello#784](https://github.com/LinuxHello/linux-hello/issues/784); see *Amendment 2026-12-27, second part*).
+Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [eggkeep#794](https://github.com/Eggkeep/eggkeep/issues/794)): a picture of the person before the recording, which the maintainer chose the same day (option A on [eggkeep#785](https://github.com/Eggkeep/eggkeep/issues/785); see *Amendment 2026-12-27*), and Linux Hello installing Howdy for a person who asks for it ([eggkeep#784](https://github.com/Eggkeep/eggkeep/issues/784); see *Amendment 2026-12-27, second part*).
 
 ## Context
 
@@ -74,7 +74,7 @@ A camera made for face sign-in has two sensors: an ordinary one for colour and a
 
 Howdy is not in Ubuntu's archive. Today a person has to find its download page, choose a file and install it in a terminal, and until now Linux Hello left that to them. The maintainer wants the face to come with the installation of Linux Hello. This part says under which conditions Linux Hello may install Howdy.
 
-1. **Only when asked, and only with an infrared camera.** A command, `sudo linuxhello-face install`, does it; the one-command installation of Linux Hello ([linux-hello#782](https://github.com/LinuxHello/linux-hello/issues/782)) asks the person and then runs it. Without an infrared camera the command stops, because Howdy would be of no use there.
+1. **Only when asked, and only with an infrared camera.** A command, `sudo linuxhello-face install`, does it; the one-command installation of Linux Hello ([eggkeep#782](https://github.com/Eggkeep/eggkeep/issues/782)) asks the person and then runs it. Without an infrared camera the command stops, because Howdy would be of no use there.
 2. **Not as a dependency.** No package of ours requires or recommends Howdy. `apt` could not find it and would refuse to install Linux Hello.
 3. **One version, checked.** The command downloads the version that Linux Hello was tested with from Howdy's release page and compares its checksum with the one in our package. If they differ it installs nothing. A newer Howdy arrives with a newer Linux Hello.
 4. **Howdy stays as it is.** Its package is neither changed nor offered by us, as the decision above has it.

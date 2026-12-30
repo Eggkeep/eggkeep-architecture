@@ -6,9 +6,9 @@ status: open
 owner: "@atterdag"
 concepts: [tpm, passkey, latency, resource-manager, tss-esapi]
 tags: [spike, tpm, performance]
-sources: ["0119-rp-bound-credential-keys.md", "0094-virtual-ctap-end-to-end.md", "0120-resident-keys-presence-and-uv.md", "../arc42/10-quality-requirements.md", "https://github.com/LinuxHello/linux-hello/issues/154", "https://github.com/LinuxHello/linux-hello/issues/210", "https://trustedcomputinggroup.org/resource/tpm-library-specification/"]
+sources: ["0119-rp-bound-credential-keys.md", "0094-virtual-ctap-end-to-end.md", "0120-resident-keys-presence-and-uv.md", "../arc42/10-quality-requirements.md", "https://github.com/Eggkeep/eggkeep/issues/154", "https://github.com/Eggkeep/eggkeep/issues/210", "https://trustedcomputinggroup.org/resource/tpm-library-specification/"]
 date: 2026-12-08
-issue: https://github.com/LinuxHello/linux-hello/issues/154
+issue: https://github.com/Eggkeep/eggkeep/issues/154
 ---
 
 # Spike 0154: the TPM cost of one passkey sign-in
@@ -148,7 +148,7 @@ From the failure cases above, for the provider when it signs passkeys:
 
 ### Reproduce
 
-In the workstation repository (arrangement E and the `GetRandom` measurement come with [workstation#106](https://github.com/LinuxHello/linux-hello-workstation/pull/106)):
+In the workstation repository (arrangement E and the `GetRandom` measurement come with [workstation#106](https://github.com/Eggkeep/eggkeep-workstation/pull/106)):
 
 ```sh
 make tpm-cost                                         # a fresh software TPM, started and stopped by the script

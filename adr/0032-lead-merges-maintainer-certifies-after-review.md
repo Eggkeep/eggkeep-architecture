@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [ai-assisted-development, governance, dco, code-review, release]
 tags: [adr, process]
-sources: ["0004-agent-roles.md", "0006-attested-quality-gates-and-releases.md", "0031-lead-works-under-standing-rules.md", "https://developercertificate.org/", "https://github.com/LinuxHello/linux-hello/issues/546", "https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#certification-under-the-dco"]
+sources: ["0004-agent-roles.md", "0006-attested-quality-gates-and-releases.md", "0031-lead-works-under-standing-rules.md", "https://developercertificate.org/", "https://github.com/Eggkeep/eggkeep/issues/546", "https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#certification-under-the-dco"]
 date: 2026-12-09
 ---
 
@@ -14,7 +14,7 @@ date: 2026-12-09
 
 ## Status
 
-Accepted, 2026-12-09: option A, decided by the maintainer on [linux-hello#546](https://github.com/LinuxHello/linux-hello/issues/546). Amends [ADR-0004](0004-agent-roles.md), which says the Lead does not merge, and [ADR-0031](0031-lead-works-under-standing-rules.md), decision 1, which certifies each pull request when the maintainer merges it.
+Accepted, 2026-12-09: option A, decided by the maintainer on [eggkeep#546](https://github.com/Eggkeep/eggkeep/issues/546). Amends [ADR-0004](0004-agent-roles.md), which says the Lead does not merge, and [ADR-0031](0031-lead-works-under-standing-rules.md), decision 1, which certifies each pull request when the maintainer merges it.
 
 ## Context
 

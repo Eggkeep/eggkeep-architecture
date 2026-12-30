@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [repository-topology, governance]
 tags: [adr, one-way-door]
-sources: ["https://github.com/LinuxHello/linux-hello/blob/main/GOVERNANCE.md"]
+sources: ["https://github.com/Eggkeep/eggkeep/blob/main/GOVERNANCE.md"]
 date: 2026-11-01
 ---
 
@@ -22,7 +22,7 @@ The containers (Agent, PAM module, TPM provider, KeePassXC bridge, Plasma integr
 
 ## Decision
 
-One repository, `LinuxHello/linux-hello`, as a Cargo workspace with one crate per container. Guardrails keep a later split mechanical: interface-only coupling, per-crate versions and tags, path-filtered CI, a `container:` label on every issue. A crate is split out when it gets its own maintainer, release cadence or distro packaging; reviewed before 1.0 at the latest.
+One repository, `Eggkeep/eggkeep`, as a Cargo workspace with one crate per container. Guardrails keep a later split mechanical: interface-only coupling, per-crate versions and tags, path-filtered CI, a `container:` label on every issue. A crate is split out when it gets its own maintainer, release cadence or distro packaging; reviewed before 1.0 at the latest.
 
 ## Consequences
 

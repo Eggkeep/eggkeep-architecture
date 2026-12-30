@@ -1,12 +1,12 @@
 ---
 type: architecture
-subject: "Arc42 section 9: architecture decisions of Linux Hello (what an ADR is, how to read one, and the decisions grouped by topic)"
+subject: "Arc42 section 9: architecture decisions of Eggkeep (what an ADR is, how to read one, and the decisions grouped by topic)"
 artifact: arc42-09-architecture-decisions
 status: active
 owner: "@atterdag"
 concepts: [adr, governance, arc42]
 tags: [architecture, arc42, adr]
-sources: ["README.md", "12-glossary.md", "../adr/README.md", "../templates/adr.md", "https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#source-of-truth", "https://docs.arc42.org/section-9/"]
+sources: ["README.md", "12-glossary.md", "../adr/README.md", "../templates/adr.md", "https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#source-of-truth", "https://docs.arc42.org/section-9/"]
 date: 2026-11-17
 ---
 
@@ -14,7 +14,7 @@ date: 2026-11-17
 
 Part of the [Arc42 architecture documentation](README.md).
 
-This section answers the question: which important decisions were taken about Linux Hello, and where are their reasons written down? The other sections describe the design as it is; the reasons for it are kept in *architecture decision records*, or [ADRs](12-glossary.md#adr). This section explains what an ADR is and how to read one, and then groups the decisions by topic, so that you can find the one behind a part of the design. The [ADR index](../adr/README.md) lists them all in number order. Terms that may be new to you are in the [glossary](12-glossary.md).
+This section answers the question: which important decisions were taken about Eggkeep, and where are their reasons written down? The other sections describe the design as it is; the reasons for it are kept in *architecture decision records*, or [ADRs](12-glossary.md#adr). This section explains what an ADR is and how to read one, and then groups the decisions by topic, so that you can find the one behind a part of the design. The [ADR index](../adr/README.md) lists them all in number order. Terms that may be new to you are in the [glossary](12-glossary.md).
 
 ## 9.1 What an ADR is, and how to read one
 
@@ -36,25 +36,25 @@ The status words:
 | rejected | Considered and not adopted; the ADR says why. Kept so the reasons are not lost. |
 | superseded | Replaced by a later ADR, which it names. Kept so the history stays readable. |
 
-When sources disagree, `linux-hello` resolves them in a fixed order: first the code on `main` with its tests, then the accepted ADRs, then these architecture notes ([source of truth in linux-hello's AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#source-of-truth)). So an accepted ADR wins over a section of this documentation that says something else, and such a section is a mistake to be fixed.
+When sources disagree, `eggkeep` resolves them in a fixed order: first the code on `main` with its tests, then the accepted ADRs, then these architecture notes ([source of truth in eggkeep's AGENTS.md](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#source-of-truth)). So an accepted ADR wins over a section of this documentation that says something else, and such a section is a mistake to be fixed.
 
 ## 9.2 Decisions that shape the product
 
-These ADRs decide how Linux Hello works. Each row says in one sentence what the ADR decides.
+These ADRs decide how Eggkeep works. Each row says in one sentence what the ADR decides.
 
-**How Linux Hello reaches browsers and apps**
+**How Eggkeep reaches browsers and apps**
 
 | ADR | What it decides | Status |
 | :-- | :-- | :-- |
-| [ADR-0005](../adr/0005-provider-path.md) | Linux Hello appears to browsers as a USB security key created in software (a virtual CTAP authenticator), with the TPM and KeePassXC providers behind it, and does not build on credentialsd. The amendment of 2026-12-08 keeps that for the first release. | accepted |
-| [ADR-0017](../adr/0017-browser-path.md) | In version 1.0 browsers reach Linux Hello only through that virtual security key; Linux Hello ships no browser extension. | accepted |
-| [ADR-0013](../adr/0013-browser-fallback.md) | An earlier plan for a browser extension of Linux Hello's own. | superseded by ADR-0017 |
+| [ADR-0005](../adr/0005-provider-path.md) | Eggkeep appears to browsers as a USB security key created in software (a virtual CTAP authenticator), with the TPM and KeePassXC providers behind it, and does not build on credentialsd. The amendment of 2026-12-08 keeps that for the first release. | accepted |
+| [ADR-0017](../adr/0017-browser-path.md) | In version 1.0 browsers reach Eggkeep only through that virtual security key; Eggkeep ships no browser extension. | accepted |
+| [ADR-0013](../adr/0013-browser-fallback.md) | An earlier plan for a browser extension of Eggkeep's own. | superseded by ADR-0017 |
 | [ADR-0020](../adr/0020-presence-and-verification.md) | A website is told the user was present only after a gesture another program cannot fake, and told the user was verified only for a check made for this request or at most 60 seconds before it. Amends ADR-0017. | accepted |
 | [ADR-0025](../adr/0025-virtual-key-per-user-session.md) | The virtual security key belongs to one user, and exists only while that user's session is in front and unlocked, so that a second person logged in on the same computer cannot use it. Amends ADR-0017. | accepted |
-| [ADR-0030](../adr/0030-uhid-helper-names-and-agent-link.md) | The program that creates the virtual security key is called `linuxhello-ctap` (with an account, profile, unit and bus name of the same name), and it creates or removes a user's key only when the Agent calls it over the system bus. | accepted |
+| [ADR-0030](../adr/0030-uhid-helper-names-and-agent-link.md) | The program that creates the virtual security key is called `eggkeep-ctap` (with an account, profile, unit and bus name of the same name), and it creates or removes a user's key only when the Agent calls it over the system bus. | accepted |
 | [ADR-0033](../adr/0033-ctap2-requests-reach-the-agent.md) | The virtual security key's helper reads the browser's request and makes one typed call per command on the Agent; only the helper's account may make those calls, and only for a user whose virtual key exists. The Agent decides, asks the user and calls the providers; the helper never does. Amends ADR-0014 and ADR-0030. | accepted |
-| [ADR-0034](../adr/0034-prompt-ui-program.md) | The passkey confirmation window is the program `linuxhello-prompt`. Only the Agent starts it, as `linuxhello-prompt@<uid>.service`, and accepts it only when its AppArmor label and the unit systemd names for it match a unit it started. Amended 2026-12-22: its click counts only where the bus can pin the calling process. Amended 2026-12-24: it takes the keyboard back from a window that opens just after it. Amended 2026-12-28: it takes its colours from the desktop, through a file with eight colours that it checks. | accepted |
-| [ADR-0035](../adr/0035-portable-passkeys-in-a-separate-database.md) | Portable passkeys live in a separate KeePassXC database that holds only passkeys and that Linux Hello can open under the PIN; it never holds the secret to the person's passwords. Changes invariant 2 of `linux-hello`. | accepted |
+| [ADR-0034](../adr/0034-prompt-ui-program.md) | The passkey confirmation window is the program `eggkeep-prompt`. Only the Agent starts it, as `eggkeep-prompt@<uid>.service`, and accepts it only when its AppArmor label and the unit systemd names for it match a unit it started. Amended 2026-12-22: its click counts only where the bus can pin the calling process. Amended 2026-12-24: it takes the keyboard back from a window that opens just after it. Amended 2026-12-28: it takes its colours from the desktop, through a file with eight colours that it checks. | accepted |
+| [ADR-0035](../adr/0035-portable-passkeys-in-a-separate-database.md) | Portable passkeys live in a separate KeePassXC database that holds only passkeys and that Eggkeep can open under the PIN; it never holds the secret to the person's passwords. Changes invariant 2 of `eggkeep`. | accepted |
 | [ADR-0036](../adr/0036-tpm-forgets-a-wrong-pin-after-ten-minutes.md) | The TPM forgets a wrong PIN after ten minutes, where its settings are free | Accepted |
 | [ADR-0037](../adr/0037-own-package-repository.md) | The packages come from an apt repository of our own on the project's site, with its own signing key, filled only from certified releases | Accepted |
 
@@ -63,18 +63,18 @@ These ADRs decide how Linux Hello works. Each row says in one sentence what the 
 | ADR | What it decides | Status |
 | :-- | :-- | :-- |
 | [ADR-0014](../adr/0014-agent-bus.md) | The Agent is one system service on the D-Bus system bus, running as its own user, and tells each caller only about that caller's own sign-in attempts. Amended on 2026-11-16 (callers are told apart by user number and connection only) and on 2026-11-17 (named errors, results with a reason, and how the interface may change). | accepted, with both amendments |
-| [ADR-0012](../adr/0012-dbus-names.md) | Every D-Bus name of Linux Hello starts with `io.github.LinuxHello.`, and the Agent is `io.github.LinuxHello.Agent1`. | accepted |
+| [ADR-0012](../adr/0012-dbus-names.md) | Every D-Bus name of Eggkeep starts with `io.github.Eggkeep.`, and the Agent is `io.github.Eggkeep.Agent1`. | accepted |
 | [ADR-0021](../adr/0021-pin-transport.md) | The PIN travels from the PAM module to the Agent over a socket of its own, never as a D-Bus message, and only the Agent passes it to the TPM. Amends ADR-0014. | accepted |
 | [ADR-0024](../adr/0024-agent-status-interface.md) | The Agent answers a `GetStatus` call with the problems that affect the caller, in words, and shows file names to root only. At a sign-in prompt, `GetPromptStatus` gives the PAM module the problems of the person signing in, so that the login and lock screens can show them (amendment of 2026-11-21). | accepted |
-| [ADR-0026](../adr/0026-clients-reach-the-agent-directly.md) | Every client of the Agent (`linuxhello-ctl`, the PAM module, the login and lock screens, the System Settings page) opens its own bus connection and starts no program, so an answer cannot be faked by a program found through `PATH`. | accepted |
+| [ADR-0026](../adr/0026-clients-reach-the-agent-directly.md) | Every client of the Agent (`eggkeep-ctl`, the PAM module, the login and lock screens, the System Settings page) opens its own bus connection and starts no program, so an answer cannot be faked by a program found through `PATH`. | accepted |
 
 **Signing in to the computer**
 
 | ADR | What it decides | Status |
 | :-- | :-- | :-- |
-| [ADR-0023](../adr/0023-pam-module-and-login-failure.md) | The PAM module stays small and only asks the Agent; when Linux Hello cannot answer, the login falls through to the account password. | accepted |
-| [ADR-0016](../adr/0016-prompt-hosts.md) | One shared prompt component. Since the amendment of 2026-11-21: the login screen is a greeter of Linux Hello's own for greetd, a small login service, if spike 0311 confirms it works; the lock screen runs `pam_linuxhello` inside KDE's password service and shows its text (since the amendment of 2026-12-27 for good, because KDE declined a slot for Linux Hello's prompt). Linux Hello writes no lock screen of its own. | accepted |
-| [ADR-0015](../adr/0015-face-capture-and-enrolment.md) | Linux Hello runs Howdy as it is for face checks and face setup, and shows no live camera picture in version 1.0. | accepted |
+| [ADR-0023](../adr/0023-pam-module-and-login-failure.md) | The PAM module stays small and only asks the Agent; when Eggkeep cannot answer, the login falls through to the account password. | accepted |
+| [ADR-0016](../adr/0016-prompt-hosts.md) | One shared prompt component. Since the amendment of 2026-11-21: the login screen is a greeter of Eggkeep's own for greetd, a small login service, if spike 0311 confirms it works; the lock screen runs `pam_eggkeep` inside KDE's password service and shows its text (since the amendment of 2026-12-27 for good, because KDE declined a slot for Eggkeep's prompt). Eggkeep writes no lock screen of its own. | accepted |
+| [ADR-0015](../adr/0015-face-capture-and-enrolment.md) | Eggkeep runs Howdy as it is for face checks and face setup, and shows no live camera picture in version 1.0. | accepted |
 
 **Keys, PIN and rules**
 
@@ -85,7 +85,7 @@ These ADRs decide how Linux Hello works. Each row says in one sentence what the 
 
 ## 9.3 Decisions about the project
 
-These ADRs decide how Linux Hello is built, licensed and documented, rather than how it works.
+These ADRs decide how Eggkeep is built, licensed and documented, rather than how it works.
 
 | ADR | What it decides | Status |
 | :-- | :-- | :-- |
@@ -108,6 +108,6 @@ ADR-0006, ADR-0008 and ADR-0010 describe how the project already worked when the
 
 ## 9.4 Writing a new ADR
 
-A decision that is hard to undo needs an ADR before the code: the licence, names, D-Bus names, crate and package names, the reset model and the repository layout (invariant 7 of [linux-hello's AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#invariants)). A new ADR starts from [the template](../templates/adr.md), takes the next free number, and is added to the [index](../adr/README.md) and, if it shapes the product, to the tables above.
+A decision that is hard to undo needs an ADR before the code: the licence, names, D-Bus names, crate and package names, the reset model and the repository layout (invariant 7 of [eggkeep's AGENTS.md](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#invariants)). A new ADR starts from [the template](../templates/adr.md), takes the next free number, and is added to the [index](../adr/README.md) and, if it shapes the product, to the tables above.
 
 Decision LH-1 of the former target architecture, the destructive reset without a recovery key, became [ADR-0003](../adr/0003-destructive-reset.md).

@@ -8,7 +8,7 @@ concepts: [camera, v4l2, ir-camera, face, enrolment]
 tags: [spike, m0]
 sources: []
 date: 2026-11-08
-issue: https://github.com/LinuxHello/linux-hello/issues/12
+issue: https://github.com/Eggkeep/eggkeep/issues/12
 ---
 
 # Spike: Camera streams RGB and IR at the same time

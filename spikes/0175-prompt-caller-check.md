@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [prompt-ui, agent, sandbox, procfs, systemd, d-bus, pidfd, peer-credentials]
 tags: [spike, security]
-sources: ["0177-prompt-launch-by-the-system-manager.md", "../adr/0034-prompt-ui-program.md", "https://github.com/LinuxHello/linux-hello/issues/175", "https://github.com/LinuxHello/linux-hello/issues/613"]
+sources: ["0177-prompt-launch-by-the-system-manager.md", "../adr/0034-prompt-ui-program.md", "https://github.com/Eggkeep/eggkeep/issues/175", "https://github.com/Eggkeep/eggkeep/issues/613"]
 date: 2026-12-22
-issue: https://github.com/LinuxHello/linux-hello/issues/175
+issue: https://github.com/Eggkeep/eggkeep/issues/175
 ---
 
 # Spike: Can the confined Agent check where its prompt window runs?
@@ -52,7 +52,7 @@ In one sentence: the confined Agent cannot read another user's control group, it
 
 - **Ask systemd, do not relax the sandbox.** The unit that systemd reports carries the same fact as the control group that ADR-0034 names, and the Agent keeps `ProtectProc=invisible`.
 - **On 26.04** the Agent passes the bus's `ProcessFD` to `GetUnitByPIDFD`, so no process number is involved.
-- **On 24.04** only the process number is available. What the Agent may then accept from the window is a security choice for the maintainer ([linux-hello#613](https://github.com/LinuxHello/linux-hello/issues/613)).
+- **On 24.04** only the process number is available. What the Agent may then accept from the window is a security choice for the maintainer ([eggkeep#613](https://github.com/Eggkeep/eggkeep/issues/613)).
 
 **Not tested:**
 
@@ -62,6 +62,6 @@ In one sentence: the confined Agent cannot read another user's control group, it
 
 ## Consequences
 
-- ADR-0034, point 3, needs an amendment that names systemd as the source of the unit. It is written with the answer to linux-hello#613, so that the maintainer accepts one change.
-- The part of the prompt that reads a caller ([linux-hello#175](https://github.com/LinuxHello/linux-hello/issues/175)) is not briefed until then. Starting and stopping the unit does not depend on it.
+- ADR-0034, point 3, needs an amendment that names systemd as the source of the unit. It is written with the answer to eggkeep#613, so that the maintainer accepts one change.
+- The part of the prompt that reads a caller ([eggkeep#175](https://github.com/Eggkeep/eggkeep/issues/175)) is not briefed until then. Starting and stopping the unit does not depend on it.
 - The decision function built for the first version takes the control group as text. It changes to take the unit that systemd reports.

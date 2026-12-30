@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [dbus, attack-surface, subprocess, cli, plasma, pam, kcm, sddm, lock-screen]
 tags: [adr, security, architecture]
-sources: ["0014-agent-bus.md", "0021-pin-transport.md", "0023-pam-module-and-login-failure.md", "0024-agent-status-interface.md", "https://github.com/LinuxHello/linux-hello/issues/213"]
+sources: ["0014-agent-bus.md", "0021-pin-transport.md", "0023-pam-module-and-login-failure.md", "0024-agent-status-interface.md", "https://github.com/Eggkeep/eggkeep/issues/213"]
 date: 2026-11-21
 ---
 
@@ -48,12 +48,12 @@ Running a program for this has three costs:
 3. **Other services too.** When a client needs a fact from another service, it asks that service over the bus in the same way. For example, `linuxhello-ctl doctor` asks systemd (`org.freedesktop.systemd1`) whether the Agent's unit is active, and fprintd (`net.reactivated.Fprint`, the fingerprint service) whether it has a reader. It reads files where a fact is a file, such as the AppArmor profile list.
 4. **A missing capability becomes an Agent call.** When a screen needs something the Agent does not offer, the Agent gets a method for it, decided in its own ADR or amendment. Enrolling a fingerprint or a face from System Settings is the first case: the page must not run `fprintd-enroll` or `howdy add`.
 5. **Which bus.** The PAM module uses the fixed system-bus socket, never an address from the environment ([ADR-0023](0023-pam-module-and-login-failure.md), amendment of 2026-11-21, point 1), because `sudo` keeps the invoking user's environment. A client that runs as the person themself, such as `linuxhello-ctl` or a screen in their session, may use the standard system-bus address. Whoever could change that environment is the same person.
-6. **What is not covered.** The Agent itself still starts Howdy's compare script, a fixed program with a fixed command line and an empty environment, until Howdy gets a helper service of its own (linux-hello#272). The install and test scripts in `scripts/` are not clients. Tests may start programs, such as a private `dbus-daemon`.
+6. **What is not covered.** The Agent itself still starts Howdy's compare script, a fixed program with a fixed command line and an empty environment, until Howdy gets a helper service of its own (eggkeep#272). The install and test scripts in `scripts/` are not clients. Tests may start programs, such as a private `dbus-daemon`.
 7. **How it is checked.** Each client crate has a test that reads its own sources and fails on a way to start a program outside test code. The tests are `the_cli_starts_no_program` in `linuxhello-ctl` and `the_pam_module_starts_no_program` in `pam_linuxhello`. A Plasma part gets the same test when it is created.
 
 ### Amendment 2026-11-22 (accepted): opening the settings page for the person
 
-A small part in the person's session will show a desktop notification such as "Your PIN expires in 5 days", with a button that opens Linux Hello's page in System Settings ([#324](https://github.com/LinuxHello/linux-hello/issues/324)). Opening that page means that a program, System Settings, starts. Point 2 says a client never starts another program, so this amendment says how the button may do it.
+A small part in the person's session will show a desktop notification such as "Your PIN expires in 5 days", with a button that opens Linux Hello's page in System Settings ([#324](https://github.com/Eggkeep/eggkeep/issues/324)). Opening that page means that a program, System Settings, starts. Point 2 says a client never starts another program, so this amendment says how the button may do it.
 
 In plain words: the part asks the desktop, over the bus, to open the page, and the desktop starts System Settings as it would for a click in the menu. The part itself starts nothing and reads nothing back.
 
