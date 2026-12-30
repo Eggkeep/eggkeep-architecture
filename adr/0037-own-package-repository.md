@@ -14,7 +14,9 @@ date: 2026-12-29
 
 ## Status
 
-Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#783](https://github.com/LinuxHello/linux-hello/issues/783)). The place, the project's own site and no separate Git repository, is the maintainer's remark of 2026-12-27 on the same issue. Not built. Nothing is published before the first release.
+Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#783](https://github.com/LinuxHello/linux-hello/issues/783)). The place, the project's own site and no separate Git repository, is the maintainer's remark of 2026-12-27 on the same issue. Nothing is published before the first release.
+
+**What exists today** (2026-12-30), in [linux-hello](https://github.com/LinuxHello/linux-hello/tree/main/packaging): a script that builds and signs the repository, a script that builds the package `linuxhello-archive-keyring`, and the script for the one-command installation. They are tested with keys made for the test, and the installation script only with stand-ins for `apt` and `sudo`. The real key, the release workflow and the part of the site that serves the packages do not exist yet ([linux-hello#781](https://github.com/LinuxHello/linux-hello/issues/781)).
 
 ## Context
 
