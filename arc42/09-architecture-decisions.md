@@ -91,8 +91,8 @@ These ADRs decide how Linux Hello is built, licensed and documented, rather than
 | :-- | :-- | :-- |
 | [ADR-0001](../adr/0001-monorepo-with-split-guardrails.md) | All code lives in one repository, one crate per part, with rules that keep a later split easy. | accepted |
 | [ADR-0002](../adr/0002-licence-lgpl-3-or-later.md) | All code is under the LGPL, version 3 or later, and every contribution is certified under the DCO. | accepted |
-| [ADR-0022](../adr/0022-crate-and-package-names.md) | The crate and package names stay as they are, and nothing is published to crates.io in version 1.0. | accepted |
-| [ADR-0038](../adr/0038-project-name-eggkeep.md) | The project is renamed to Eggkeep before its first release, because the present name is close to one trade mark and contains another. | proposed |
+| [ADR-0022](../adr/0022-crate-and-package-names.md) | The crate and package names stay as they are, and nothing is published to crates.io in version 1.0. | superseded by ADR-0038 |
+| [ADR-0038](../adr/0038-project-name-eggkeep.md) | The project is renamed to Eggkeep before its first release, because the present name is close to one trade mark and contains another. The work waits for a trade mark attorney's answer. | accepted |
 | [ADR-0004](../adr/0004-agent-roles.md) | Who does what: a local AI model writes code, Claude writes briefs and reviews, Copilot reviews, and the maintainer decides and merges. Amended on 2026-11-03 so that Claude works in GitHub directly. | accepted |
 | [ADR-0031](../adr/0031-lead-works-under-standing-rules.md) | Claude works the backlog without asking at each step: the maintainer certifies a pull request once, when he merges it, merges by risk class, and decides from one slide with a recommendation. Amends ADR-0004. | accepted |
 | [ADR-0032](../adr/0032-lead-merges-maintainer-certifies-after-review.md) | Claude merges green pull requests itself; the maintainer reviews `main` and certifies everything since his last certification with one signed tag. Nothing is released before that. Amends ADR-0004 and ADR-0031. | accepted |

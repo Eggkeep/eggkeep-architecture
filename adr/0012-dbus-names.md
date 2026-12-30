@@ -14,6 +14,8 @@ date: 2026-11-06
 
 ## Status
 
+Amended by [ADR-0038](0038-project-name-eggkeep.md) (accepted, 2026-12-30): with the rename of the project the prefix becomes `io.github.Eggkeep.`. Until that rename is carried out, the names below are the ones in the code.
+
 Accepted, 2026-11-06, on the maintainer's concurrence recorded in [issue #17](https://github.com/LinuxHello/linux-hello/issues/17#issuecomment-6696698496). On the same day the maintainer kept the mixed-case spelling and the `1` suffix after the two questions under [Context](#context) were put to them.
 
 ## Context
