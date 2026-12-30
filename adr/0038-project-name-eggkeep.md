@@ -16,7 +16,7 @@ This note records the new name of the project that is called Linux Hello today. 
 
 ## Status
 
-Accepted, 2026-12-30: option A, decided by the maintainer on [linux-hello#938](https://github.com/Eggkeep/linux-hello/issues/938). The name is the maintainer's idea. One part is done: on the same day the maintainer renamed the project's organisation on GitHub, the account that owns its repositories, from `LinuxHello` to `Eggkeep`. The repositories, the program, its packages and its D-Bus names keep their present names until a trade mark attorney has agreed to the new one (point 5 of the [decision](#decision)).
+Accepted, 2026-12-30: option A, decided by the maintainer on [linux-hello#938](https://github.com/Eggkeep/linux-hello/issues/938). The name is the maintainer's idea. One part is done: on the same day the maintainer renamed the project's organisation on GitHub, the account that owns its repositories, from `LinuxHello` to `Eggkeep`. The repositories, the program, its packages and its D-Bus names keep their present names until the rename is carried out.
 
 It supersedes [ADR-0022](0022-crate-and-package-names.md), which kept the present crate and package names until a review of the name, and it amends [ADR-0012](0012-dbus-names.md), which fixed the prefix of the project's D-Bus names. D-Bus is the message system through which programs on a Linux desktop talk to each other.
 
@@ -61,7 +61,7 @@ The name is also not unique. Several other projects on GitHub are called `linux-
    | Debian packages | `linuxhello`, `libpam-linuxhello` | `eggkeep`, `libpam-eggkeep` |
    | Folders on a computer | `/etc/linuxhello`, `/var/lib/linuxhello` | `/etc/eggkeep`, `/var/lib/eggkeep` |
 
-5. **What must be known before the rename starts.** A trade mark attorney has said whether Eggkeep may be used for authentication software, and has looked at the KEEPER marks and at names that sound alike. ADR-0022 asks for such a review before the first release. This record asks for it before the work, so that the project is not renamed twice.
+5. **No attorney is asked.** ADR-0022 wanted a trade mark attorney's review before the first release. The maintainer decided on 2026-12-30 to do without it, because they consider the name safe for an open-source project. The rename can therefore start at once. The table of checks below shows what nobody has looked at, and the project accepts that risk.
 6. **No migration is built.** Only test installations exist. They remove the old packages and set up the PIN, the fingers, the face and the passkeys again. Whoever tests with a passkey on a real website first adds another way to sign in there.
 7. **Old records stay as they are.** Accepted decision records, spikes and the published security review keep the name they were written with, and their index says so.
 8. **What stays from ADR-0022.** Nothing is published to crates.io, the public registry of Rust packages, in version 1.0: every crate keeps `publish = false`, and Linux distributions build from the source release. Publishing a crate later needs a decision record of its own.
@@ -94,7 +94,7 @@ All checks were made on 2026-12-30.
 - **The change is wide.** Lines that contain the present name were counted on `main`: about 3,900 in 442 files of `linux-hello`, 1,500 in 118 files of this repository, 990 in 143 files of the maintainer's tools, and about 330 in the logo, homepage and organisation repositories. Most of it can be done by a script. Afterwards the packages have to be built and tested again in virtual machines, together with the AppArmor profiles, which are the rules that limit what each program of the project may do and which contain its name.
 - **Existing passkeys of testers stop working,** because the identifier of a passkey is checked with a label that contains the present name.
 - **The addresses have changed already.** The address of the project's website contains the organisation's name, and so does the address of the package repository that [ADR-0037](0037-own-package-repository.md) plans. GitHub [forwards links to a repository](https://docs.github.com/en/organizations/managing-organization-settings/renaming-an-organization) after an organisation is renamed, but not links to a website. The project keeps the old organisation name for itself, as an empty organisation, because a new owner of it could put repositories of their own behind the old links.
-- **The first release waits** for the attorney's answer and for the rename.
-- **A question remains about KEEPER.** If the attorney advises against Eggkeep, a new record replaces this one, and option C is the next name to check.
+- **The first release waits** for the rename.
+- **A risk remains.** The owner of a similar mark, such as KEEPER, could still object. A second rename after a release would then cost what this one avoids: every installation would have to be migrated.
 
-**Follow-up, once the attorney has agreed:** the word marks and the name in the brand guide, with the penguin unchanged; a check of where the picture of the penguin came from and whether the project may use it; the drawings and sections of this architecture documentation; then the code, the packages and the website, in that order.
+**Follow-up:** the word marks and the name in the brand guide, with the penguin unchanged; a check of where the picture of the penguin came from and whether the project may use it; the drawings and sections of this architecture documentation; then the code, the packages and the website, in that order.
