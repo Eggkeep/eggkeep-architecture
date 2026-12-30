@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [naming, trademark, one-way-door, release, dbus]
 tags: [adr, naming, one-way-door, release]
-sources: ["https://github.com/Eggkeep/linux-hello/issues/938", "../spikes/0014-name-trademark-risk.md", "0012-dbus-names.md", "0022-crate-and-package-names.md", "0037-own-package-repository.md", "https://tmsearch.uspto.gov/", "https://www.linuxfoundation.org/legal/the-linux-mark", "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general", "https://trademarks.justia.com/owners/keeper-security-inc-2849396"]
+sources: ["https://github.com/Eggkeep/eggkeep/issues/938", "../spikes/0014-name-trademark-risk.md", "0012-dbus-names.md", "0022-crate-and-package-names.md", "0037-own-package-repository.md", "https://tmsearch.uspto.gov/", "https://www.linuxfoundation.org/legal/the-linux-mark", "https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general", "https://trademarks.justia.com/owners/keeper-security-inc-2849396"]
 date: 2026-12-30
 ---
 
@@ -16,7 +16,7 @@ This note records the new name of the project that is called Linux Hello today. 
 
 ## Status
 
-Accepted, 2026-12-30: option A, decided by the maintainer on [linux-hello#938](https://github.com/Eggkeep/linux-hello/issues/938). The name is the maintainer's idea. One part is done: on the same day the maintainer renamed the project's organisation on GitHub, the account that owns its repositories, from `LinuxHello` to `Eggkeep`. The repositories, the program, its packages and its D-Bus names keep their present names until the rename is carried out.
+Accepted, 2026-12-30: option A, decided by the maintainer on [eggkeep#938](https://github.com/Eggkeep/eggkeep/issues/938). The name is the maintainer's idea. One part is done: on the same day the maintainer renamed the project's organisation on GitHub, the account that owns its repositories, from `LinuxHello` to `Eggkeep`, and the repositories got the names in the table of point 4. The program, its packages and its D-Bus names keep their present names until the rename is carried out.
 
 It supersedes [ADR-0022](0022-crate-and-package-names.md), which kept the present crate and package names until a review of the name, and it amends [ADR-0012](0012-dbus-names.md), which fixed the prefix of the project's D-Bus names. D-Bus is the message system through which programs on a Linux desktop talk to each other.
 
@@ -56,6 +56,8 @@ The name is also not unique. Several other projects on GitHub are called `linux-
    | Kind of name | Today | After the rename |
    | :-- | :-- | :-- |
    | GitHub organisation | `LinuxHello` until 2026-12-30 | `Eggkeep`, done |
+   | Repositories | `linux-hello`, `linux-hello-architecture`, `linux-hello-branding`, `linux-hello-workstation` until 2026-12-30 | `eggkeep`, `eggkeep-architecture`, `eggkeep-branding`, `eggkeep-workstation`, done |
+   | Website | `linuxhello.github.io` until 2026-12-30 | `eggkeep.github.io`, done |
    | Prefix of the D-Bus names | `io.github.LinuxHello.` | `io.github.Eggkeep.` |
    | Crates, which are the parts of the Rust code | `linuxhello-agent`, `pam-linuxhello` | `eggkeep-agent`, `pam-eggkeep` |
    | Debian packages | `linuxhello`, `libpam-linuxhello` | `eggkeep`, `libpam-eggkeep` |
@@ -93,7 +95,7 @@ All checks were made on 2026-12-30.
 
 - **The change is wide.** Lines that contain the present name were counted on `main`: about 3,900 in 442 files of `linux-hello`, 1,500 in 118 files of this repository, 990 in 143 files of the maintainer's tools, and about 330 in the logo, homepage and organisation repositories. Most of it can be done by a script. Afterwards the packages have to be built and tested again in virtual machines, together with the AppArmor profiles, which are the rules that limit what each program of the project may do and which contain its name.
 - **Existing passkeys of testers stop working,** because the identifier of a passkey is checked with a label that contains the present name.
-- **The addresses have changed already.** The address of the project's website contains the organisation's name, and so does the address of the package repository that [ADR-0037](0037-own-package-repository.md) plans. GitHub [forwards links to a repository](https://docs.github.com/en/organizations/managing-organization-settings/renaming-an-organization) after an organisation is renamed, but not links to a website. The project keeps the old organisation name for itself, as an empty organisation, because a new owner of it could put repositories of their own behind the old links.
+- **The addresses have changed already.** The address of the project's website contains the organisation's name, and so does the address of the package repository that [ADR-0037](0037-own-package-repository.md) plans. GitHub [forwards links to a repository](https://docs.github.com/en/organizations/managing-organization-settings/renaming-an-organization) after an organisation is renamed, but not links to a website. The project keeps the old organisation name for itself, as an empty organisation, because a new owner of it could put repositories of their own behind the old links. For the same reason no new repository gets one of the old names, neither there nor in `Eggkeep`.
 - **The first release waits** for the rename.
 - **A risk remains.** The owner of a similar mark, such as KEEPER, could still object. A second rename after a release would then cost what this one avoids: every installation would have to be migrated.
 
