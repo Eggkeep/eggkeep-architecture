@@ -16,7 +16,7 @@ This note proposes a new name for the project that is called Linux Hello today. 
 
 ## Status
 
-Proposed, 2026-12-30. The name is the maintainer's idea of the same day. Nothing has been renamed, and nothing will be before the maintainer accepts this record.
+Proposed, 2026-12-30. The name is the maintainer's idea of the same day. One part is done: on the same day the maintainer renamed the project's organisation on GitHub, the account that owns its repositories, from `LinuxHello` to `Eggkeep`. The repositories, the program, its packages and its D-Bus names keep their present names until the maintainer accepts this record.
 
 If it is accepted, it supersedes [ADR-0022](0022-crate-and-package-names.md), which kept the present crate and package names until a review of the name, and it amends [ADR-0012](0012-dbus-names.md), which fixed the prefix of the project's D-Bus names. D-Bus is the message system through which programs on a Linux desktop talk to each other.
 
@@ -55,7 +55,7 @@ The name is also not unique. Several other projects on GitHub are called `linux-
 
    | Kind of name | Today | After the rename |
    | :-- | :-- | :-- |
-   | GitHub organisation | `LinuxHello` | `Eggkeep` |
+   | GitHub organisation | `LinuxHello` until 2026-12-30 | `Eggkeep`, done |
    | Prefix of the D-Bus names | `io.github.LinuxHello.` | `io.github.Eggkeep.` |
    | Crates, which are the parts of the Rust code | `linuxhello-agent`, `pam-linuxhello` | `eggkeep-agent`, `pam-eggkeep` |
    | Debian packages | `linuxhello`, `libpam-linuxhello` | `eggkeep`, `libpam-eggkeep` |
@@ -78,7 +78,7 @@ All checks were made on 2026-12-30.
 | KEEPER | Registered in the US by Keeper Security, Inc. for its password manager, with several marks that begin with that word. A web search found no report that the company objected to a name with "keep" in it, which does not prove that it would not |
 | Software with the exact name | None found by a web search or on GitHub. The nearest is EggKeeper, an Android diary for people who keep chickens |
 | crates.io, PyPI and npm, the registries for Rust, Python and JavaScript packages | `eggkeep` is free on all three |
-| The GitHub account and the domains `eggkeep.com`, `.org` and `.dev` | Not taken |
+| The GitHub organisation `Eggkeep` | Belongs to the project since 2026-12-30 |
 
 ## Consequences
 
@@ -92,7 +92,7 @@ All checks were made on 2026-12-30.
 
 - **The change is wide.** Lines that contain the present name were counted on `main`: about 3,900 in 442 files of `linux-hello`, 1,500 in 118 files of this repository, 990 in 143 files of the maintainer's tools, and about 330 in the logo, homepage and organisation repositories. Most of it can be done by a script. Afterwards the packages have to be built and tested again in virtual machines, together with the AppArmor profiles, which are the rules that limit what each program of the project may do and which contain its name.
 - **Existing passkeys of testers stop working,** because the identifier of a passkey is checked with a label that contains the present name.
-- **The addresses change.** The address of the project's website contains the organisation's name, so it changes, and with it the address of the package repository that [ADR-0037](0037-own-package-repository.md) plans. GitHub [forwards most links to a repository](https://docs.github.com/en/organizations/managing-organization-settings/renaming-an-organization) after an organisation is renamed, but the old name becomes free for anybody, and a new owner can put repositories of their own behind the old links. The maintainer therefore has to take the old name again right after the rename. Otherwise a stranger could offer software under links that people trust.
+- **The addresses have changed already.** The address of the project's website contains the organisation's name, and so does the address of the package repository that [ADR-0037](0037-own-package-repository.md) plans. GitHub [forwards links to a repository](https://docs.github.com/en/organizations/managing-organization-settings/renaming-an-organization) after an organisation is renamed, but not links to a website. The project keeps the old organisation name for itself, as an empty organisation, because a new owner of it could put repositories of their own behind the old links.
 - **The first release waits** for the attorney's answer and for the rename.
 - **A question remains about KEEPER.** If the attorney advises against Eggkeep, this record is rejected, and option C is the next one to check.
 
