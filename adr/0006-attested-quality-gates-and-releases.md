@@ -14,7 +14,7 @@ date: 2026-11-28
 
 ## Status
 
-Accepted, 2026-11-18, on the maintainer's decision (proposed 2026-11-03).
+Accepted, 2026-11-18, on the maintainer's decision (proposed 2026-11-03). Amendment accepted 2026-12-31, on the maintainer's decision the same day (option A on [eggkeep#969](https://github.com/Eggkeep/eggkeep/issues/969)): one version and one tag for all of Eggkeep, and a release that carries packages (see *Amendment 2026-12-31*).
 
 ## Context
 
@@ -56,7 +56,7 @@ A pull request whose every changed path is documentation may skip the eight gate
 
 - **Merge:** `quality-gate` is a required status check. Because it succeeds only after the attestation for the commit the gates tested is signed and verified, a pull request cannot merge without one. The required check is pinned to the GitHub Actions app (integration ID 15368), together with `fuzz` and `unsafe-policy`, so no other app can satisfy it by posting a passing status under the same name ([`scripts/admin/apply-merge-settings.sh`](https://github.com/Eggkeep/eggkeep/blob/main/scripts/admin/apply-merge-settings.sh)). Reviewers (lead, Copilot, maintainer) confirm the check passed. Anyone can re-verify with the script.
 - **Squash commits:** a squash merge creates a new commit, so the push to `main` runs CI again and attests the commit that actually ships. Squash commit messages take the pull request title and body (repository setting, [`scripts/admin/apply-merge-settings.sh`](https://github.com/Eggkeep/eggkeep/blob/main/scripts/admin/apply-merge-settings.sh)).
-- **Release:** a crate tag (`agent-v0.1.0`) triggers [`release.yml`](https://github.com/Eggkeep/eggkeep/blob/main/.github/workflows/release.yml). Nothing is published unless:
+- **Release** (what is tagged and what is in it changed with the *Amendment 2026-12-31*)**:** a crate tag (`agent-v0.1.0`) triggers [`release.yml`](https://github.com/Eggkeep/eggkeep/blob/main/.github/workflows/release.yml). Nothing is published unless:
   1. the tagged commit is on `main` and its quality-gate attestation verifies;
   2. binaries (bin and cdylib targets), a source archive, `SHA256SUMS` and a CycloneDX 1.5 SBOM (`cargo-cyclonedx` 0.5.9, every dependency at its `Cargo.lock` version) are built from it;
   3. SLSA build provenance is signed for every file, `SHA256SUMS` included, and an SBOM attestation for the binaries and the source archive;
@@ -103,6 +103,21 @@ In plain words: the releases reach **Build level 3**, the highest level on the B
 
 Not decided here: reproducible builds, which let a second builder confirm the same bytes from the same source. [ADR-0009](0009-self-hosted-runner.md) tests them with a rebuild on the maintainer's workstation, and SLSA does not need them for any level claimed here.
 
+### Amendment 2026-12-31: one version and one tag, and packages in the release
+
+Until now each crate, one of the programs or libraries that Eggkeep is made of, was to get a version and a tag of its own, and a release held that crate's binary. Nobody could have used such a release: the programs only work together, and they need the units, the PAM lines and the D-Bus rules that only the packages install.
+
+1. **One version for all of Eggkeep.** It is the same in every manifest of the repository `eggkeep`, and the first is `0.1.0-alpha.1`. A crate that leaves the repository gets a version of its own.
+2. **One tag:** `eggkeep-v<version>`, such as `eggkeep-v0.1.0-alpha.1`. The release workflow refuses a tag that differs from the manifests.
+3. **A release holds the packages,** in place of single binaries: one file for each supported Ubuntu release, with the source archive, the SBOM and `SHA256SUMS`. The packages for an Ubuntu release are built in that release's own container image, pinned by digest.
+4. **The workflow can be started by hand as a rehearsal.** It then builds everything, and signs and publishes nothing.
+
+The four requirements above stay as they are; where they say *binaries*, read *files of packages*. The separation between building and signing stays as well. The claim of Build level 3 in the amendment of 2026-11-28 rests on that separation and on GitHub-hosted runners, so this amendment does not change it.
+
+**Easier:** a tester downloads one file and installs it. A report names one version. The first tag is no longer the first test of the workflow.
+
+**Harder:** a fix in one crate needs a release of everything. Each new Ubuntu release adds an image whose digest must be kept current.
+
 ## Consequences
 
 **Easier:**
@@ -121,6 +136,6 @@ Not decided here: reproducible builds, which let a second builder confirm the sa
 - A nightly toolchain is pinned for fuzzing and must be bumped by pull request. The fuzz crate is a separate workspace, so the root `cargo deny` and `cargo audit` do not cover its `Cargo.lock`; Dependabot does. Its one dependency, `libfuzzer-sys`, is `(MIT OR Apache-2.0) AND NCSA`. NCSA is permissive but not on the allow-list, so dependency review exempts that one package. It is linked only into fuzz binaries, which are never released.
 - Changing `quality-gates.txt` changes what later attestations claim, so it needs the same review as a gate change.
 - A tag pushed before CI on `main` finishes fails the release gate and must be re-run.
-- The release workflow has not run yet. The first tag is its first test.
+- The release workflow has not published anything yet. Since the amendment of 2026-12-31 it can be rehearsed before the first tag; only signing and publishing are first tested by the tag.
 - `release.yml` may not use a cache, a self-hosted runner, or a signing token outside the job `attest` (amendment of 2026-11-28, if accepted). A new gate, `release-workflow-policy`, fails any change that breaks this. Release builds therefore always compile from scratch.
 - Source level 2 needs signed source provenance that GitHub does not issue, and level 4 needs a second human reviewer. Neither can be claimed until that changes.
