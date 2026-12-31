@@ -395,7 +395,7 @@ The second part of the amendment of 2026-12-24 starts no sensor for `sudo` while
 
 ### Amendment 2026-12-30 (accepted): the lock screen gets a sensor only for a locked session at this machine
 
-Status of this amendment: accepted on 2026-12-31, on the maintainer's decision the same day (option A on [linux-hello#932](https://github.com/LinuxHello/linux-hello/issues/932); proposed 2026-12-30). Decided, not yet built: the code is [linux-hello#929](https://github.com/LinuxHello/linux-hello/issues/929).
+Status of this amendment: accepted on 2026-12-31, on the maintainer's decision the same day (option A on [linux-hello#932](https://github.com/LinuxHello/linux-hello/issues/932); proposed 2026-12-30). The maintainer confirmed option A later that day, after a test had shown that more stays open than the first text said (point 5). Decided, not yet built: the code is [linux-hello#929](https://github.com/LinuxHello/linux-hello/issues/929).
 
 **In one sentence:** before the Agent, the Linux Hello system service, starts the camera or the fingerprint reader for the lock screen, it checks that the person's own session at this computer is locked and in front.
 
@@ -410,7 +410,7 @@ The check for `sudo` cannot be used as it is. It refuses a locked session on pur
 
 | Option | Pros | Cons |
 | :-- | :-- | :-- |
-| **A. A locked session at this computer** (chosen) | A shell over SSH starts no sensor by itself, and nobody starts one as `unlock` while the screen is open | A program started through the user's service manager still passes while the screen is locked |
+| **A. A locked session at this computer** (chosen) | A shell over SSH that only calls itself the lock screen starts no sensor | A shell over SSH that goes through the user's service manager still gets one, with the screen locked or open |
 | B. As A, and no sensor while any session of the person is remote | Closes that way too, as long as the attacker's SSH session is open | Whoever leaves an SSH session open has no finger and no face at the lock screen |
 | C. No check, as today | Nothing to build | The finding stays |
 
@@ -418,8 +418,8 @@ The check for `sudo` cannot be used as it is. It refuses a locked session on pur
 2. **Another session does not matter.** An SSH session that is open at the same time changes nothing for the lock screen.
 3. **What happens when the answer is no.** As for `sudo`: the Agent offers the PIN and nothing else, and writes one audit record with a fixed word for the reason. Where only the sensors were asked for, there is nothing to offer, and that part ends as it does today when no finger and no face can be used.
 4. **Fail closed.** No answer from logind within 500 milliseconds, or one that the Agent does not understand, means no sensor. The PIN and the account password still open the screen.
-5. **What stays open.** A shell over SSH can start a program through the user's service manager (`systemd-run --user`). logind cannot tell that program from the lock screen, so it still passes while the screen is locked. The amendment narrows the finding and does not close it.
-6. **What it can cost.** A lock screen that does not tell logind that the session is locked gets no finger and no face. Plasma tells it. Other desktops were not tried, and neither were a session on X11 and a lock screen after a suspend; these two are to be tried before the change is merged.
+5. **What stays open.** A shell over SSH can start a program through the user's service manager (`systemd-run --user`). logind cannot tell that program from the lock screen, so it passes while the screen is locked. It can pass while the screen is open too, because logind lets any program of the user mark the session as locked (`LockedHint`); the test on Ubuntu 24.04 showed this. The amendment narrows the finding and does not close it.
+6. **What it can cost.** A lock screen that does not tell logind that the session is locked gets no finger and no face. Plasma tells it. A session on X11 and a lock screen after a suspend were measured on Ubuntu 26.04, and the rule fits both ([linux-hello#929](https://github.com/LinuxHello/linux-hello/issues/929)). They were not tried on 24.04, and other desktops were not tried at all.
 7. **What does not change.** No D-Bus name and no call changes. The context `login` stays unchecked, because no session of the person exists yet at the login screen.
 8. **Tests the code will name:** `a_shell_over_ssh_gets_no_sensor_as_the_lock_screen`, `the_lock_screen_gets_its_sensors_while_the_session_is_locked`, `an_open_ssh_session_does_not_take_the_finger_from_the_lock_screen`, `no_sensor_for_unlock_while_the_screen_is_open`, `a_logind_that_does_not_answer_leaves_the_lock_screen_the_pin`.
 
