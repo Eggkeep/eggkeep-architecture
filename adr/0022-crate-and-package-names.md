@@ -6,7 +6,7 @@ status: superseded
 owner: "@atterdag"
 concepts: [naming, crates-io, packaging, one-way-door, trademark]
 tags: [adr, naming, one-way-door]
-sources: ["0012-dbus-names.md", "../spikes/0014-name-trademark-risk.md", "https://github.com/LinuxHello/linux-hello/issues/22"]
+sources: ["0012-dbus-names.md", "../spikes/0014-name-trademark-risk.md", "https://github.com/Eggkeep/eggkeep/issues/22"]
 date: 2026-11-15
 ---
 
@@ -16,7 +16,7 @@ date: 2026-11-15
 
 Superseded by [ADR-0038](0038-project-name-eggkeep.md) (accepted, 2026-12-30), which renames the project to Eggkeep before its first release and keeps the rule that nothing is published to crates.io in 1.0. Until that rename is carried out, the code uses the names below.
 
-Accepted, 2026-11-15, on the maintainer's decision the same day (proposed 2026-11-15). Answers [issue 22](https://github.com/LinuxHello/linux-hello/issues/22). Builds on [spike 0014](../spikes/0014-name-trademark-risk.md) and [ADR-0012](0012-dbus-names.md).
+Accepted, 2026-11-15, on the maintainer's decision the same day (proposed 2026-11-15). Answers [issue 22](https://github.com/Eggkeep/eggkeep/issues/22). Builds on [spike 0014](../spikes/0014-name-trademark-risk.md) and [ADR-0012](0012-dbus-names.md).
 
 ## Context
 

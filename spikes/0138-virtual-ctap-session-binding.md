@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [uhid, hidraw, udev, uaccess, logind, seat, session, virtual-ctap, fast-user-switching]
 tags: [spike, m0, security]
-sources: ["0094-virtual-ctap-end-to-end.md", "0121-uhid-helper-privilege.md", "../adr/0005-provider-path.md", "https://github.com/LinuxHello/linux-hello/issues/138", "https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html", "https://www.kernel.org/doc/html/latest/hid/uhid.html"]
+sources: ["0094-virtual-ctap-end-to-end.md", "0121-uhid-helper-privilege.md", "../adr/0005-provider-path.md", "https://github.com/Eggkeep/eggkeep/issues/138", "https://www.freedesktop.org/software/systemd/man/latest/logind.conf.html", "https://www.kernel.org/doc/html/latest/hid/uhid.html"]
 date: 2026-11-17
-issue: https://github.com/LinuxHello/linux-hello/issues/138
+issue: https://github.com/Eggkeep/eggkeep/issues/138
 ---
 
 # Spike: Binding the virtual security key to one user and one active session

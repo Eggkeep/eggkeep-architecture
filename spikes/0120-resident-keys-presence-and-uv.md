@@ -8,14 +8,14 @@ concepts: [ctap, resident-key, discoverable-credential, user-presence, user-veri
 tags: [spike, m0, security]
 sources: ["0094-virtual-ctap-end-to-end.md", "0119-rp-bound-credential-keys.md", "0121-uhid-helper-privilege.md", "../adr/0017-browser-path.md", "https://fidoalliance.org/specs/fido-v2.0-ps-20190130/fido-client-to-authenticator-protocol-v2.0-ps-20190130.html"]
 date: 2026-11-15
-issue: https://github.com/LinuxHello/linux-hello/issues/120
+issue: https://github.com/Eggkeep/eggkeep/issues/120
 ---
 
 # Spike: Resident keys, user presence and user verification in the virtual CTAP authenticator
 
 ## Question
 
-Can the virtual CTAP authenticator offer discoverable credentials, a user-presence prompt on every request and user verification mapped to the Agent's unlock, and show the user a provider choice where per-relying-party routing needs one? And, because [#139](https://github.com/LinuxHello/linux-hello/issues/139) depends on it: can a process of the same user forge presence or verification (synthetic input, `ptrace`, preload, an impostor prompt), and how is one signature per request guaranteed when Firefox repeats `getAssertion`?
+Can the virtual CTAP authenticator offer discoverable credentials, a user-presence prompt on every request and user verification mapped to the Agent's unlock, and show the user a provider choice where per-relying-party routing needs one? And, because [#139](https://github.com/Eggkeep/eggkeep/issues/139) depends on it: can a process of the same user forge presence or verification (synthetic input, `ptrace`, preload, an impostor prompt), and how is one signature per request guaranteed when Firefox repeats `getAssertion`?
 
 ## Time box
 
@@ -160,4 +160,4 @@ LH_UVUP_SECTIONS="D" make vm-test-uvup    # Chrome stable and the Snaps (downloa
 LH_UVUP_QUICK=1 make vm-test-uvup         # skip the cap wait and the browser matrix
 ```
 
-The first run installs packages, Playwright's Chromium and Firefox and python-fido2 in the VM. Source: [scripts/spike-0120](https://github.com/LinuxHello/linux-hello-workstation/tree/main/scripts/spike-0120) (`lhctap2.py`, `lh-prompt-stub` and its profile, `remote-uvup.sh` with every check).
+The first run installs packages, Playwright's Chromium and Firefox and python-fido2 in the VM. Source: [scripts/spike-0120](https://github.com/Eggkeep/eggkeep-workstation/tree/main/scripts/spike-0120) (`lhctap2.py`, `lh-prompt-stub` and its profile, `remote-uvup.sh` with every check).

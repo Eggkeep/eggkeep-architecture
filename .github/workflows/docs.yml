@@ -74,7 +74,7 @@ jobs:
           path: ${{ runner.temp }}/rendered-diagrams/*.svg
           if-no-files-found: ignore
 
-  # Advisory: would linux-hello's code still name valid C4 elements with this model?
+  # Advisory: would eggkeep's code still name valid C4 elements with this model?
   # It does not block, because the code may follow in its own pull request (ADR-0011).
   c4-code:
     name: c4-code (advisory)
@@ -86,13 +86,13 @@ jobs:
           path: architecture
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: LinuxHello/linux-hello
-          path: linux-hello
-      - name: linux-hello's crates name elements of this workspace.dsl
-        working-directory: linux-hello
+          repository: Eggkeep/eggkeep
+          path: eggkeep
+      - name: eggkeep's crates name elements of this workspace.dsl
+        working-directory: eggkeep
         run: |
           set -euo pipefail
-          # Before linux-hello pins this repository (#72) its checker reads
+          # Before eggkeep pins this repository (#72) its checker reads
           # docs/architecture/workspace.dsl; afterwards architecture/workspace.dsl.
           if [ -d architecture ]; then dest=architecture; else dest=docs/architecture; fi
           mkdir -p "$dest"

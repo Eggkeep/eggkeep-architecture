@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [virtual-ctap, uhid, hidraw, udev, uaccess, logind, seat, session, fast-user-switching]
 tags: [adr, security, virtual-ctap]
-sources: ["0005-provider-path.md", "0014-agent-bus.md", "0017-browser-path.md", "0020-presence-and-verification.md", "../spikes/0121-uhid-helper-privilege.md", "../spikes/0138-virtual-ctap-session-binding.md", "../spikes/0177-prompt-identity-in-the-users-session.md", "../arc42/08-security.md", "https://github.com/LinuxHello/linux-hello/issues/138"]
+sources: ["0005-provider-path.md", "0014-agent-bus.md", "0017-browser-path.md", "0020-presence-and-verification.md", "../spikes/0121-uhid-helper-privilege.md", "../spikes/0138-virtual-ctap-session-binding.md", "../spikes/0177-prompt-identity-in-the-users-session.md", "../arc42/08-security.md", "https://github.com/Eggkeep/eggkeep/issues/138"]
 date: 2026-11-18
 ---
 
@@ -14,7 +14,7 @@ date: 2026-11-18
 
 ## Status
 
-Accepted, 2026-12-08, on the maintainer's decision the same day, with the rule file renamed from `71-lh-session-key.rules` to `71-linuxhello-session-key.rules` so that it carries the project's name like every other file Linux Hello installs (proposed 2026-11-18). Records the design that [spike 0138](../spikes/0138-virtual-ctap-session-binding.md) tested, and answers [linux-hello#138](https://github.com/LinuxHello/linux-hello/issues/138). It amends [ADR-0017](0017-browser-path.md), which made the virtual security key the only way browsers reach Linux Hello in version 1.0. The name of the udev rule file and the convention for the device's `uniq` field become something packages and other programs rely on, so changing them later is hard; that is why this needs the maintainer's decision.
+Accepted, 2026-12-08, on the maintainer's decision the same day, with the rule file renamed from `71-lh-session-key.rules` to `71-linuxhello-session-key.rules` so that it carries the project's name like every other file Linux Hello installs (proposed 2026-11-18). Records the design that [spike 0138](../spikes/0138-virtual-ctap-session-binding.md) tested, and answers [eggkeep#138](https://github.com/Eggkeep/eggkeep/issues/138). It amends [ADR-0017](0017-browser-path.md), which made the virtual security key the only way browsers reach Linux Hello in version 1.0. The name of the udev rule file and the convention for the device's `uniq` field become something packages and other programs rely on, so changing them later is hard; that is why this needs the maintainer's decision.
 
 ## Context
 
@@ -64,4 +64,4 @@ The kernel does not tell the helper which program opened the device file, so the
 
 ## What exists today
 
-Built and tested: the helper `linuxhello-ctap`, the rule file `71-linuxhello-session-key.rules`, and the part of the Agent that follows logind, the service that knows who is at the computer, and keeps the virtual key only for the person in front with an unlocked screen ([linux-hello#533](https://github.com/LinuxHello/linux-hello/issues/533)). Before that, spike 0138 tested every step above in a virtual machine with stand-ins for the helper and the Agent. A passkey sign-in in Firefox and Chromium as snaps, which the list above calls not tested, has since worked in a virtual machine with a software TPM ([linux-hello#739](https://github.com/LinuxHello/linux-hello/pull/739)).
+Built and tested: the helper `linuxhello-ctap`, the rule file `71-linuxhello-session-key.rules`, and the part of the Agent that follows logind, the service that knows who is at the computer, and keeps the virtual key only for the person in front with an unlocked screen ([eggkeep#533](https://github.com/Eggkeep/eggkeep/issues/533)). Before that, spike 0138 tested every step above in a virtual machine with stand-ins for the helper and the Agent. A passkey sign-in in Firefox and Chromium as snaps, which the list above calls not tested, has since worked in a virtual machine with a software TPM ([eggkeep#739](https://github.com/Eggkeep/eggkeep/pull/739)).

@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [keepassxc, keepassxc-provider, kdbx, portable-passkeys, tpm, sealing, apparmor, systemd]
 tags: [spike, keepassxc, passkeys, tpm, security]
-sources: ["../adr/0035-portable-passkeys-in-a-separate-database.md", "../adr/0029-biometric-unlock-tpm-policy.md", "../adr/0021-pin-transport.md", "../adr/0034-prompt-ui-program.md", "0598-separate-passkey-database.md", "https://github.com/LinuxHello/linux-hello/issues/658", "https://github.com/keepassxreboot/keepassxc/blob/2.8.0/src/core/Database.cpp"]
+sources: ["../adr/0035-portable-passkeys-in-a-separate-database.md", "../adr/0029-biometric-unlock-tpm-policy.md", "../adr/0021-pin-transport.md", "../adr/0034-prompt-ui-program.md", "0598-separate-passkey-database.md", "https://github.com/Eggkeep/eggkeep/issues/658", "https://github.com/keepassxreboot/keepassxc/blob/2.8.0/src/core/Database.cpp"]
 date: 2026-12-22
-issue: https://github.com/LinuxHello/linux-hello/issues/658
+issue: https://github.com/Eggkeep/eggkeep/issues/658
 ---
 
 # Spike 0658: where the passkey file lives, and how the PIN opens it
@@ -61,7 +61,7 @@ The last row is no loss against today: the file is the person's own, so every pr
 2. **The password can be sealed under the person's root key.** The rules are then those of every other key: the PIN opens it, and a match only inside the unlock window of [ADR-0029](../adr/0029-biometric-unlock-tpm-policy.md).
 3. **The password can travel the way the PIN does:** typed into a program that may take the PIN, and sent over the Agent's PIN socket instead of the message bus ([ADR-0021](../adr/0021-pin-transport.md)). This was reasoned from the existing design and not tried.
 
-All three are in the amendment of [ADR-0035](../adr/0035-portable-passkeys-in-a-separate-database.md), which the maintainer accepted on 2026-12-22 ([linux-hello#661](https://github.com/LinuxHello/linux-hello/issues/661)). They were the maintainer's to accept because they decide who can reach the passkeys.
+All three are in the amendment of [ADR-0035](../adr/0035-portable-passkeys-in-a-separate-database.md), which the maintainer accepted on 2026-12-22 ([eggkeep#661](https://github.com/Eggkeep/eggkeep/issues/661)). They were the maintainer's to accept because they decide who can reach the passkeys.
 
 ## Not checked
 

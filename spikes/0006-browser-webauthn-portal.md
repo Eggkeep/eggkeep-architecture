@@ -11,7 +11,7 @@ sources:
   - https://github.com/mozilla-firefox/firefox/tree/e924f94175311819d7b549a732d0d8ee1263b31d/dom/webauthn
   - https://github.com/chromium/chromium/tree/1d3439ea5035e6e95a54218cfbf3dd7f14b6a50d/device/fido
 date: 2026-11-01
-issue: https://github.com/LinuxHello/linux-hello/issues/6
+issue: https://github.com/Eggkeep/eggkeep/issues/6
 ---
 
 # Spike: browser WebAuthn through the portal (Firefox, Chromium)

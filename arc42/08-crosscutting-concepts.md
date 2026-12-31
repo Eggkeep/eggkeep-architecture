@@ -1,12 +1,12 @@
 ---
 type: architecture
-subject: "Arc42 section 8: crosscutting concepts of Linux Hello (an overview of the trust chain, security, user experience and policy, each with a note of its own)"
+subject: "Arc42 section 8: crosscutting concepts of Eggkeep (an overview of the trust chain, security, user experience and policy, each with a note of its own)"
 artifact: arc42-08-crosscutting-concepts
 status: active
 owner: "@atterdag"
 concepts: [trust-chain, threat-model, confinement, user-experience, policy, arc42]
 tags: [architecture, arc42, security, policy]
-sources: ["README.md", "08-trust-chain.md", "08-security.md", "08-user-experience.md", "08-policy.md", "https://github.com/LinuxHello/linux-hello/blob/main/docs/architecture/policy-semantics.md", "https://github.com/LinuxHello/linux-hello/blob/main/docs/security/README.md", "https://docs.arc42.org/section-8/"]
+sources: ["README.md", "08-trust-chain.md", "08-security.md", "08-user-experience.md", "08-policy.md", "https://github.com/Eggkeep/eggkeep/blob/main/docs/architecture/policy-semantics.md", "https://github.com/Eggkeep/eggkeep/blob/main/docs/security/README.md", "https://docs.arc42.org/section-8/"]
 date: 2026-11-17
 ---
 
@@ -14,16 +14,16 @@ date: 2026-11-17
 
 Part of the [Arc42 architecture documentation](README.md).
 
-This section answers the question: which ideas run through every part of Linux Hello, rather than belonging to one part? Sections 5 to 7 describe the parts one by one; the ideas here apply to all of them at once. There are four, and each has a note of its own, because together they are too long for one page. This page gives each one in a few sentences and links to the full note. Terms that may be new to you are in the [glossary](12-glossary.md).
+This section answers the question: which ideas run through every part of Eggkeep, rather than belonging to one part? Sections 5 to 7 describe the parts one by one; the ideas here apply to all of them at once. There are four, and each has a note of its own, because together they are too long for one page. This page gives each one in a few sentences and links to the full note. Terms that may be new to you are in the [glossary](12-glossary.md).
 
 | Concept | The question it answers | Full note |
 | :-- | :-- | :-- |
 | Trust chain | Which proof of identity unlocks what: the PIN, a fingerprint or face, or the account password? | [08-trust-chain.md](08-trust-chain.md) |
 | Security | What could an attacker try, and what stops them? | [08-security.md](08-security.md) |
-| User experience | What does the user see at every prompt, and how do they set Linux Hello up? | [08-user-experience.md](08-user-experience.md) |
-| Policy | Who decides which methods are allowed, where a passkey is kept, and how strict Linux Hello is? | [08-policy.md](08-policy.md) |
+| User experience | What does the user see at every prompt, and how do they set Eggkeep up? | [08-user-experience.md](08-user-experience.md) |
+| Policy | Who decides which methods are allowed, where a passkey is kept, and how strict Eggkeep is? | [08-policy.md](08-policy.md) |
 
-Two related notes live in the code repository: the [policy semantics](https://github.com/LinuxHello/linux-hello/blob/main/docs/architecture/policy-semantics.md), precise enough to implement and test, and the [security properties and threat model](https://github.com/LinuxHello/linux-hello/blob/main/docs/security/README.md), each property with the test that checks it.
+Two related notes live in the code repository: the [policy semantics](https://github.com/Eggkeep/eggkeep/blob/main/docs/architecture/policy-semantics.md), precise enough to implement and test, and the [security properties and threat model](https://github.com/Eggkeep/eggkeep/blob/main/docs/security/README.md), each property with the test that checks it.
 
 The headings below keep the names that other pages link to.
 
@@ -33,7 +33,7 @@ The PIN is the root: it is the TPM's password for the user's root key, under whi
 
 ## Security hardening
 
-Linux Hello is written in Rust to rule out most memory bugs, and treats mistakes in logic as the larger risk. Confidence comes from tests that state security properties in plain words, CI checks that block a merge, and outside reviews. Full note: [security](08-security.md).
+Eggkeep is written in Rust to rule out most memory bugs, and treats mistakes in logic as the larger risk. Confidence comes from tests that state security properties in plain words, CI checks that block a merge, and outside reviews. Full note: [security](08-security.md).
 
 ### Threats to design against
 
@@ -45,7 +45,7 @@ Six rules apply to the whole code base: no `unsafe` Rust outside two audited mod
 
 ### Runtime confinement and detection
 
-Every Linux Hello program runs under an AppArmor profile in enforce mode and refuses to start without it; optional Tetragon rules report suspicious actions, and the reports are meant to reach a log system with alerts. See [security: confinement and detection while it runs](08-security.md#confinement-and-detection-while-it-runs).
+Every Eggkeep program runs under an AppArmor profile in enforce mode and refuses to start without it; optional Tetragon rules report suspicious actions, and the reports are meant to reach a log system with alerts. See [security: confinement and detection while it runs](08-security.md#confinement-and-detection-while-it-runs).
 
 ## User experience
 
@@ -57,7 +57,7 @@ The eight requirements, from "the active method is always visible" (UX1) to "the
 
 ### Design consequence
 
-Because PAM talks to a login screen only in text, Linux Hello adds a second channel: the Agent runs the methods and reports their live state on D-Bus, and every prompt draws from it. See [user experience: the design these requirements force](08-user-experience.md#the-design-these-requirements-force).
+Because PAM talks to a login screen only in text, Eggkeep adds a second channel: the Agent runs the methods and reports their live state on D-Bus, and every prompt draws from it. See [user experience: the design these requirements force](08-user-experience.md#the-design-these-requirements-force).
 
 ### Additions to the C4 model
 
@@ -69,4 +69,4 @@ The routing policy is a set of rules in text files that the Agent reads before e
 
 ### Layers and precedence
 
-Built-in defaults come first, then the user's own layer, which can only make rules stricter, then the administrator's layer, which wins. A file that cannot be trusted puts Linux Hello in the PIN-only state. See [policy: three layers of rules](08-policy.md#three-layers-of-rules).
+Built-in defaults come first, then the user's own layer, which can only make rules stricter, then the administrator's layer, which wins. A file that cannot be trusted puts Eggkeep in the PIN-only state. See [policy: three layers of rules](08-policy.md#three-layers-of-rules).

@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [dbus, settings, kcm, fprintd, howdy, polkit, reset, enrolment, one-way-door]
 tags: [adr, one-way-door, dbus, ux, security]
-sources: ["0003-destructive-reset.md", "0014-agent-bus.md", "0015-face-capture-and-enrolment.md", "0021-pin-transport.md", "0023-pam-module-and-login-failure.md", "0024-agent-status-interface.md", "0026-clients-reach-the-agent-directly.md", "../notes/ui-proposals-2026-11.md", "https://github.com/LinuxHello/linux-hello/issues/312"]
+sources: ["0003-destructive-reset.md", "0014-agent-bus.md", "0015-face-capture-and-enrolment.md", "0021-pin-transport.md", "0023-pam-module-and-login-failure.md", "0024-agent-status-interface.md", "0026-clients-reach-the-agent-directly.md", "../notes/ui-proposals-2026-11.md", "https://github.com/Eggkeep/eggkeep/issues/312"]
 date: 2026-11-22
 ---
 
@@ -14,7 +14,7 @@ date: 2026-11-22
 
 ## Status
 
-Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [linux-hello#312](https://github.com/LinuxHello/linux-hello/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built and tested, with stand-ins for the fingerprint reader and the camera. The implementation issues were [#313](https://github.com/LinuxHello/linux-hello/issues/313) (the PIN's state), [#314](https://github.com/LinuxHello/linux-hello/issues/314) (fingerprints), [#315](https://github.com/LinuxHello/linux-hello/issues/315) (the face) and [#316](https://github.com/LinuxHello/linux-hello/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and built: deleting a finger or the face needs the PIN ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)), and the account password ends a PIN lock early, once ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([linux-hello#827](https://github.com/LinuxHello/linux-hello/issues/827)): one PIN opens a round of changes to the fingers and the face, and a new finger is tested (see *Amendment 2026-12-28*). Amendment accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207) ([linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830)), and built: the account password ends a paused PIN once (see *Amendment 2026-12-28, second part*). Amended 2026-12-29 (accepted, option A of [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874)): the pages ask for the PIN in the passkey window; see *Amendment 2026-12-29*. Amended 2026-12-29, second part (accepted, option A of [linux-hello#802](https://github.com/LinuxHello/linux-hello/issues/802)): KDE's administrator window takes the PIN or a finger, except for what needs the account password; see *Amendment 2026-12-29, second part*.
+Accepted, 2026-11-22, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-22). Answers [eggkeep#312](https://github.com/Eggkeep/eggkeep/issues/312). New D-Bus methods and signals cannot be taken back once a client uses them (invariant 7 of `linux-hello`'s AGENTS.md), so their shapes are decided here before the code. Built and tested, with stand-ins for the fingerprint reader and the camera. The implementation issues were [#313](https://github.com/Eggkeep/eggkeep/issues/313) (the PIN's state), [#314](https://github.com/Eggkeep/eggkeep/issues/314) (fingerprints), [#315](https://github.com/Eggkeep/eggkeep/issues/315) (the face) and [#316](https://github.com/Eggkeep/eggkeep/issues/316) (the reset). Amended 2026-12-22 (accepted, option A of [eggkeep#634](https://github.com/Eggkeep/eggkeep/issues/634)): the call `ListPasskeyWebsites`; see *Amendment 2026-12-22*. Two amendments accepted 2026-12-27, on the maintainer's decision the same day (option A on [eggkeep#794](https://github.com/Eggkeep/eggkeep/issues/794)), and built: deleting a finger or the face needs the PIN ([eggkeep#787](https://github.com/Eggkeep/eggkeep/issues/787)), and the account password ends a PIN lock early, once ([eggkeep#792](https://github.com/Eggkeep/eggkeep/issues/792)). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([eggkeep#827](https://github.com/Eggkeep/eggkeep/issues/827)): one PIN opens a round of changes to the fingers and the face, and a new finger is tested (see *Amendment 2026-12-28*). Amendment accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/Eggkeep/eggkeep-architecture/pull/207) ([eggkeep#830](https://github.com/Eggkeep/eggkeep/issues/830)), and built: the account password ends a paused PIN once (see *Amendment 2026-12-28, second part*). Amended 2026-12-29 (accepted, option A of [eggkeep#874](https://github.com/Eggkeep/eggkeep/issues/874)): the pages ask for the PIN in the passkey window; see *Amendment 2026-12-29*. Amended 2026-12-29, second part (accepted, option A of [eggkeep#802](https://github.com/Eggkeep/eggkeep/issues/802)): KDE's administrator window takes the PIN or a finger, except for what needs the account password; see *Amendment 2026-12-29, second part*.
 
 ## Context
 
@@ -67,7 +67,7 @@ Test names: `enrolment_asks_for_the_pin_first`, `a_wrong_pin_starts_no_enrolment
 
 ### 3. The face
 
-The face calls stand on the privileged helper of [ADR-0015](0015-face-capture-and-enrolment.md), which runs Howdy's commands as root on the Agent's behalf ([#272](https://github.com/LinuxHello/linux-hello/issues/272), built). There is no live camera picture; the page shows guided text and the result of a test, as ADR-0015 decided.
+The face calls stand on the privileged helper of [ADR-0015](0015-face-capture-and-enrolment.md), which runs Howdy's commands as root on the Agent's behalf ([#272](https://github.com/Eggkeep/eggkeep/issues/272), built). There is no live camera picture; the page shows guided text and the result of a test, as ADR-0015 decided.
 
 - `HasFace() -> b`: whether the caller has at least one face model. `Unavailable` without the helper or without Howdy.
 - `EnrolFace(s prompt_id)`: PIN first on the PIN socket, exactly as for `EnrolFingerprint`; then the helper records a face model for the caller. Steps are `EnrolProgress` signals and the end is `Result`. A new model is added next to those that exist, as `howdy add` does.
@@ -107,13 +107,13 @@ When it is authorised, the Agent, in this order:
 
 It keeps the user's own policy layer, the enrolled fingers (they are fprintd's, and they can sign in again only once a new PIN exists, because the PIN is the root, invariant 1) and the face models. It does not set a new PIN; the page calls `SetPin` next. A reset that stops half way is reported as `failure`, and a second reset finishes it; each step deletes only what is still there.
 
-The page shows what will be lost before it calls `Reset`, from the warning list of [#157](https://github.com/LinuxHello/linux-hello/issues/157). How many passkeys that is, the Agent does not say in this decision; a count call is left to #157.
+The page shows what will be lost before it calls `Reset`, from the warning list of [#157](https://github.com/Eggkeep/eggkeep/issues/157). How many passkeys that is, the Agent does not say in this decision; a count call is left to #157.
 
 Test names: `reset_needs_polkit_or_root`, `reset_deletes_what_adr_0003_says_and_nothing_else`, `reset_keeps_fingers_face_and_policy`, `a_half_done_reset_is_finished_by_the_next`.
 
 ### 6. What this decision does not change
 
-`SetUserPolicy` still needs no proof of who the caller is; that is [#131](https://github.com/LinuxHello/linux-hello/issues/131), which may later require the PIN as `EnrolFingerprint` does. The amendment of 2026-12-06 to [ADR-0018](0018-user-policy-layer.md) decides exactly that. The PIN dialog keeps `SetPin`, `ChangePin`, `ExpectPin` and `GetPinRules` as they are.
+`SetUserPolicy` still needs no proof of who the caller is; that is [#131](https://github.com/Eggkeep/eggkeep/issues/131), which may later require the PIN as `EnrolFingerprint` does. The amendment of 2026-12-06 to [ADR-0018](0018-user-policy-layer.md) decides exactly that. The PIN dialog keeps `SetPin`, `ChangePin`, `ExpectPin` and `GetPinRules` as they are.
 
 ## Consequences
 
@@ -133,7 +133,7 @@ Test names: `reset_needs_polkit_or_root`, `reset_deletes_what_adr_0003_says_and_
 
 ## Amendment 2026-12-22 (accepted): the page can name the websites whose passkeys a reset destroys
 
-Decided by the maintainer on [linux-hello#634](https://github.com/LinuxHello/linux-hello/issues/634) (option A). Point 5 left open what the page may learn about the passkeys that a reset deletes. This settles it.
+Decided by the maintainer on [eggkeep#634](https://github.com/Eggkeep/eggkeep/issues/634) (option A). Point 5 left open what the page may learn about the passkeys that a reset deletes. This settles it.
 
 `ListPasskeyWebsites() -> as`: the websites (relying-party ids, such as `example.com`) for which the caller has a passkey in the TPM that the Agent's list, the Credential Index, records. Each name appears once, in alphabetical order. An empty list means that nothing is recorded.
 
@@ -157,7 +157,7 @@ Test names: `the_passkey_websites_are_only_the_callers_own`, `a_passkey_list_tha
 
 ## Amendment 2026-12-26 (accepted): after the PIN the page lists each passkey and can delete one
 
-Decided by the maintainer on [linux-hello#763](https://github.com/LinuxHello/linux-hello/issues/763) (option A), for [linux-hello#762](https://github.com/LinuxHello/linux-hello/issues/762).
+Decided by the maintainer on [eggkeep#763](https://github.com/Eggkeep/eggkeep/issues/763) (option A), for [eggkeep#762](https://github.com/Eggkeep/eggkeep/issues/762).
 
 A person can have several passkeys on one computer, and two of them can be for the same website, for example a private and a work account. Today the page can name the websites and nothing more, and the only way to remove a passkey is the reset, which removes all of them. The amendment of 2026-12-22 kept the account names from the page on purpose: a call without a PIN can be made by any program of the same user, and that program would learn the names too. This amendment keeps that rule and puts the PIN in front of the names.
 
@@ -190,7 +190,7 @@ Tests the code will name: `the_passkey_list_opens_only_after_the_pin`, `a_wrong_
 
 ## Amendment 2026-12-27 (accepted): deleting a finger or the face needs the PIN
 
-The maintainer decided the goal on 2026-12-27, in the walk through the use cases ([linux-hello#787](https://github.com/LinuxHello/linux-hello/issues/787)). The maintainer accepted the shape of the calls below the same day ([linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)).
+The maintainer decided the goal on 2026-12-27, in the walk through the use cases ([eggkeep#787](https://github.com/Eggkeep/eggkeep/issues/787)). The maintainer accepted the shape of the calls below the same day ([eggkeep#794](https://github.com/Eggkeep/eggkeep/issues/794)).
 
 Points 2 and 3 let `DeleteFingerprint` and `DeleteFace` work without a PIN, because removing a way in cannot let anyone in. That is still true, but it left out mischief: somebody who sits down at an unlocked computer can remove the owner's fingers and face. The settings page now asks for the PIN before it deletes. Another program of the same user can still call the Agent, the Linux Hello system service, directly. So the Agent has to ask too.
 
@@ -217,7 +217,7 @@ Tests the code will name: `deleting_a_finger_asks_for_the_pin_first`, `deleting_
 
 ## Amendment 2026-12-27, second part (accepted): the account password ends a PIN lock early, once
 
-After several wrong PINs the Agent locks the PIN for some minutes, longer each time. The account password, the finger and the face still work. Whoever wants the PIN back sooner has one way today, the reset, and that deletes their passkeys. A colleague's prank can therefore cost the owner a long wait or their passkeys ([linux-hello#792](https://github.com/LinuxHello/linux-hello/issues/792)).
+After several wrong PINs the Agent locks the PIN for some minutes, longer each time. The account password, the finger and the face still work. Whoever wants the PIN back sooner has one way today, the reset, and that deletes their passkeys. A colleague's prank can therefore cost the owner a long wait or their passkeys ([eggkeep#792](https://github.com/Eggkeep/eggkeep/issues/792)).
 
 **What there is to weigh.** The PIN opens the passkeys; the account password does not. If the account password could end every lock, somebody who knows it could try three PINs, end the lock and try three more, without limit. A program could do that by itself. The number of times must therefore be limited.
 
@@ -247,7 +247,7 @@ Tests the code will name: `ending_a_pin_lock_needs_the_account_password`, `a_pin
 
 ## Amendment 2026-12-28 (accepted): one PIN for a round of changes, and a test for each new finger
 
-Decided by the maintainer on [linux-hello#827](https://github.com/LinuxHello/linux-hello/issues/827), after adding several fingers on a real computer.
+Decided by the maintainer on [eggkeep#827](https://github.com/Eggkeep/eggkeep/issues/827), after adding several fingers on a real computer.
 
 Every recording and every deletion asks for the PIN, also when a person adds three fingers in a row. And nothing checks afterwards whether a new finger works: the person finds out at the next locked screen.
 
@@ -277,7 +277,7 @@ Tests the code will name: `a_round_opens_only_after_the_pin`, `in_an_open_round_
 
 ## Amendment 2026-12-28, second part: the account password ends a paused PIN once
 
-Status of this amendment: accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/LinuxHello/linux-hello-architecture/pull/207), for [linux-hello#830](https://github.com/LinuxHello/linux-hello/issues/830). Built in [linux-hello pull request 847](https://github.com/LinuxHello/linux-hello/pull/847) and tested with a software TPM and a stand-in for the password window, not yet on a real desktop. How often the account password may end the pause was put as a question of its own ([linux-hello#834](https://github.com/LinuxHello/linux-hello/issues/834)); the merge took option A.
+Status of this amendment: accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/Eggkeep/eggkeep-architecture/pull/207), for [eggkeep#830](https://github.com/Eggkeep/eggkeep/issues/830). Built in [linux-hello pull request 847](https://github.com/Eggkeep/eggkeep/pull/847) and tested with a software TPM and a stand-in for the password window, not yet on a real desktop. How often the account password may end the pause was put as a question of its own ([eggkeep#834](https://github.com/Eggkeep/eggkeep/issues/834)); the merge took option A.
 
 **In one sentence:** the owner whose PIN is paused, because too many wrong PINs were typed on the computer, gets it back at once with the account password, and then has three wrong tries.
 
@@ -311,11 +311,11 @@ Tests the code will name: `the_account_password_ends_a_paused_pin`, `a_pause_is_
 
 ### Amendment 2026-12-29: the pages ask for the PIN in the passkey window
 
-Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#874](https://github.com/LinuxHello/linux-hello/issues/874)). Built in linux-hello pull requests [880](https://github.com/LinuxHello/linux-hello/pull/880) (the Agent and the window) and [881](https://github.com/LinuxHello/linux-hello/pull/881) (the pages and the setup). Where this ADR says that a page sends the PIN with `ExpectPin`, it calls `AskForPin` instead, and Linux Hello's own window asks. The calls that make the changes stay as they are. The page where the PIN is chosen or changed keeps its fields. Everything else is in [ADR-0034](0034-prompt-ui-program.md), *Amendment 2026-12-29*.
+Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [eggkeep#874](https://github.com/Eggkeep/eggkeep/issues/874)). Built in linux-hello pull requests [880](https://github.com/Eggkeep/eggkeep/pull/880) (the Agent and the window) and [881](https://github.com/Eggkeep/eggkeep/pull/881) (the pages and the setup). Where this ADR says that a page sends the PIN with `ExpectPin`, it calls `AskForPin` instead, and Linux Hello's own window asks. The calls that make the changes stay as they are. The page where the PIN is chosen or changed keeps its fields. Everything else is in [ADR-0034](0034-prompt-ui-program.md), *Amendment 2026-12-29*.
 
 ### Amendment 2026-12-29, second part: KDE's administrator window takes the PIN or a finger, except where the account password is meant
 
-Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [linux-hello#802](https://github.com/LinuxHello/linux-hello/issues/802)). Built for Ubuntu 26.04 in linux-hello pull requests [885](https://github.com/LinuxHello/linux-hello/pull/885), [886](https://github.com/LinuxHello/linux-hello/pull/886) and [887](https://github.com/LinuxHello/linux-hello/pull/887), and tried in a virtual machine, not yet with a real fingerprint reader. On Ubuntu 24.04 the window stays as it was.
+Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [eggkeep#802](https://github.com/Eggkeep/eggkeep/issues/802)). Built for Ubuntu 26.04 in linux-hello pull requests [885](https://github.com/Eggkeep/eggkeep/pull/885), [886](https://github.com/Eggkeep/eggkeep/pull/886) and [887](https://github.com/Eggkeep/eggkeep/pull/887), and tried in a virtual machine, not yet with a real fingerprint reader. On Ubuntu 24.04 the window stays as it was.
 
 **In one sentence:** the window "Authentication Required", which opens for an update or a system setting, takes the PIN or a finger, but the reset of a forgotten PIN and the early end of a PIN lock or pause still need the account password.
 
@@ -344,7 +344,7 @@ Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [li
 
 ### Amendment 2026-12-29, third part: the administrator window is only for the person who sees it
 
-Accepted by the maintainer on 2026-12-29, when they asked for the fixes of the security review's update of that day ([the review](https://linuxhello.github.io/security-review.html), finding R-33). It replaces point 5 of the second part.
+Accepted by the maintainer on 2026-12-29, when they asked for the fixes of the security review's update of that day ([the review](https://eggkeep.github.io/security-review.html), finding R-33). It replaces point 5 of the second part.
 
 **In one sentence:** the PIN or a finger answers KDE's window "Authentication Required" only when the program that shows the window runs as the same person and is at this computer.
 
@@ -364,7 +364,7 @@ Accepted by the maintainer on 2026-12-29, when they asked for the fixes of the s
 
 ### Amendment 2026-12-29, fourth part: a first PIN needs the account password
 
-Status of this amendment: accepted with the maintainer's merge of the pull request that adds it. The maintainer asked for it on 2026-12-29, with the fixes of the security review's update of that day ([the review](https://linuxhello.github.io/security-review.html), finding R-34). It brings one new name, the polkit action `io.github.LinuxHello.set-first-pin`.
+Status of this amendment: accepted with the maintainer's merge of the pull request that adds it. The maintainer asked for it on 2026-12-29, with the fixes of the security review's update of that day ([the review](https://eggkeep.github.io/security-review.html), finding R-34). It brings one new name, the polkit action `io.github.LinuxHello.set-first-pin`.
 
 **In one sentence:** whoever sets a PIN for the first time, or after a reset, types their account password once, in the window of the desktop.
 

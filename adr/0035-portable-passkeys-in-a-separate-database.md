@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [keepassxc, keepassxc-provider, portable-passkeys, kdbx, tpm, key-custody, upstream]
 tags: [adr, security, keepassxc, passkeys]
-sources: ["0005-provider-path.md", "0018-user-policy-layer.md", "0029-biometric-unlock-tpm-policy.md", "0033-ctap2-requests-reach-the-agent.md", "../spikes/0580-keepassxc-behind-the-virtual-key.md", "../spikes/0598-separate-passkey-database.md", "../spikes/0658-where-the-passkey-file-lives.md", "../notes/keepassxc-client-data-hash-proposal.md", "../arc42/02-constraints.md", "https://github.com/LinuxHello/linux-hello/issues/580", "https://github.com/LinuxHello/linux-hello/issues/598", "https://github.com/keepassxreboot/keepassxc/tree/2.8.0/src", "https://crates.io/crates/keepass/0.18.9"]
+sources: ["0005-provider-path.md", "0018-user-policy-layer.md", "0029-biometric-unlock-tpm-policy.md", "0033-ctap2-requests-reach-the-agent.md", "../spikes/0580-keepassxc-behind-the-virtual-key.md", "../spikes/0598-separate-passkey-database.md", "../spikes/0658-where-the-passkey-file-lives.md", "../notes/keepassxc-client-data-hash-proposal.md", "../arc42/02-constraints.md", "https://github.com/Eggkeep/eggkeep/issues/580", "https://github.com/Eggkeep/eggkeep/issues/598", "https://github.com/keepassxreboot/keepassxc/tree/2.8.0/src", "https://crates.io/crates/keepass/0.18.9"]
 date: 2026-12-23
 ---
 
@@ -14,7 +14,7 @@ date: 2026-12-23
 
 ## Status
 
-Accepted, 2026-12-22: option H, decided by the maintainer on [linux-hello#598](https://github.com/LinuxHello/linux-hello/issues/598). It changes a published security promise (invariant 2 of linux-hello's `AGENTS.md`). [Spike 0598](../spikes/0598-separate-passkey-database.md) tried it with a real KeePassXC; decision 7 comes from it. The provider is built (see the amendments). KeePassXC turned down the request of decision 6 on the same day (see *KeePassXC's answers*); the decision stands. Amended 2026-12-22 (accepted, option A of [linux-hello#661](https://github.com/LinuxHello/linux-hello/issues/661)): where the file lives, which account the bridge runs as, and how its password is kept and typed; see *Amendment 2026-12-22*. Amended 2026-12-23 (accepted, option A of [linux-hello#678](https://github.com/LinuxHello/linux-hello/issues/678)): the Agent keeps a list of the portable passkeys; and the same day (option A of [linux-hello#708](https://github.com/LinuxHello/linux-hello/issues/708)): the list also holds the account names. See *Amendment 2026-12-23* for both.
+Accepted, 2026-12-22: option H, decided by the maintainer on [eggkeep#598](https://github.com/Eggkeep/eggkeep/issues/598). It changes a published security promise (invariant 2 of linux-hello's `AGENTS.md`). [Spike 0598](../spikes/0598-separate-passkey-database.md) tried it with a real KeePassXC; decision 7 comes from it. The provider is built (see the amendments). KeePassXC turned down the request of decision 6 on the same day (see *KeePassXC's answers*); the decision stands. Amended 2026-12-22 (accepted, option A of [eggkeep#661](https://github.com/Eggkeep/eggkeep/issues/661)): where the file lives, which account the bridge runs as, and how its password is kept and typed; see *Amendment 2026-12-22*. Amended 2026-12-23 (accepted, option A of [eggkeep#678](https://github.com/Eggkeep/eggkeep/issues/678)): the Agent keeps a list of the portable passkeys; and the same day (option A of [eggkeep#708](https://github.com/Eggkeep/eggkeep/issues/708)): the list also holds the account names. See *Amendment 2026-12-23* for both.
 
 ## Context
 
@@ -83,7 +83,7 @@ So the separate database is not a stopgap with an end in sight. Decision 6's swi
 
 ## Amendment 2026-12-22 (accepted): where the file lives and how it is opened
 
-Decided by the maintainer on [linux-hello#661](https://github.com/LinuxHello/linux-hello/issues/661) (option A). Built and tested: the bridge with its unit and profile, and the set-up of the file with its password kept in the TPM ([linux-hello#675](https://github.com/LinuxHello/linux-hello/issues/675)). So are signing in with the passkeys in the file and making new ones there, by the PIN or by a fingerprint in the unlock window ([linux-hello#580](https://github.com/LinuxHello/linux-hello/issues/580), [linux-hello#711](https://github.com/LinuxHello/linux-hello/issues/711)).
+Decided by the maintainer on [eggkeep#661](https://github.com/Eggkeep/eggkeep/issues/661) (option A). Built and tested: the bridge with its unit and profile, and the set-up of the file with its password kept in the TPM ([eggkeep#675](https://github.com/Eggkeep/eggkeep/issues/675)). So are signing in with the passkeys in the file and making new ones there, by the PIN or by a fingerprint in the unlock window ([eggkeep#580](https://github.com/Eggkeep/eggkeep/issues/580), [eggkeep#711](https://github.com/Eggkeep/eggkeep/issues/711)).
 
 The decision above had left open where the passkey file lives, which account the bridge runs as, and how the person gives Linux Hello the file's password. The bridge cannot be built without them. [Spike 0658](../spikes/0658-where-the-passkey-file-lives.md) tried the first two; the third is reasoned from the way the PIN travels today.
 
@@ -109,7 +109,7 @@ Tests the code will name: `the_passkey_database_password_opens_only_with_the_pin
 
 ## Amendment 2026-12-23 (accepted): the Agent keeps a list of the portable passkeys
 
-Decided by the maintainer on [linux-hello#678](https://github.com/LinuxHello/linux-hello/issues/678) (option A). Built and tested ([linux-hello#710](https://github.com/LinuxHello/linux-hello/issues/710)).
+Decided by the maintainer on [eggkeep#678](https://github.com/Eggkeep/eggkeep/issues/678) (option A). Built and tested ([eggkeep#710](https://github.com/Eggkeep/eggkeep/issues/710)).
 
 Before a browser asks the person anything, it asks the security key which passkeys it has. The person sees nothing of that question, so nobody has proved who they are at that moment. Portable passkeys are in an encrypted file that only the PIN, or a fingerprint in the unlock window, opens. Without an answer the browser moves on and never offers the passkey.
 
@@ -123,7 +123,7 @@ So the [Agent](../arc42/12-glossary.md#agent) keeps a list of what is in the fil
 
 **Option A,** in these parts:
 
-1. **What the list holds.** For each portable passkey the SHA-256 hash of the website's name and the passkey's credential ID, the number by which the website knows it. Also the account name and the date the passkey was made, so that the person can pick the account ([linux-hello#708](https://github.com/LinuxHello/linux-hello/issues/708), below). No key and no website name.
+1. **What the list holds.** For each portable passkey the SHA-256 hash of the website's name and the passkey's credential ID, the number by which the website knows it. Also the account name and the date the passkey was made, so that the person can pick the account ([eggkeep#708](https://github.com/Eggkeep/eggkeep/issues/708), below). No key and no website name.
 2. **Where.** One file per person in the Agent's own state directory, next to the [Credential Index](../arc42/12-glossary.md#credential-index), readable by the Agent only.
 3. **When it is renewed.** At each PIN entry that opens the person's keys, and at each creation or use of a portable passkey. Each renewal replaces the whole list.
 4. **What it decides.** Whether a website is told that a passkey exists, and whether the window opens. It never decides that a signature is made: after the gesture the bridge looks in the file itself, and a passkey that is no longer there gives "no credentials".
@@ -132,7 +132,7 @@ So the [Agent](../arc42/12-glossary.md#agent) keeps a list of what is in the fil
 
 **What this tells others.** The hash of a website's name can be guessed by trying known names, and the account names can simply be read. Someone who can read the Agent's state directory, which takes root's rights, can therefore learn which websites a person has portable passkeys for, and under which account, without the password of the file. The Credential Index already tells the same for passkeys in the TPM.
 
-**Why the account names are in the list.** With several passkeys for one website the person picks the account before a touch or the PIN counts ([ADR-0020](0020-presence-and-verification.md), amendment of 2026-12-23). At that moment the file is still closed, so the window can only show what the list holds. The first version of this amendment kept the names out and left the question open. The maintainer decided it on [linux-hello#708](https://github.com/LinuxHello/linux-hello/issues/708) the same day. The names are built and tested ([linux-hello#720](https://github.com/LinuxHello/linux-hello/issues/720)).
+**Why the account names are in the list.** With several passkeys for one website the person picks the account before a touch or the PIN counts ([ADR-0020](0020-presence-and-verification.md), amendment of 2026-12-23). At that moment the file is still closed, so the window can only show what the list holds. The first version of this amendment kept the names out and left the question open. The maintainer decided it on [eggkeep#708](https://github.com/Eggkeep/eggkeep/issues/708) the same day. The names are built and tested ([eggkeep#720](https://github.com/Eggkeep/eggkeep/issues/720)).
 
 | Option | Pros | Cons |
 | :-- | :-- | :-- |

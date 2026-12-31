@@ -20,7 +20,7 @@ STRUCTURIZR_UPSTREAM=hub.example/structurizr
 STRUCTURIZR_MIRROR=ghcr.example/org/structurizr
 STRUCTURIZR_TAG=v1
 ENV
-export LH_IMAGE_ENV="$work/image.env"
+export EK_IMAGE_ENV="$work/image.env"
 mkdir -p "$work/bin"; export PATH="$work/bin:$PATH"
 
 # --- resolve-image.sh with a stub engine: FAKE_PULL_OK lists the registries that deliver.

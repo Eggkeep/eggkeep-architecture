@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [dbus, naming, one-way-door, governance]
 tags: [adr, one-way-door, dbus]
-sources: ["https://dbus.freedesktop.org/doc/dbus-specification.html", "https://docs.flathub.org/docs/for-app-authors/requirements", "https://github.com/LinuxHello/linux-hello/blob/main/crates/linuxhello-dbus/src/lib.rs", "https://github.com/LinuxHello/linux-hello/issues/17", "../spikes/0007-pam-dbus-method-state.md", "../workspace.dsl"]
+sources: ["https://dbus.freedesktop.org/doc/dbus-specification.html", "https://docs.flathub.org/docs/for-app-authors/requirements", "https://github.com/Eggkeep/eggkeep/blob/main/crates/linuxhello-dbus/src/lib.rs", "https://github.com/Eggkeep/eggkeep/issues/17", "../spikes/0007-pam-dbus-method-state.md", "../workspace.dsl"]
 date: 2026-11-06
 ---
 
@@ -16,11 +16,11 @@ date: 2026-11-06
 
 Amended by [ADR-0038](0038-project-name-eggkeep.md) (accepted, 2026-12-30): with the rename of the project the prefix becomes `io.github.Eggkeep.`. Until that rename is carried out, the names below are the ones in the code.
 
-Accepted, 2026-11-06, on the maintainer's concurrence recorded in [issue #17](https://github.com/LinuxHello/linux-hello/issues/17#issuecomment-6696698496). On the same day the maintainer kept the mixed-case spelling and the `1` suffix after the two questions under [Context](#context) were put to them.
+Accepted, 2026-11-06, on the maintainer's concurrence recorded in [issue #17](https://github.com/Eggkeep/eggkeep/issues/17#issuecomment-6696698496). On the same day the maintainer kept the mixed-case spelling and the `1` suffix after the two questions under [Context](#context) were put to them.
 
 ## Context
 
-[GOVERNANCE.md](https://github.com/LinuxHello/linux-hello/blob/main/GOVERNANCE.md) and [AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md) (invariant 7) list D-Bus names as a one-way door that needs an ADR. The Agent's names were chosen without one and are already in code: `io.github.LinuxHello.Agent1` as bus name and interface, and `/io/github/LinuxHello/Agent1` as object path ([`linuxhello-dbus`](https://github.com/LinuxHello/linux-hello/blob/main/crates/linuxhello-dbus/src/lib.rs)). The model in [workspace.dsl](../workspace.dsl) quotes the same name.
+[GOVERNANCE.md](https://github.com/Eggkeep/eggkeep/blob/main/GOVERNANCE.md) and [AGENTS.md](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md) (invariant 7) list D-Bus names as a one-way door that needs an ADR. The Agent's names were chosen without one and are already in code: `io.github.LinuxHello.Agent1` as bus name and interface, and `/io/github/LinuxHello/Agent1` as object path ([`linuxhello-dbus`](https://github.com/Eggkeep/eggkeep/blob/main/crates/linuxhello-dbus/src/lib.rs)). The model in [workspace.dsl](../workspace.dsl) quotes the same name.
 
 Clients, bus policy files, AppArmor profiles and the portal hard-code these names, so a name cannot change after a release without breaking every installed copy.
 
@@ -67,7 +67,7 @@ Names in the namespace other than the Agent's are not decided here. They are add
 
 - The names are tied to the **GitHub organisation name**. If the organisation is renamed or the repository moves, the prefix stops matching where the project lives. The old names stay valid, but changing them later breaks every installed bus policy, AppArmor profile and client, so a move would mean a superseding ADR and a migration.
 - The mixed-case spelling deviates from the specification's recommendation. Names are compared exactly (an assumption not checked in the `dbus` source here), so `io.github.linuxhello.Agent1` would be a different name. Tools and people that expect lower-case will mistype it, and bus policy files and AppArmor rules must spell it exactly.
-- Spike [#14](https://github.com/LinuxHello/linux-hello/issues/14) (trademark risk of the product name) is still open and lists this ADR as something it blocks. Because the names come from the organisation, a different **product** name would not change them, but a different **organisation** name would. This ADR does not wait for #14. If #14 recommends a different organisation or product name, the maintainer decides before the first release, and a change is a superseding ADR.
+- Spike [#14](https://github.com/Eggkeep/eggkeep/issues/14) (trademark risk of the product name) is still open and lists this ADR as something it blocks. Because the names come from the organisation, a different **product** name would not change them, but a different **organisation** name would. This ADR does not wait for #14. If #14 recommends a different organisation or product name, the maintainer decides before the first release, and a change is a superseding ADR.
 - A breaking interface change costs a new name and a period when both versions run.
 
 ## Follow-up

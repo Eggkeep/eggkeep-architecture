@@ -49,7 +49,7 @@ Work that does not depend on the provider path continues as before: routing poli
 
 ### Amendment 2026-12-08 (accepted): option B is kept for the first release
 
-The decision above chose option B for the *first end-to-end test* and left open whether it is good enough for a real release: "a question the first test answers". [ADR-0017](0017-browser-path.md) set out what to check before release, point 2: the browsers people install, a real website and a hardware TPM. [Spike 0118](../spikes/0118-real-sites-and-installed-browsers.md) ran the browser and website part of that check ([linux-hello#118](https://github.com/LinuxHello/linux-hello/issues/118)). This amendment records what follows from it. The maintainer accepted option 1 on 2026-12-08.
+The decision above chose option B for the *first end-to-end test* and left open whether it is good enough for a real release: "a question the first test answers". [ADR-0017](0017-browser-path.md) set out what to check before release, point 2: the browsers people install, a real website and a hardware TPM. [Spike 0118](../spikes/0118-real-sites-and-installed-browsers.md) ran the browser and website part of that check ([eggkeep#118](https://github.com/Eggkeep/eggkeep/issues/118)). This amendment records what follows from it. The maintainer accepted option 1 on 2026-12-08.
 
 **What spike 0118 found** (Ubuntu 24.04 test VM, software TPM, 2026-12-08):
 
@@ -70,7 +70,7 @@ The decision above chose option B for the *first end-to-end test* and left open 
 1. **Option B stays for the first release.** Linux Hello reaches browsers as a roaming security key, as [ADR-0017](0017-browser-path.md) already decides for 1.0.
 2. **The user documentation says so.** It states that Linux Hello appears to websites as a security key, not as a built-in authenticator like Windows Hello or Touch ID, so a website that asks for a built-in authenticator will not offer or accept it. This goes into linux-hello's user documentation before the first release.
 3. **When to revisit.** A platform-authenticator path returns as a new ADR, as the decision above already foresees, when real websites that users need are shown to refuse a security key or to offer passkeys only to a platform authenticator. Reports from users of the first release are the expected source.
-4. **Not settled by this amendment:** the hardware TPM part of ADR-0017's check. It belongs to the budget check [linux-hello#210](https://github.com/LinuxHello/linux-hello/issues/210); [spike 0154](../spikes/0154-tpm-cost-per-passkey-assertion.md) measured one firmware TPM, where a sign-in took 1091 ms at best against a 700 ms budget.
+4. **Not settled by this amendment:** the hardware TPM part of ADR-0017's check. It belongs to the budget check [eggkeep#210](https://github.com/Eggkeep/eggkeep/issues/210); [spike 0154](../spikes/0154-tpm-cost-per-passkey-assertion.md) measured one firmware TPM, where a sign-in took 1091 ms at best against a 700 ms budget.
 
 **What this amendment makes easier:** the first release needs no browser extension, portal backend or store listing; the provider path is settled, so work can go to the remaining pieces ADR-0017 lists for 1.0.
 

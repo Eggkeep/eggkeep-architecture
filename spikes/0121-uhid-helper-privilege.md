@@ -8,7 +8,7 @@ concepts: [uhid, helper, apparmor, udev, libinput, attack-surface, virtual-ctap]
 tags: [spike, m0, security]
 sources: ["0094-virtual-ctap-end-to-end.md", "https://www.kernel.org/doc/html/latest/hid/uhid.html", "../adr/0005-provider-path.md"]
 date: 2026-11-08
-issue: https://github.com/LinuxHello/linux-hello/issues/121
+issue: https://github.com/Eggkeep/eggkeep/issues/121
 ---
 
 # Spike: Privilege and attack surface of the uhid helper

@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [tpm, root-key, policy-session, policy-signed, policy-nv, nv-index, clear-stclear, unlock, biometrics, lockout, invariant-1]
 tags: [adr, security, tpm]
-sources: ["../spikes/0136-biometric-match-ties-to-tpm.md", "../spikes/0011-tpm-root-key-change-auth.md", "../spikes/0142-revoke-old-root-key-blob.md", "0020-presence-and-verification.md", "0021-pin-transport.md", "https://github.com/LinuxHello/linux-hello/issues/136"]
+sources: ["../spikes/0136-biometric-match-ties-to-tpm.md", "../spikes/0011-tpm-root-key-change-auth.md", "../spikes/0142-revoke-old-root-key-blob.md", "0020-presence-and-verification.md", "0021-pin-transport.md", "https://github.com/Eggkeep/eggkeep/issues/136"]
 date: 2026-12-04
 ---
 
@@ -14,7 +14,7 @@ date: 2026-12-04
 
 ## Status
 
-Accepted, 2026-12-06, on the maintainer's decision (proposed 2026-12-04), for [linux-hello#136](https://github.com/LinuxHello/linux-hello/issues/136). The maintainer chose option B on 2026-11-17, with option C as the fallback if B does not hold on a hardware TPM. [Spike 0136](../spikes/0136-biometric-match-ties-to-tpm.md) showed B on a software TPM. The maintainer accepted the decision before the run on a hardware TPM, which is still open: the code for B may be written now, and the run must pass before that code is released. If B fails there, the decision becomes C (see *If B fails on hardware*) and this record gets an amendment.
+Accepted, 2026-12-06, on the maintainer's decision (proposed 2026-12-04), for [eggkeep#136](https://github.com/Eggkeep/eggkeep/issues/136). The maintainer chose option B on 2026-11-17, with option C as the fallback if B does not hold on a hardware TPM. [Spike 0136](../spikes/0136-biometric-match-ties-to-tpm.md) showed B on a software TPM. The maintainer accepted the decision before the run on a hardware TPM, which is still open: the code for B may be written now, and the run must pass before that code is released. If B fails there, the decision becomes C (see *If B fails on hardware*) and this record gets an amendment.
 
 ## Context
 
@@ -82,7 +82,7 @@ The hardware run must show, on one real TPM, that the match branch opens R after
 
 **In one sentence:** after each start of the machine the first unlock needs the PIN, and from then on a finger or the face that opens the screen also opens the window for passkeys, as the PIN does.
 
-Status of this amendment: accepted, 2026-12-28, on the maintainer's decision for [linux-hello#829](https://github.com/LinuxHello/linux-hello/issues/829), including that a finger or the face is enough after a suspend.
+Status of this amendment: accepted, 2026-12-28, on the maintainer's decision for [eggkeep#829](https://github.com/Eggkeep/eggkeep/issues/829), including that a finger or the face is enough after a suspend.
 
 **Why.** The decision above lets only the PIN open the *window*, the time in which a fingerprint may release a passkey, and every lock of the screen closes it. Used on a real machine, that rule asks for something people cannot do. The camera recognised the person within about two seconds and opened the screen before the PIN was typed, so the window stayed closed, and every website after that asked for the PIN. The maintainer's design is that a finger or the face is another way of giving the PIN, not a weaker method next to it. After a restart they want the PIN and nothing else.
 

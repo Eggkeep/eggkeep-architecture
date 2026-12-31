@@ -1,6 +1,6 @@
 ---
 type: architecture
-subject: "Arc42 section 8, user experience: what the user sees at every sign-in prompt, how methods are set up, and why Linux Hello needs its own channel for the prompt's state"
+subject: "Arc42 section 8, user experience: what the user sees at every sign-in prompt, how methods are set up, and why Eggkeep needs its own channel for the prompt's state"
 artifact: arc42-08-user-experience
 status: active
 owner: "@atterdag"
@@ -14,7 +14,7 @@ date: 2026-12-27
 
 Part of [section 8](08-crosscutting-concepts.md) of the [Arc42 architecture documentation](README.md).
 
-This note answers the question: what does the user see when Linux Hello asks who they are, and how do they set it up? Windows Hello is used by ordinary people and by companies because it is clear: the user always sees which method is running, can switch to another, and sets up a face or a fingerprint in a guided window. That sets the bar for Linux Hello. The note lists the requirements, explains the design they force, and says what is built. Terms that may be new to you are in the [glossary](12-glossary.md).
+This note answers the question: what does the user see when Eggkeep asks who they are, and how do they set it up? Windows Hello is used by ordinary people and by companies because it is clear: the user always sees which method is running, can switch to another, and sets up a face or a fingerprint in a guided window. That sets the bar for Eggkeep. The note lists the requirements, explains the design they force, and says what is built. Terms that may be new to you are in the [glossary](12-glossary.md).
 
 ## Requirements
 
@@ -28,16 +28,16 @@ The requirements are numbered UX1 to UX8 so that other notes can refer to them. 
 | UX4 | Failures are explained ("Face not recognised: try again or use the PIN"), and so is a lockout ("PIN locked for 3 min"). | Every prompt |
 | UX5 | The prompt looks and behaves the same on the login screen, the lock screen and in the Prompt UI. | Login screen, lock screen, Prompt UI |
 | UX6 | Face setup is guided: a camera picture, guided capture, an immediate recognition test, and a way to record again or delete. | System Settings |
-| UX7 | Fingerprint setup reuses KDE's own fingerprint window on its Users settings page, linked from Linux Hello's settings. | System Settings |
+| UX7 | Fingerprint setup reuses KDE's own fingerprint window on its Users settings page, linked from Eggkeep's settings. | System Settings |
 | UX8 | The first-run setup asks for the PIN first, because it is the root of trust, then offers face and fingerprint. | The setup wizard |
 
-Three of these cannot be met everywhere in version 1.0. UX1 and UX5 do not hold on the lock screen, which shows only the PAM module's text. That is not a matter of time: KDE does not let other programs add parts to its lock screen, so Linux Hello gave up both requirements there ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-12-27). UX6 is without a live camera picture in 1.0, as explained below.
+Three of these cannot be met everywhere in version 1.0. UX1 and UX5 do not hold on the lock screen, which shows only the PAM module's text. That is not a matter of time: KDE does not let other programs add parts to its lock screen, so Eggkeep gave up both requirements there ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-12-27). UX6 is without a live camera picture in 1.0, as explained below.
 
 ## The design these requirements force
 
 PAM, the framework through which a login screen asks "is this the right person?", talks to the screen only in text: it can send a line to show and receive what the user types. A login screen therefore cannot tell from PAM which method is running, and cannot show a fingerprint symbol at the right moment (UX1). Stacking the existing fingerprint and face modules one after the other would also make the user wait for one to time out before the next starts, which breaks UX3.
 
-So Linux Hello adds a second channel beside PAM. The PAM module only opens a *prompt*, the Agent's record of one sign-in attempt, and hands the conversation to the Agent ([ADR-0023](../adr/0023-pam-module-and-login-failure.md)). The Agent runs fprintd and Howdy at the same time and reports the live state on D-Bus with signals:
+So Eggkeep adds a second channel beside PAM. The PAM module only opens a *prompt*, the Agent's record of one sign-in attempt, and hands the conversation to the Agent ([ADR-0023](../adr/0023-pam-module-and-login-failure.md)). The Agent runs fprintd and Howdy at the same time and reports the live state on D-Bus with signals:
 
 - `MethodsAvailable`: which methods this prompt offers;
 - `ActiveMethods`: which are running now;
@@ -46,7 +46,7 @@ So Linux Hello adds a second channel beside PAM. The PAM module only opens a *pr
 
 The login screen and the Prompt UI draw from that state through one shared QML component, the *Auth Prompt*, which is why they look alike (UX5). Every prompt has an identifier that the PAM module and the screen work out independently, because PAM's text channel cannot carry it. The Agent sends the state only to the user the prompt belongs to, by method reply or by a signal addressed to that user, never broadcast to everyone ([ADR-0014](../adr/0014-agent-bus.md)). The lock screen shows the PAM module's text instead, on Plasma 6.6 and 6.8 ([ADR-0016](../adr/0016-prompt-hosts.md), amendment of 2026-11-21).
 
-*State:* the Agent's calls for opening and following a prompt, and the signals `MethodsAvailable`, `ActiveMethods`, `State`, `Result` and `Closed`, are built and tested. `ActiveMethods` is the list of methods running now, and `Result` carries a reason and a waiting time, as the amendment of [ADR-0014](../adr/0014-agent-bus.md) of 2026-11-17 decided. The Agent runs the methods, and the PAM module and the Auth Prompt are built too. Linux Hello's login screen uses only the message cards of the Auth Prompt so far: it shows what PAM passes on, not yet the live symbols of UX1.
+*State:* the Agent's calls for opening and following a prompt, and the signals `MethodsAvailable`, `ActiveMethods`, `State`, `Result` and `Closed`, are built and tested. `ActiveMethods` is the list of methods running now, and `Result` carries a reason and a waiting time, as the amendment of [ADR-0014](../adr/0014-agent-bus.md) of 2026-11-17 decided. The Agent runs the methods, and the PAM module and the Auth Prompt are built too. Eggkeep's login screen uses only the message cards of the Auth Prompt so far: it shows what PAM passes on, not yet the live symbols of UX1.
 
 ## Setting up the methods
 
@@ -58,7 +58,7 @@ Decided and not built: the person sees themselves in colour, with an outline for
 
 A live picture is the target for a later version, as on Windows Hello. If it is built, these rules apply:
 
-- The guidance ("face found", "too close", "turn slightly", "captured") comes from what the infrared sensor detects, never from the colour picture, so it reflects what is actually recorded. That needs detection results Howdy does not give; getting them means a change in Howdy or a component of Linux Hello's own, each a new ADR.
+- The guidance ("face found", "too close", "turn slightly", "captured") comes from what the infrared sensor detects, never from the colour picture, so it reflects what is actually recorded. That needs detection results Howdy does not give; getting them means a change in Howdy or a component of Eggkeep's own, each a new ADR.
 - The colour picture is only shown: never stored and never passed to Howdy.
 - The camera has one owner at a time. The test camera, a Logitech BRIO, starts its colour and infrared streams together only in some orders ([spike 0012](../spikes/0012-camera-rgb-ir-concurrent.md)), so while Howdy records it alone holds the infrared stream.
 - A computer without a colour camera shows the infrared picture in grey.
@@ -66,7 +66,7 @@ A live picture is the target for a later version, as on Windows Hello. If it is 
 
 ### One place for the sign-in methods
 
-KDE's System Settings has a Users page, where fingerprint setup already lives. Ideally face and PIN would sit next to it, but that page offers no way for another program to add entries ([spike 0010](../spikes/0010-kcm-users-extension-point.md)). So Linux Hello has its own settings page, placed next to Users in System Settings, with face, PIN and a link to KDE's fingerprint setup, which stays unchanged on the Users page. Entries on the Users page itself would need a change in KDE that is not planned.
+KDE's System Settings has a Users page, where fingerprint setup already lives. Ideally face and PIN would sit next to it, but that page offers no way for another program to add entries ([spike 0010](../spikes/0010-kcm-users-extension-point.md)). So Eggkeep has its own settings page, placed next to Users in System Settings, with face, PIN and a link to KDE's fingerprint setup, which stays unchanged on the Users page. Entries on the Users page itself would need a change in KDE that is not planned.
 
 ### Changing the PIN
 

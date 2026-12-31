@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [ai-assisted-development, governance, code-review]
 tags: [adr, process]
-sources: ["https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md", "https://github.com/LinuxHello/linux-hello/blob/main/CONTRIBUTING.md", "https://github.com/LinuxHello/linux-hello/blob/main/GOVERNANCE.md"]
+sources: ["https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md", "https://github.com/Eggkeep/eggkeep/blob/main/CONTRIBUTING.md", "https://github.com/Eggkeep/eggkeep/blob/main/GOVERNANCE.md"]
 date: 2026-11-01
 ---
 
@@ -18,7 +18,7 @@ Accepted, 2026-11-01. Amended 2026-11-01: Copilot may commit accepted suggestion
 
 ## Context
 
-Code is written with AI assistance and reviewed by behaviour ([GOVERNANCE.md](https://github.com/LinuxHello/linux-hello/blob/main/GOVERNANCE.md)). Three agents are available: a local model on the maintainer's own hardware, Claude (cloud) and GitHub Copilot. They differ in cost, privacy and capability: the local model is free to run and private but has a smaller context window and is weaker at multi-step work; Claude is stronger at design, review and security-sensitive code; Copilot is built into GitHub and the editor. Without fixed roles, work drifts to whichever tool is open, and nobody owns the backlog or the review.
+Code is written with AI assistance and reviewed by behaviour ([GOVERNANCE.md](https://github.com/Eggkeep/eggkeep/blob/main/GOVERNANCE.md)). Three agents are available: a local model on the maintainer's own hardware, Claude (cloud) and GitHub Copilot. They differ in cost, privacy and capability: the local model is free to run and private but has a smaller context window and is weaker at multi-step work; Claude is stronger at design, review and security-sensitive code; Copilot is built into GitHub and the editor. Without fixed roles, work drifts to whichever tool is open, and nobody owns the backlog or the review.
 
 ## Decision
 
@@ -29,7 +29,7 @@ Code is written with AI assistance and reviewed by behaviour ([GOVERNANCE.md](ht
 | **Assistant** | GitHub Copilot | Pull request summaries, commit messages for hand-made commits, a second automated review with suggested changes on every pull request; commits only when the maintainer accepts a suggestion or asks it to fix something |
 | **Maintainer** | @atterdag | Decides; merges; owns the architecture, threat model and security properties |
 
-The workflow, the brief format and the status labels are in [AGENTS.md](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#roles-and-workflow). Every change still passes the same required checks and is merged by the maintainer.
+The workflow, the brief format and the status labels are in [AGENTS.md](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#roles-and-workflow). Every change still passes the same required checks and is merged by the maintainer.
 
 Spikes stay with the lead: they need upstream research the local model cannot do offline.
 

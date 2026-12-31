@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [plasma, qml, dbus, cxx-qt, qtdbus, unsafe, auth-prompt, greeter, kcm]
 tags: [adr, plasma, security]
-sources: ["0014-agent-bus.md", "0016-prompt-hosts.md", "0026-clients-reach-the-agent-directly.md", "0027-settings-page-calls.md", "../workspace.dsl", "https://github.com/LinuxHello/linux-hello/issues/338"]
+sources: ["0014-agent-bus.md", "0016-prompt-hosts.md", "0026-clients-reach-the-agent-directly.md", "0027-settings-page-calls.md", "../workspace.dsl", "https://github.com/Eggkeep/eggkeep/issues/338"]
 date: 2026-11-22
 ---
 
@@ -14,13 +14,13 @@ date: 2026-11-22
 
 ## Status
 
-Accepted, 2026-11-22, on the maintainer's decision the same day (proposed 2026-11-22). The spike of point 1 ran first (see *Spike result*): option A needs a third module that is allowed `unsafe` code, and the maintainer allowed one, holding only the cxx-qt bridge declaration, as invariant 4 of `linux-hello`'s AGENTS.md requires. For [linux-hello#338](https://github.com/LinuxHello/linux-hello/issues/338). Amendment accepted 2026-11-22 on the maintainer's standing approval of the lead's recommendations: the greeter (see *Amendment 2026-11-22*). Amended 2026-12-24 (accepted): the setup wizard is a program of its own (see *Amendment 2026-12-24*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [linux-hello#794](https://github.com/LinuxHello/linux-hello/issues/794)), and built: the settings page becomes a category with one page per subject (see *Amendment 2026-12-27*).
+Accepted, 2026-11-22, on the maintainer's decision the same day (proposed 2026-11-22). The spike of point 1 ran first (see *Spike result*): option A needs a third module that is allowed `unsafe` code, and the maintainer allowed one, holding only the cxx-qt bridge declaration, as invariant 4 of `linux-hello`'s AGENTS.md requires. For [eggkeep#338](https://github.com/Eggkeep/eggkeep/issues/338). Amendment accepted 2026-11-22 on the maintainer's standing approval of the lead's recommendations: the greeter (see *Amendment 2026-11-22*). Amended 2026-12-24 (accepted): the setup wizard is a program of its own (see *Amendment 2026-12-24*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [eggkeep#794](https://github.com/Eggkeep/eggkeep/issues/794)), and built: the settings page becomes a category with one page per subject (see *Amendment 2026-12-27*).
 
 ## Context
 
 Linux Hello's screens on KDE Plasma are written in QML, the language Plasma's screens are made of: the login screen's greeter, the part in KDE's lock screen, the notification after sign-in, and the page in System Settings. They all get their information from the Linux Hello Agent, the system service that runs the fingerprint, the face and the PIN, over its D-Bus interface `io.github.LinuxHello.Agent1`. D-Bus is the message service programs on a Linux desktop use to call each other. The settings page also sends a PIN, over the Agent's PIN socket, never over D-Bus ([ADR-0021](0021-pin-transport.md)).
 
-QML cannot speak D-Bus by itself, and a screen may not start a program to do it ([ADR-0026](0026-clients-reach-the-agent-directly.md)). So every screen needs a small part in a compiled language that QML imports: it calls the Agent, follows its signals and hands the state to QML. The shared Auth Prompt module ([linux-hello#318](https://github.com/LinuxHello/linux-hello/issues/318)) already takes the Agent's state as one plain object; what is missing is the part that fills it. `workspace.dsl` says "Rust/cxx-qt" for the `plasma` container, but no ADR has weighed it, and building it has two consequences that need a decision first:
+QML cannot speak D-Bus by itself, and a screen may not start a program to do it ([ADR-0026](0026-clients-reach-the-agent-directly.md)). So every screen needs a small part in a compiled language that QML imports: it calls the Agent, follows its signals and hands the state to QML. The shared Auth Prompt module ([eggkeep#318](https://github.com/Eggkeep/eggkeep/issues/318)) already takes the Agent's state as one plain object; what is missing is the part that fills it. `workspace.dsl` says "Rust/cxx-qt" for the `plasma` container, but no ADR has weighed it, and building it has two consequences that need a decision first:
 
 - **`unsafe` code.** cxx-qt is a library that lets Rust code define objects QML can use. It works through generated glue between Rust and C++. Whether that glue puts `unsafe` into Linux Hello's own crate, or only into the cxx-qt library, is not checked. If it does, the crate needs an entry in `scripts/ci/unsafe-allowlist.txt`, a third audited module next to the TPM provider's and the PAM module's (invariant 4).
 - **Qt in the build.** Any option that compiles against Qt needs Qt's development files where it is built. The CI runners of `linux-hello` have none today, and the main Cargo workspace is built and tested on every pull request.
@@ -42,14 +42,14 @@ QML cannot speak D-Bus by itself, and a screen may not start a program to do it 
 
 ### Amendment 2026-11-22 (accepted): the greeter
 
-Linux Hello's own login screen is a *greeter* for greetd, a small login service that runs PAM and starts the chosen desktop, and leaves the screen to the greeter ([ADR-0016](0016-prompt-hosts.md), amendment of 2026-11-21; [spike 0311](../spikes/0311-greetd-greeter.md) answered yes). The greeter must talk to greetd over greetd's socket and, to say whether Linux Hello runs, to the Agent; QML can do neither ([linux-hello#319](https://github.com/LinuxHello/linux-hello/issues/319)).
+Linux Hello's own login screen is a *greeter* for greetd, a small login service that runs PAM and starts the chosen desktop, and leaves the screen to the greeter ([ADR-0016](0016-prompt-hosts.md), amendment of 2026-11-21; [spike 0311](../spikes/0311-greetd-greeter.md) answered yes). The greeter must talk to greetd over greetd's socket and, to say whether Linux Hello runs, to the Agent; QML can do neither ([eggkeep#319](https://github.com/Eggkeep/eggkeep/issues/319)).
 
 In plain words: greetd's protocol goes into the same Rust plugin as the Agent Link, and a very small program opens the greeter's QML window.
 
 1. **greetd in the plugin.** The QML plugin `io.github.LinuxHello.AgentLink` gets a second object, `Greetd`, that speaks greetd's socket protocol (`create_session`, `post_auth_message_response`, `start_session`, `cancel_session`, from greetd-ipc(7)) and lists the installed desktops from `/usr/share/wayland-sessions` and `/usr/share/xsessions`. It is declared in the same bridge module, so no new module is allowed `unsafe` code.
 2. **The program.** A crate and program `linuxhello-greeter` in `plasma/linuxhello-greeter/`, in the same Cargo workspace as the plugin (`plasma/`), that only creates the Qt application and loads the greeter's QML window. It uses cxx-qt-lib's safe calls and declares no bridge, so its root sets `#![forbid(unsafe_code)]`. The name is a one-way door and is decided here.
 3. **How greetd starts it.** greetd runs it under cage, a compositor that shows one program full screen, as greetd's own user: `command = "cage -s -- linuxhello-greeter"` in `/etc/greetd/config.toml`. The greeter starts no other program; greetd starts the chosen desktop (ADR-0026).
-4. **PAM.** greetd's PAM file includes `login`, so the greeter gets Linux Hello through Linux Hello's line in `login`, which the installer adds when it installs the greeter ([linux-hello#337](https://github.com/LinuxHello/linux-hello/issues/337)).
+4. **PAM.** greetd's PAM file includes `login`, so the greeter gets Linux Hello through Linux Hello's line in `login`, which the installer adds when it installs the greeter ([eggkeep#337](https://github.com/Eggkeep/eggkeep/issues/337)).
 
 ## Spike result
 
@@ -65,7 +65,7 @@ The maintainer allowed the third module on 2026-11-22, so option A stands.
 
 ### Amendment 2026-11-29 (accepted): the settings page's plugin is one small C++ file
 
-Linux Hello's page in KDE's System Settings is a KCM, a KDE Configuration Module (settings proposal A; [linux-hello#322](https://github.com/LinuxHello/linux-hello/issues/322)). [Spike 0450](../spikes/0450-settings-page-kcm.md) found that System Settings loads every page as a shared-library plugin through KDE's plugin factory, and reads the page's QML only from that plugin's compiled-in resources. cxx-qt, which the Agent Link uses, generates Qt objects but not KDE's plugin factory.
+Linux Hello's page in KDE's System Settings is a KCM, a KDE Configuration Module (settings proposal A; [eggkeep#322](https://github.com/Eggkeep/eggkeep/issues/322)). [Spike 0450](../spikes/0450-settings-page-kcm.md) found that System Settings loads every page as a shared-library plugin through KDE's plugin factory, and reads the page's QML only from that plugin's compiled-in resources. cxx-qt, which the Agent Link uses, generates Qt objects but not KDE's plugin factory.
 
 **Decision.** The settings page's plugin is one C++ file, `kcm_linuxhello.cpp`, with a `KQuickConfigModule` subclass that only registers the page and KDE's `K_PLUGIN_CLASS_WITH_JSON` factory. It holds no logic. The page itself is QML, compiled into the plugin with Qt's `rcc`, and it reaches the Agent only through the Agent Link, like the greeter. The plugin is built by a script with `g++`, `moc` and `rcc`, as `build-plugin.sh` builds the Agent Link, without CMake. It lives next to the Agent Link under `plasma/`, outside the main Cargo workspace, and its CI job is the `plasma` job's.
 
@@ -73,7 +73,7 @@ Linux Hello's page in KDE's System Settings is a KCM, a KDE Configuration Module
 
 ### Amendment 2026-12-24 (accepted): the setup wizard is a program of its own
 
-Decided by the Lead for [linux-hello#745](https://github.com/LinuxHello/linux-hello/issues/745), under the maintainer's instruction of 2026-12-24 that the Lead's recommendations stand; the maintainer reviews it when certifying.
+Decided by the Lead for [eggkeep#745](https://github.com/Eggkeep/eggkeep/issues/745), under the maintainer's instruction of 2026-12-24 that the Lead's recommendations stand; the maintainer reviews it when certifying.
 
 Linux Hello does nothing for a person until they have a PIN, so the first run needs a guide: the PIN first, because it is the root of trust, then a finger and the face for those who want them (UX8 in [user experience](../arc42/08-user-experience.md#requirements)).
 
@@ -94,7 +94,7 @@ Linux Hello does nothing for a person until they have a PIN, so the first run ne
 
 ### Amendment 2026-12-27 (accepted): one settings page per subject
 
-Everything about Linux Hello is on one page in KDE's System Settings today: the state, the PIN, the fingers, the face, the passkeys and a table. The maintainer found it too long and without order when walking through it ([linux-hello#786](https://github.com/LinuxHello/linux-hello/issues/786)). It becomes a category, "Linux Hello" under *System*, with one short page per subject. The amendment of 2026-11-29 speaks of one page and one plugin, so this one says how several are built.
+Everything about Linux Hello is on one page in KDE's System Settings today: the state, the PIN, the fingers, the face, the passkeys and a table. The maintainer found it too long and without order when walking through it ([eggkeep#786](https://github.com/Eggkeep/eggkeep/issues/786)). It becomes a category, "Linux Hello" under *System*, with one short page per subject. The amendment of 2026-11-29 speaks of one page and one plugin, so this one says how several are built.
 
 1. **One plugin per page.** System Settings knows a page by the file name of its plugin, so each page is a plugin of its own.
 2. **Still one C++ file.** All plugins are compiled from the same `kcm_linuxhello.cpp`, each with its own description and its own QML. The file only registers a page, and the review rule of 2026-11-29 stays.

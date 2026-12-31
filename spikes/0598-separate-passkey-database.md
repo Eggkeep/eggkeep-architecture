@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [keepassxc, keepassxc-provider, kdbx, portable-passkeys, client-data]
 tags: [spike, keepassxc, passkeys]
-sources: ["0580-keepassxc-behind-the-virtual-key.md", "../adr/0035-portable-passkeys-in-a-separate-database.md", "https://github.com/LinuxHello/linux-hello/issues/598", "https://crates.io/crates/keepass/0.18.9", "https://github.com/keepassxreboot/keepassxc/tree/2.7.10/src"]
+sources: ["0580-keepassxc-behind-the-virtual-key.md", "../adr/0035-portable-passkeys-in-a-separate-database.md", "https://github.com/Eggkeep/eggkeep/issues/598", "https://crates.io/crates/keepass/0.18.9", "https://github.com/keepassxreboot/keepassxc/tree/2.7.10/src"]
 date: 2026-12-22
-issue: https://github.com/LinuxHello/linux-hello/issues/598
+issue: https://github.com/Eggkeep/eggkeep/issues/598
 ---
 
 # Spike 0598: one passkey file, used by both Linux Hello and KeePassXC

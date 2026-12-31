@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [prompt-ui, systemd, wayland, qt, plasma, session]
 tags: [spike, m0, security]
-sources: ["../adr/0034-prompt-ui-program.md", "0177-prompt-launch-by-the-system-manager.md", "https://github.com/LinuxHello/linux-hello/issues/616", "https://github.com/LinuxHello/linux-hello/issues/175"]
+sources: ["../adr/0034-prompt-ui-program.md", "0177-prompt-launch-by-the-system-manager.md", "https://github.com/Eggkeep/eggkeep/issues/616", "https://github.com/Eggkeep/eggkeep/issues/175"]
 date: 2026-12-22
-issue: https://github.com/LinuxHello/linux-hello/issues/616
+issue: https://github.com/Eggkeep/eggkeep/issues/616
 ---
 
 # Spike: Can the prompt window reach the display from its system unit, and end with the session?

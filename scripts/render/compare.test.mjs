@@ -8,8 +8,8 @@ import { words, sameWords, compareDirs } from './compare.mjs';
 const svg = (...lines) => `<svg><style>.a{fill:red}</style>${lines.map((l) => `<text><tspan>${l}</tspan></text>`).join('')}</svg>`;
 
 test('line wrapping and geometry do not count as a difference', () => {
-  const a = svg('Linux Hello Agent');
-  const b = '<svg width="9"><style>.b{}</style><text><tspan>Linux Hello</tspan><tspan>Agent</tspan></text></svg>';
+  const a = svg('Eggkeep Agent');
+  const b = '<svg width="9"><style>.b{}</style><text><tspan>Eggkeep</tspan><tspan>Agent</tspan></text></svg>';
   assert.ok(sameWords(a, b));
 });
 

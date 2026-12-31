@@ -6,7 +6,7 @@ status: proposed
 owner: "@atterdag"
 concepts: [ai-assisted-development, governance, supply-chain]
 tags: [adr, process, agents]
-sources: ["0004-agent-roles.md", "0006-attested-quality-gates-and-releases.md", "https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md", "https://github.com/LinuxHello/linux-hello/blob/main/GOVERNANCE.md"]
+sources: ["0004-agent-roles.md", "0006-attested-quality-gates-and-releases.md", "https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md", "https://github.com/Eggkeep/eggkeep/blob/main/GOVERNANCE.md"]
 date: 2026-11-05
 ---
 
@@ -40,7 +40,7 @@ GitHub issues and their `status:` labels are the only shared state between the l
 
 A scheduled Claude Code task with this repository attached runs a few times a day, within the ADR-0004 amendment's limits (no merging, no pushes to `main`, no settings). Each run:
 
-1. turns `status:needs-brief` issues into briefs ([AGENTS.md, The brief](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#the-brief)) and moves them to `status:ready`;
+1. turns `status:needs-brief` issues into briefs ([AGENTS.md, The brief](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#the-brief)) and moves them to `status:ready`;
 2. reviews `status:in-review` pull requests against their briefs, pushes small fixes, and returns larger ones with a review comment;
 3. comments on `status:blocked` issues with a diagnosis, and rewrites or splits the brief when the brief was the cause;
 4. keeps `docs/` current;
@@ -61,18 +61,18 @@ A systemd user timer on the maintainer's workstation runs a loop script around t
 
 ### Sign-off and signatures
 
-Unattended commits carry **no `Signed-off-by:`** and need no commit signature, because nobody has reviewed them when they are made. The maintainer certifies them at merge, as for the lead's and Copilot's commits ([AGENTS.md, Certification under the DCO](https://github.com/LinuxHello/linux-hello/blob/main/AGENTS.md#certification-under-the-dco), [ADR-0031](0031-lead-works-under-standing-rules.md)). The commit on `main` is GitHub's signed squash commit, and the dco check on `main` requires the maintainer's Signed-off-by on it. Runs started by hand while the maintainer watches may still sign off.
+Unattended commits carry **no `Signed-off-by:`** and need no commit signature, because nobody has reviewed them when they are made. The maintainer certifies them at merge, as for the lead's and Copilot's commits ([AGENTS.md, Certification under the DCO](https://github.com/Eggkeep/eggkeep/blob/main/AGENTS.md#certification-under-the-dco), [ADR-0031](0031-lead-works-under-standing-rules.md)). The commit on `main` is GitHub's signed squash commit, and the dco check on `main` requires the maintainer's Signed-off-by on it. Runs started by hand while the maintainer watches may still sign off.
 
 ### Harness by evidence
 
 The harness is chosen by measurement, not by assumption. The lead writes three trial briefs within the current limit (about 300 changed lines, at most five files). Each runs through both candidate harnesses, Aider and Claude Code, on the same local model with the same context window. The harness that passes `make gates` and the test-name check more often becomes the default, and this ADR records the result before acceptance. The brief limit in AGENTS.md stays until the trials show what the model completes within its context.
 
-**Result.** The trials, their protocol, the scoring rule and every run, with the lead's conformance review of each, are recorded in [linux-hello#55](https://github.com/LinuxHello/linux-hello/issues/55).
+**Result.** The trials, their protocol, the scoring rule and every run, with the lead's conformance review of each, are recorded in [eggkeep#55](https://github.com/Eggkeep/eggkeep/issues/55).
 
-- Trials 1 ([#53](https://github.com/LinuxHello/linux-hello/issues/53)) and 2 ([#54](https://github.com/LinuxHello/linux-hello/issues/54)) had no successful run for either harness.
-- Trial 3 ([#38](https://github.com/LinuxHello/linux-hello/issues/38)) had no successful run either, and was split into 3a ([#61](https://github.com/LinuxHello/linux-hello/issues/61)), 3b ([#62](https://github.com/LinuxHello/linux-hello/issues/62)) and 3c ([#63](https://github.com/LinuxHello/linux-hello/issues/63)), each run with both harnesses.
-- Accepted as delivered: Aider 1 (3c, [#81](https://github.com/LinuxHello/linux-hello/pull/81)), Claude Code 0. #81 was closed unmerged because Claude Code's run on the same brief had already been merged.
-- Accepted after a small lead fix-up: Aider on 3a ([#64](https://github.com/LinuxHello/linux-hello/pull/64)); Claude Code on 3b ([#79](https://github.com/LinuxHello/linux-hello/pull/79), fix-up [#80](https://github.com/LinuxHello/linux-hello/pull/80)). Claude Code's 3c run ([#82](https://github.com/LinuxHello/linux-hello/pull/82)) passed the gates but broke the brief's constraints and needed fix-up [#83](https://github.com/LinuxHello/linux-hello/pull/83).
+- Trials 1 ([#53](https://github.com/Eggkeep/eggkeep/issues/53)) and 2 ([#54](https://github.com/Eggkeep/eggkeep/issues/54)) had no successful run for either harness.
+- Trial 3 ([#38](https://github.com/Eggkeep/eggkeep/issues/38)) had no successful run either, and was split into 3a ([#61](https://github.com/Eggkeep/eggkeep/issues/61)), 3b ([#62](https://github.com/Eggkeep/eggkeep/issues/62)) and 3c ([#63](https://github.com/Eggkeep/eggkeep/issues/63)), each run with both harnesses.
+- Accepted as delivered: Aider 1 (3c, [#81](https://github.com/Eggkeep/eggkeep/pull/81)), Claude Code 0. #81 was closed unmerged because Claude Code's run on the same brief had already been merged.
+- Accepted after a small lead fix-up: Aider on 3a ([#64](https://github.com/Eggkeep/eggkeep/pull/64)); Claude Code on 3b ([#79](https://github.com/Eggkeep/eggkeep/pull/79), fix-up [#80](https://github.com/Eggkeep/eggkeep/pull/80)). Claude Code's 3c run ([#82](https://github.com/Eggkeep/eggkeep/pull/82)) passed the gates but broke the brief's constraints and needed fix-up [#83](https://github.com/Eggkeep/eggkeep/pull/83).
 - Claude Code was faster, and it was the only harness to pass in a first round (3b, about 3 minutes).
 
 By the scoring rule (more successes, then fewer repair rounds, then less time) Aider wins 1–0. **The maintainer chose Aider as the default `LH_HARNESS`.**
@@ -85,8 +85,8 @@ What the trials showed, and what follows from them:
 
 **Found after the trials.** The first runs with Aider as the default (#39, #40, #85) showed two faults in how the workstation script drove Aider. Both worked against Aider in the trials, and neither affected Claude Code:
 
-- **URL fetching.** Aider offers to fetch every URL in the conversation, and the script's `--yes-always` accepted. Every clippy error links to its lint page, so a repair round after a lint failure pasted Clippy's documentation into the prompt: 598k tokens for the 64k window on [#39](https://github.com/LinuxHello/linux-hello/issues/39), and most likely the 294k-token prompt of trial 2.
-- **Files appended to themselves.** In Aider's diff format an edit block with an empty SEARCH section creates a file, and on an existing file Aider appends it. The model rewrites files that way whatever the brief says, so `restrict.rs` (3a), `merge.rs` (3b), `query.rs` ([#40](https://github.com/LinuxHello/linux-hello/issues/40)) and `view.rs` ([#85](https://github.com/LinuxHello/linux-hello/issues/85)) ended up holding copies of themselves, and the repair rounds never recovered.
+- **URL fetching.** Aider offers to fetch every URL in the conversation, and the script's `--yes-always` accepted. Every clippy error links to its lint page, so a repair round after a lint failure pasted Clippy's documentation into the prompt: 598k tokens for the 64k window on [#39](https://github.com/Eggkeep/eggkeep/issues/39), and most likely the 294k-token prompt of trial 2.
+- **Files appended to themselves.** In Aider's diff format an edit block with an empty SEARCH section creates a file, and on an existing file Aider appends it. The model rewrites files that way whatever the brief says, so `restrict.rs` (3a), `merge.rs` (3b), `query.rs` ([#40](https://github.com/Eggkeep/eggkeep/issues/40)) and `view.rs` ([#85](https://github.com/Eggkeep/eggkeep/issues/85)) ended up holding copies of themselves, and the repair rounds never recovered.
 
 The workstation script now runs Aider with URL detection off, in its `whole` edit format (each reply replaces the file), and stops a run as soon as a file holds a second copy of itself. With them, the trials' numbers understate what Aider can do; they do not change the choice. The fixes are untested against a live model until the next run.
 

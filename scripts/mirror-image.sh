@@ -8,7 +8,7 @@
 # credential itself. The copy is by manifest, all platforms (--all), unchanged
 # (--preserve-digests), so the destination digest equals the pinned one or the script fails.
 set -euo pipefail
-env_file="${LH_IMAGE_ENV:-$(dirname "${BASH_SOURCE[0]}")/image.env}"
+env_file="${EK_IMAGE_ENV:-$(dirname "${BASH_SOURCE[0]}")/image.env}"
 # shellcheck source=scripts/image.env
 source "$env_file"
 command -v skopeo >/dev/null 2>&1 || { echo "skopeo is not installed (sudo apt install skopeo)" >&2; exit 1; }

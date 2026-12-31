@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [virtual-ctap, uhid, uhid-helper, d-bus, bus-policy, udev, apparmor, naming]
 tags: [adr, naming, security]
-sources: ["0005-provider-path.md", "0012-dbus-names.md", "0014-agent-bus.md", "0025-virtual-key-per-user-session.md", "../spikes/0094-virtual-ctap-end-to-end.md", "../spikes/0121-uhid-helper-privilege.md", "../spikes/0138-virtual-ctap-session-binding.md", "../workspace.dsl", "https://github.com/LinuxHello/linux-hello/issues/531"]
+sources: ["0005-provider-path.md", "0012-dbus-names.md", "0014-agent-bus.md", "0025-virtual-key-per-user-session.md", "../spikes/0094-virtual-ctap-end-to-end.md", "../spikes/0121-uhid-helper-privilege.md", "../spikes/0138-virtual-ctap-session-binding.md", "../workspace.dsl", "https://github.com/Eggkeep/eggkeep/issues/531"]
 date: 2026-12-08
 ---
 
@@ -14,7 +14,7 @@ date: 2026-12-08
 
 ## Status
 
-Accepted, 2026-12-09: option A, decided by the maintainer on [linux-hello#540](https://github.com/LinuxHello/linux-hello/issues/540). The input rule's number corrected to 72 the same day ([linux-hello#541](https://github.com/LinuxHello/linux-hello/issues/541)). Proposed 2026-12-08 for [linux-hello#531](https://github.com/LinuxHello/linux-hello/issues/531).
+Accepted, 2026-12-09: option A, decided by the maintainer on [eggkeep#540](https://github.com/Eggkeep/eggkeep/issues/540). The input rule's number corrected to 72 the same day ([eggkeep#541](https://github.com/Eggkeep/eggkeep/issues/541)). Proposed 2026-12-08 for [eggkeep#531](https://github.com/Eggkeep/eggkeep/issues/531).
 
 ## Context
 
@@ -46,7 +46,7 @@ Two things are still open, and the helper cannot be built without them:
    | systemd unit | `linuxhello-ctap.service` |
    | Bus name, interface and object path | `io.github.LinuxHello.Ctap1`, `/io/github/LinuxHello/Ctap1` |
    | udev rule that lets the helper open `/dev/uhid` | `70-linuxhello-uhid.rules` |
-   | udev rule that hides input devices made through `uhid` | `72-linuxhello-uhid-input.rules`: it must run after systemd's `71-seat.rules`, which tags every input device for the seat, and before `73-seat-late.rules`, which acts on the tags (spike 0121, evidence 6; corrected on [linux-hello#541](https://github.com/LinuxHello/linux-hello/issues/541)) |
+   | udev rule that hides input devices made through `uhid` | `72-linuxhello-uhid-input.rules`: it must run after systemd's `71-seat.rules`, which tags every input device for the seat, and before `73-seat-late.rules`, which acts on the tags (spike 0121, evidence 6; corrected on [eggkeep#541](https://github.com/Eggkeep/eggkeep/issues/541)) |
 
    `ctap` names what the program does, speak CTAP2 for Linux Hello, and matches the container's name. It follows the pattern of the names that exist: `linuxhello-agent`, `linuxhello-tpm-provider`, `linuxhello-face-helper`.
 
@@ -76,9 +76,9 @@ Two things are still open, and the helper cannot be built without them:
 
 **Easier:**
 
-- The helper ([linux-hello#531](https://github.com/LinuxHello/linux-hello/issues/531)) can be built: the brief can name its crate, files and interface.
+- The helper ([eggkeep#531](https://github.com/Eggkeep/eggkeep/issues/531)) can be built: the brief can name its crate, files and interface.
 - The bus policy for `Ctap1` is one rule (only `linuxhello` may call), tested like the Agent's.
-- The Agent's logind work ([linux-hello#533](https://github.com/LinuxHello/linux-hello/issues/533)) has a call to make and an error to handle.
+- The Agent's logind work ([eggkeep#533](https://github.com/Eggkeep/eggkeep/issues/533)) has a call to make and an error to handle.
 
 **Harder:**
 

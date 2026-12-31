@@ -17,14 +17,14 @@ sources:
   - https://github.com/flatpak/xdg-desktop-portal/pull/705
   - https://github.com/flatpak/xdg-desktop-portal/pull/1537
 date: 2026-11-07
-issue: https://github.com/LinuxHello/linux-hello/issues/33
+issue: https://github.com/Eggkeep/eggkeep/issues/33
 ---
 
 # Spike: own browser extension in front of the broker
 
 ## Question
 
-Issue [#33](https://github.com/LinuxHello/linux-hello/issues/33) adds a third 1.0 browser fallback: a Linux Hello web extension that reaches the ADR-0005 broker through a native-messaging host. Two assumptions decide whether it is viable:
+Issue [#33](https://github.com/Eggkeep/eggkeep/issues/33) adds a third 1.0 browser fallback: a Linux Hello web extension that reaches the ADR-0005 broker through a native-messaging host. Two assumptions decide whether it is viable:
 
 1. **Origin.** Can the extension get the requesting origin from the browser rather than the page, in both Firefox and Chromium, and can the native host refuse every caller except that extension?
 2. **Confined browsers.** Can a Firefox shipped as a Snap or Flatpak start our native-messaging host on KDE Plasma?

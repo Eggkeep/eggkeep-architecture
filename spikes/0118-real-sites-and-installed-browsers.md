@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [virtual-ctap-authenticator, browsers, relying-party, platform-authenticator, snap, flatpak]
 tags: [spike, passkeys, browsers]
-sources: ["../adr/0005-provider-path.md", "0094-virtual-ctap-end-to-end.md", "0120-resident-keys-presence-and-uv.md", "https://github.com/LinuxHello/linux-hello/issues/118", "https://webauthn.io/", "https://www.webauthn.me/", "https://demo.yubico.com/webauthn-technical/registration", "https://www.w3.org/TR/webauthn-3/"]
+sources: ["../adr/0005-provider-path.md", "0094-virtual-ctap-end-to-end.md", "0120-resident-keys-presence-and-uv.md", "https://github.com/Eggkeep/eggkeep/issues/118", "https://webauthn.io/", "https://www.webauthn.me/", "https://demo.yubico.com/webauthn-technical/registration", "https://www.w3.org/TR/webauthn-3/"]
 date: 2026-12-08
-issue: https://github.com/LinuxHello/linux-hello/issues/118
+issue: https://github.com/Eggkeep/eggkeep/issues/118
 ---
 
 # Spike 0118: the virtual authenticator on real websites, in installed browsers

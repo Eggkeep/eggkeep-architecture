@@ -14,6 +14,8 @@ date: 2026-11-17
 
 An architecture decision record (ADR) is a short note that records one decision about Linux Hello: the problem, the options weighed, the choice, and what follows from it. This index lists every ADR in number order, with one sentence on what it decides. [Section 9 of the architecture documentation](../arc42/09-architecture-decisions.md) explains how to read an ADR and groups the same decisions by topic. An ADR marked *proposed* is not yet decided; one marked *rejected* was considered and not adopted; one marked *superseded* was replaced by a later one.
 
+The project was called Linux Hello until 30 December 2026 ([ADR-0038](0038-project-name-eggkeep.md)). Records written before that day keep the old name, also in names such as `linuxhello-agent`, which is `eggkeep-agent` today. Only their links were changed.
+
 - [ADR-0001: Monorepo with split guardrails](0001-monorepo-with-split-guardrails.md): all code lives in one repository, one crate per part, with rules that keep a later split easy.
 - [ADR-0002: Licence LGPL-3.0-or-later](0002-licence-lgpl-3-or-later.md): all code is under the LGPL, version 3 or later, with contributions certified under the DCO.
 - [ADR-0003: Destructive reset, no recovery key](0003-destructive-reset.md): a forgotten PIN is reset by deleting the user's keys; there is no recovery key.

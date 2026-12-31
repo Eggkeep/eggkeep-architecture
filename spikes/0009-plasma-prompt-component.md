@@ -15,10 +15,10 @@ sources:
   - https://invent.kde.org/plasma/plasma-login-manager/-/tree/v6.8.2
   - https://invent.kde.org/plasma/kscreenlocker/-/tree/v6.6.6
   - https://github.com/systemd/systemd/tree/v259
-  - https://github.com/LinuxHello/linux-hello/blob/main/crates/linuxhello-dbus/src/lib.rs
+  - https://github.com/Eggkeep/eggkeep/blob/main/crates/linuxhello-dbus/src/lib.rs
   - ../spikes/0007-pam-dbus-method-state.md
 date: 2026-11-08
-issue: https://github.com/LinuxHello/linux-hello/issues/9
+issue: https://github.com/Eggkeep/eggkeep/issues/9
 ---
 
 # Spike: Third-party prompt in the Plasma login manager and kscreenlocker

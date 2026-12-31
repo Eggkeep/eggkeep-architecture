@@ -6,9 +6,9 @@ status: answered
 owner: "@atterdag"
 concepts: [kcm, settings-page, plasma, agent-link, qml, cxx-qt]
 tags: [spike, plasma, ux]
-sources: ["../notes/ui-proposals-2026-11.md", "../adr/0027-settings-page-calls.md", "../adr/0028-plasma-agent-backend.md", "0343-lock-screen-shell-package.md", "https://github.com/LinuxHello/linux-hello/issues/450", "https://github.com/LinuxHello/linux-hello/issues/322", "https://invent.kde.org/frameworks/kcmutils/-/tree/v6.24.1"]
+sources: ["../notes/ui-proposals-2026-11.md", "../adr/0027-settings-page-calls.md", "../adr/0028-plasma-agent-backend.md", "0343-lock-screen-shell-package.md", "https://github.com/Eggkeep/eggkeep/issues/450", "https://github.com/Eggkeep/eggkeep/issues/322", "https://invent.kde.org/frameworks/kcmutils/-/tree/v6.24.1"]
 date: 2026-11-29
-issue: https://github.com/LinuxHello/linux-hello/issues/450
+issue: https://github.com/Eggkeep/eggkeep/issues/450
 ---
 
 # Spike 0450: Linux Hello's settings page as a System Settings module
@@ -17,7 +17,7 @@ This note answers how Linux Hello's page in KDE's System Settings can be built. 
 
 ## Question
 
-The maintainer chose one page of Linux Hello in System Settings, next to KDE's Users page (settings proposal A in [the UI proposals](../notes/ui-proposals-2026-11.md), [linux-hello#322](https://github.com/LinuxHello/linux-hello/issues/322)). A page in System Settings is a *KCM*, a KDE Configuration Module ([glossary](../arc42/12-glossary.md#kcm)). Its interface is written in QML, the language Plasma's screens are made of. Linux Hello's other screens are QML too. They reach the Linux Hello Agent, the system service that runs the fingerprint, the face and the PIN, through the *Agent Link*, a QML plugin written in Rust ([ADR-0028](../adr/0028-plasma-agent-backend.md)). So far no part of Linux Hello is written in C++.
+The maintainer chose one page of Linux Hello in System Settings, next to KDE's Users page (settings proposal A in [the UI proposals](../notes/ui-proposals-2026-11.md), [eggkeep#322](https://github.com/Eggkeep/eggkeep/issues/322)). A page in System Settings is a *KCM*, a KDE Configuration Module ([glossary](../arc42/12-glossary.md#kcm)). Its interface is written in QML, the language Plasma's screens are made of. Linux Hello's other screens are QML too. They reach the Linux Hello Agent, the system service that runs the fingerprint, the face and the PIN, through the *Agent Link*, a QML plugin written in Rust ([ADR-0028](../adr/0028-plasma-agent-backend.md)). So far no part of Linux Hello is written in C++.
 
 The question: **can Linux Hello's settings page be a KCM on Plasma 6.6 whose QML imports the Agent Link, and which way of building its plugin works with the least new code and tooling?** Three ways were considered:
 
@@ -36,7 +36,7 @@ One working day, in the desktop test VM. It took half of one.
 **What was built** (spike code in the maintainer's workstation repository, `scripts/spike-0450/`, never shipped):
 
 - `kcm_linuxhello.cpp`: a `KQuickConfigModule` subclass whose constructor only sets the page's buttons, and `K_PLUGIN_CLASS_WITH_JSON`, KDE's macro that makes the plugin factory. That's 20 lines.
-- `kcm_linuxhello.json`: the page's name, description, icon, search words and its place in System Settings. The spike's file named the category `users`, which does not exist; KDE's Users page is in `system-administration`, System Settings' "System" group, and the page built for [linux-hello#452](https://github.com/LinuxHello/linux-hello/issues/452) uses that and shows next to Users.
+- `kcm_linuxhello.json`: the page's name, description, icon, search words and its place in System Settings. The spike's file named the category `users`, which does not exist; KDE's Users page is in `system-administration`, System Settings' "System" group, and the page built for [eggkeep#452](https://github.com/Eggkeep/eggkeep/issues/452) uses that and shows next to Users.
 - `ui/main.qml`: a page that imports the Agent Link, asks the Agent whether it answers, and says so.
 - `build.sh`: the build, with `g++` and two Qt tools, and no CMake. The tools are `moc`, Qt's meta-object compiler, which writes the extra code every Qt object and plugin needs, and `rcc`, its resource compiler, which builds files such as QML into a library.
 
@@ -67,6 +67,6 @@ Two smaller findings: KCoreAddons warns when the metadata states an `Id` ("This 
 What this changes:
 
 - [ADR-0028](../adr/0028-plasma-agent-backend.md) gets an amendment for the KCM: one C++ file that only registers the page, built by a script, and the page's logic in QML and the Agent Link.
-- The work of [linux-hello#322](https://github.com/LinuxHello/linux-hello/issues/322) can be split into issues with briefs: the plugin and an empty page; the Agent Link calls the page needs; the status section; the PIN section with the first-run steps; and the table of where each method works.
+- The work of [eggkeep#322](https://github.com/Eggkeep/eggkeep/issues/322) can be split into issues with briefs: the plugin and an empty page; the Agent Link calls the page needs; the status section; the PIN section with the first-run steps; and the table of where each method works.
 
 In one sentence: Linux Hello's settings page can be a System Settings module today, built from 20 lines of C++ that only register a QML page, which talks to the Agent through the existing Agent Link.

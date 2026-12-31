@@ -7,7 +7,7 @@
 # alone goes to stdout. Exits 1 if neither registry delivers it.
 set -euo pipefail
 engine="${1:?usage: resolve-image.sh docker|podman}"
-env_file="${LH_IMAGE_ENV:-$(dirname "${BASH_SOURCE[0]}")/image.env}"
+env_file="${EK_IMAGE_ENV:-$(dirname "${BASH_SOURCE[0]}")/image.env}"
 # shellcheck source=scripts/image.env
 source "$env_file"
 

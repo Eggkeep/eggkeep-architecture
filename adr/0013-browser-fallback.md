@@ -6,7 +6,7 @@ status: superseded
 owner: "@atterdag"
 concepts: [webauthn, browser-extension, native-messaging, origin, snap, flatpak]
 tags: [adr, upstream]
-sources: ["../spikes/0006-browser-webauthn-portal.md", "../spikes/0033-own-extension-origin-and-confined-native-messaging.md", "0005-provider-path.md", "../arc42/04-solution-strategy.md", "../arc42/08-crosscutting-concepts.md", "https://github.com/LinuxHello/linux-hello/issues/33"]
+sources: ["../spikes/0006-browser-webauthn-portal.md", "../spikes/0033-own-extension-origin-and-confined-native-messaging.md", "0005-provider-path.md", "../arc42/04-solution-strategy.md", "../arc42/08-crosscutting-concepts.md", "https://github.com/Eggkeep/eggkeep/issues/33"]
 date: 2026-11-07
 ---
 

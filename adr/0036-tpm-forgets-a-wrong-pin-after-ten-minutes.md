@@ -6,7 +6,7 @@ status: accepted
 owner: "@atterdag"
 concepts: [tpm, lockout, dictionary-attack, lockout-auth, pin]
 tags: [adr, security, tpm, pin]
-sources: ["0024-agent-status-interface.md", "0027-settings-page-calls.md", "https://learn.microsoft.com/windows/security/hardware-security/tpm/tpm-fundamentals#anti-hammering", "https://github.com/LinuxHello/linux-hello/issues/831"]
+sources: ["0024-agent-status-interface.md", "0027-settings-page-calls.md", "https://learn.microsoft.com/windows/security/hardware-security/tpm/tpm-fundamentals#anti-hammering", "https://github.com/Eggkeep/eggkeep/issues/831"]
 date: 2026-12-28
 ---
 
@@ -14,7 +14,7 @@ date: 2026-12-28
 
 ## Status
 
-Accepted, 2026-12-28, on the maintainer's decision the same day: option A of [linux-hello#831](https://github.com/LinuxHello/linux-hello/issues/831). The trial below then showed a cost that the question had not named, for disks that are encrypted with a PIN in the same chip. The maintainer confirmed the decision knowing that. Built with linux-hello#831 and tested on a software TPM; not tried on a real one.
+Accepted, 2026-12-28, on the maintainer's decision the same day: option A of [eggkeep#831](https://github.com/Eggkeep/eggkeep/issues/831). The trial below then showed a cost that the question had not named, for disks that are encrypted with a PIN in the same chip. The maintainer confirmed the decision knowing that. Built with eggkeep#831 and tested on a software TPM; not tried on a real one.
 
 ## Context
 

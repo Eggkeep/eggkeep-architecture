@@ -6,9 +6,9 @@ status: open
 owner: "@atterdag"
 concepts: [prompt, prompt-host, greetd, greeter, lock-screen, pam-linuxhello, dbus, subscribe]
 tags: [spike, plasma, security]
-sources: ["../adr/0014-agent-bus.md", "../adr/0016-prompt-hosts.md", "../adr/0023-pam-module-and-login-failure.md", "0311-greetd-greeter.md", "https://github.com/LinuxHello/linux-hello/issues/317"]
+sources: ["../adr/0014-agent-bus.md", "../adr/0016-prompt-hosts.md", "../adr/0023-pam-module-and-login-failure.md", "0311-greetd-greeter.md", "https://github.com/Eggkeep/eggkeep/issues/317"]
 date: 2026-11-22
-issue: https://github.com/LinuxHello/linux-hello/issues/317
+issue: https://github.com/Eggkeep/eggkeep/issues/317
 ---
 
 # Spike: how a screen part finds and follows the PAM module's prompt
@@ -68,4 +68,4 @@ Three things are missing or wrong:
 4. **The greeter's user becomes a prompt host** through the Agent's configuration, read from the admin policy directory or the unit; which of the two is left to the ADR amendment.
 5. **To be tested in the VM** before the amendment is accepted: under greetd (from Ubuntu 26.04's archive) a greeter running as `_greetd` receives `PromptStarted` for a login and can subscribe; it receives nothing for a `sudo` in another terminal; and on KDE's lock screen a second process of the person cannot close the lock screen's prompt.
 
-What this changes: an amendment to ADR-0014 (the access rules) and to the interface of `io.github.LinuxHello.Agent1`; the Auth Prompt QML module ([#318](https://github.com/LinuxHello/linux-hello/issues/318)) and the greeter ([#319](https://github.com/LinuxHello/linux-hello/issues/319)) use `WatchPrompts`. The PAM module does not change.
+What this changes: an amendment to ADR-0014 (the access rules) and to the interface of `io.github.LinuxHello.Agent1`; the Auth Prompt QML module ([#318](https://github.com/Eggkeep/eggkeep/issues/318)) and the greeter ([#319](https://github.com/Eggkeep/eggkeep/issues/319)) use `WatchPrompts`. The PAM module does not change.
