@@ -34,7 +34,7 @@ Such a place is a *package repository*: files on a web server, with a list that 
 
 ## Decision
 
-1. **Address:** `https://linuxhello.github.io/linux-hello/apt/`, a part of the site that `linux-hello` publishes already. There is no separate Git repository for it.
+1. **Address:** `https://eggkeep.github.io/eggkeep/apt/` (until the renaming of 2026-12-30, [ADR-0038](0038-project-name-eggkeep.md): `https://linuxhello.github.io/linux-hello/apt/`), a part of the site that `linux-hello` publishes already. There is no separate Git repository for it.
 2. **Contents:** the packages of the releases, for each supported Ubuntu release apart, because they differ. A release exists only after the maintainer has certified the code (ADR-0032) and made the tag (ADR-0006). Nothing from `main` alone gets in.
 3. **Key:** a new one that signs this repository and nothing else. The maintainer makes it and keeps the main key offline. The release workflow holds only a signing subkey, which can be replaced. No agent ever sees either.
 4. **When it is signed:** once for each release, in the release workflow, which attaches the finished repository to the release. The site only unpacks the newest one. So a push to `main` never comes near the key.
