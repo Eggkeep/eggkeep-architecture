@@ -54,5 +54,6 @@ The project was called Linux Hello until 30 December 2026 ([ADR-0038](0038-proje
 - [ADR-0036: The TPM forgets a wrong PIN after ten minutes, where its settings are free](0036-tpm-forgets-a-wrong-pin-after-ten-minutes.md) (accepted): where nobody has set the chip's administration password, Linux Hello shortens the time after which the TPM forgets a wrong try, as Windows does, and keeps no such password.
 - [ADR-0037: The packages come from a repository of our own, filled from releases](0037-own-package-repository.md) (accepted): an apt repository on the project's site with its own signing key, which holds only packages of certified releases.
 - [ADR-0038: The project is renamed to Eggkeep before its first release](0038-project-name-eggkeep.md) (accepted; supersedes ADR-0022 and amends ADR-0012): the name Linux Hello is close to Microsoft's WINDOWS HELLO and contains the trade mark Linux, so the project takes a name of its own while nobody has installed a release.
+- [ADR-0039: A small service of its own changes the login screen for the page in System Settings](0039-login-page-in-system-settings.md) (proposed): the page *Login page* turns Eggkeep's login screen on and off and sets its wallpaper through a small service that asks for an administrator, and not through the Agent.
 
 New ADRs start from [the template](../templates/adr.md).
