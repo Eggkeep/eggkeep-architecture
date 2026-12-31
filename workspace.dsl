@@ -56,12 +56,18 @@ workspace "Eggkeep" "Biometric- and PIN-gated passkeys and secrets for the Linux
                 authPrompt = component "Auth Prompt QML Component" "Shared method indicator and switcher; renders Agent auth state (UX1-UX5). One QML module in the system QML directory, imported by every host below (spike 0009)" "QML"
                 agentLink = component "Agent Link" "The QML plugin io.github.Eggkeep.AgentLink: follows a prompt over the Agent's D-Bus interface (Ping, WatchPrompts, Subscribe, GetState and the state signals) and hands the Auth Prompt its state; Rust with cxx-qt, one bridge module allowed unsafe code (ADR-0028)" "Rust, cxx-qt"
                 promptUi = component "Prompt UI" "In-session presence, verification and credential/provider-choice dialogs, and the PIN for a change on a settings page, outside the calling app. Shows the relying-party id from the request and labels from the Credential Index, never client text; program eggkeep-prompt, a confined process (own AppArmor profile, not dumpable) that only the Agent starts, as eggkeep-prompt@<uid>.service (ADR-0034); a click is never a verification (spike 0120, ADR-0020)" "Rust, QML"
-                greeter = component "Eggkeep Greeter" "Eggkeep's own login screen: the program eggkeep-greeter, run by greetd under cage. It shows every PAM question and line with its kind, lists the installed desktops from the session files and starts the chosen one through greetd. Talks to greetd's socket through the Greetd object of the Agent Link plugin, and to the Agent only to ask whether it runs; runs no command (ADR-0016, amendment of 2026-11-21; ADR-0028, amendment of 2026-11-22)" "QML, Rust"
+                greeter = component "Eggkeep Greeter" "Eggkeep's own login screen: the program eggkeep-greeter, run by greetd under cage. It shows every PAM question and line with its kind, lists the installed desktops from the session files and starts the chosen one through greetd. Talks to greetd's socket through the Greetd object of the Agent Link plugin. Follows the sign-in that runs through the Agent, shows which methods it takes, and sends the empty answer when a finger or a face was recognised; runs no command (ADR-0016, amendment of 2026-11-21; ADR-0028, amendment of 2026-11-22)" "QML, Rust"
                 kcm = component "Eggkeep Settings Module" "Own settings page next to Users in System Settings (kcm_users has no extension point, spike 0010): methods, policy (UX7a)" "KCM, QML"
                 faceEnrol = component "Face Enrolment Module" "Capture, recognition test and delete through Howdy; status text and the test result, no live preview in 1.0 (ADR-0015; UX6a deferred)" "QML, Rust"
                 pinSettings = component "PIN Settings" "Change PIN, rules, lockout status, forgot-PIN link (UX7b)" "QML"
                 wizard = component "Enrolment Wizard" "First run: PIN, then optional fingerprint and face (UX8); program eggkeep-setup, opened once at the first login of a person without a PIN (ADR-0028)" "Rust, QML"
                 usersKcmPatch = component "Users Page Entries" "Optional, not planned: Face and PIN entries beside fingerprint need an upstream change to kcm_users in plasma-workspace (spike 0010)" "QML patch"
+            }
+
+            loginSettings = container "Login Screen Settings" "Turns Eggkeep's own login screen on and off and keeps its wallpaper, for the page Login page in System Settings: io.github.Eggkeep.LoginScreen1 on the system bus, started when it is called and gone a minute after the last call; polkit asks for an administrator before each change; confined, holds no secret and never decodes a picture (ADR-0039)" "Rust, D-Bus-activated systemd unit" {
+                loginScreenApi = component "Login Screen Interface" "What is set now, on or off, a wallpaper as an open file, no wallpaper; asks polkit about the caller's own bus connection before a change" "zbus"
+                wallpaperStore = component "Wallpaper Store" "Copies a PNG or JPEG of at most 20 MB from the open file it was given to one fixed place that the login screen can read" "Rust"
+                loginSwitch = component "Login Screen Switch" "Reads and changes which program shows the login screen, with the command eggkeep-greetd" "Rust"
             }
 
             cli = container "eggkeep-ctl" "Enrol, change PIN, reset, inspect" "Rust CLI" {
@@ -97,6 +103,7 @@ workspace "Eggkeep" "Biometric- and PIN-gated passkeys and secrets for the Linux
         apparmor = softwareSystem "AppArmor" "Kernel LSM, mandatory access control" "External"
         tetragon = softwareSystem "Tetragon" "eBPF runtime security (optional)" "External"
         udev = softwareSystem "udev" "Creates device files and sets who may open them. Eggkeep ships two rules: /dev/uhid for the uhid helper only (spike 0121), and each virtual key's hidraw file for the one user named in its uniq field, without the uaccess tag (71-eggkeep-session-key.rules, ADR-0025)" "External"
+        accountsService = softwareSystem "AccountsService" "Ubuntu's service for what the desktop knows about a person; keeps one picture per account where login screens can read it" "External"
         logind = softwareSystem "systemd-logind" "Tracks sessions and seats: which session is in front on a seat, and whether it is locked (LockedHint)" "External"
         journald = softwareSystem "systemd-journald" "System log" "External"
         logStack = softwareSystem "Log stack" "e.g. Alloy, Loki, Grafana" "External"
@@ -136,6 +143,14 @@ workspace "Eggkeep" "Biometric- and PIN-gated passkeys and secrets for the Linux
         kcm -> pinSettings "Opens"
         kcm -> dbusApi "Reads and writes settings" "D-Bus"
         kcm -> policyStore "Writes user policy" "TOML"
+        kcm -> loginScreenApi "Turns the login screen on or off, hands over a wallpaper as an open file (ADR-0039)" "D-Bus"
+        kcm -> accountsService "Sets the person's own picture" "D-Bus"
+        loginScreenApi -> wallpaperStore "Hands over the open file"
+        loginScreenApi -> loginSwitch "On, off, what is set"
+        loginSwitch -> greetd "Sets which login screen greetd shows, and whether greetd shows it" "files under /etc"
+        greeter -> agentLink "Follows the sign-in and talks to greetd through it"
+        greeter -> accountsService "Shows the person's picture" "file"
+        greeter -> wallpaperStore "Shows the wallpaper" "file"
         wizard -> dbusApi "Reads whether there is a PIN and what can be recorded here, sets the first PIN, starts the recording of a finger or the face, through the Agent Link (ADR-0027, ADR-0028)" "D-Bus"
         wizard -> pinSocket "Sends the PIN the person typed, nothing else (ADR-0021)" "Unix socket, SO_PEERCRED"
         faceEnrol -> howdy "Enrol, test, delete through the Agent's face calls, which the face helper serves with howdy add and compare.py; no preview or detection results (ADR-0015; ADR-0023, amendment 2026-12-02)" "subprocess"
@@ -292,6 +307,10 @@ workspace "Eggkeep" "Biometric- and PIN-gated passkeys and secrets for the Linux
             autoLayout lr
         }
         component plasma "Plasma" {
+            include *
+            autoLayout lr
+        }
+        component loginSettings "LoginSettings" {
             include *
             autoLayout lr
         }
