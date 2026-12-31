@@ -2,7 +2,7 @@
 type: adr
 subject: A small service of its own changes the login screen for the page in System Settings
 artifact: adr
-status: proposed
+status: accepted
 owner: "@atterdag"
 concepts: [login-screen, system-settings, polkit, privilege-separation, one-way-door, dbus]
 tags: [adr, login-screen, one-way-door, plasma]
@@ -14,7 +14,7 @@ date: 2026-12-31
 
 ## Status
 
-Proposed, 2026-12-31. Nothing of it is built. The maintainer asked for the page on 2026-12-31 ([eggkeep#960](https://github.com/Eggkeep/eggkeep/issues/960)); this record asks how it may change the computer.
+Accepted, 2026-12-31, on the maintainer's decision the same day (option A on [eggkeep#961](https://github.com/Eggkeep/eggkeep/issues/961)). Decided, not yet built. The maintainer asked for the page the same day ([eggkeep#960](https://github.com/Eggkeep/eggkeep/issues/960)); this record says how it may change the computer.
 
 ## Context
 
@@ -30,14 +30,14 @@ The maintainer wants a page named **Login page** among Eggkeep's pages in KDE's 
 
 | Option | Pros | Cons |
 | :-- | :-- | :-- |
-| **A. A small service of its own**, started by the system bus when the page asks and ended when it is done (recommended) | It can do these few things and nothing else; it holds no secret; a fault in it cannot reach the PIN | One more program with root's rights, and one more name on the system bus |
+| **A. A small service of its own**, started by the system bus when the page asks and ended when it is done (chosen) | It can do these few things and nothing else; it holds no secret; a fault in it cannot reach the PIN | One more program with root's rights, and one more name on the system bus |
 | B. The Agent does it | No new program and no new name | The Agent guards the PIN. It would get the right to change which program shows the login screen, a right that a fault in it could misuse |
 | C. A helper made with KAuth, KDE's own way to do this | Less code of ours | It brings Qt and KDE's libraries into a program with root's rights, and works in KDE only |
 | D. The page only shows the commands | Nothing new | Not what was asked for: people have to open a terminal |
 
 ## Decision
 
-Proposed: option A.
+Option A.
 
 1. **The service** is the program `eggkeep-login-settings` in the package `eggkeep-greeter`. On the system bus it is `io.github.Eggkeep.LoginScreen1`. The bus starts it when it is called, and it ends itself after a minute without a call.
 2. **It can do four things:** say what is set now, turn Eggkeep's login screen on or off with the same steps as `eggkeep-greetd switch` and `disable`, take a wallpaper, and take it away again. The first needs no permission. For the others polkit asks for an administrator, under one action named `io.github.Eggkeep.login-screen.change`.

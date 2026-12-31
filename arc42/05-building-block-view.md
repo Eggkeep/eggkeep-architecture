@@ -55,6 +55,7 @@ The table lists the containers so that you can look one up. The subsections afte
 | [TPM Credential Provider](#tpm-credential-provider) | Creates and uses passkeys whose private keys never leave the TPM | Built; tested on a software TPM only |
 | [KeePassXC Provider Bridge](#keepassxc-provider-bridge) | Signs with passkeys that are kept in a file of the password manager KeePassXC | Built |
 | [Plasma Integration](#plasma-integration) | Everything the user sees in KDE Plasma: the sign-in prompt, the passkey window, the login screen and the settings | Partly built |
+| [Login Screen Settings](#login-screen-settings) | A small service that turns Eggkeep's own login screen on and off and keeps its wallpaper, for the page *Login page* in System Settings | Decided, not built |
 | [`eggkeep-ctl`](#eggkeep-ctl) | A command-line tool for the user and the administrator | Partly built |
 | [User Policy](#user-policy-and-admin-policy) | One file per user with the rules that user chose | Built |
 | [Admin Policy](#user-policy-and-admin-policy) | Files with the rules the administrator set, which win over the user's | Built |
@@ -126,6 +127,16 @@ The table lists the containers so that you can look one up. The subsections afte
 
 **State: partly built.** The login screen, the passkey window and the settings page are built. They are tested in a virtual machine with Plasma, except the sections of the settings page for the fingers, the face, the reset and the passkey file, which are tested with a stand-in for the Agent. The setup wizard for the first run is built and its PIN step is tested in a virtual machine; a finger and the face are tested there with a stand-in.
 
+### Login Screen Settings
+
+**What it is.** A small service, `eggkeep-login-settings`, that changes the login screen for a person who asks for it on the page *Login page* in KDE's System Settings. It turns Eggkeep's own login screen on and off and keeps its wallpaper.
+
+**Why it is a part of its own.** The login screen belongs to the whole computer, so only an administrator may change it, and the settings page runs as the person. The [Agent](#eggkeep-agent) could do it, but it guards the PIN, and a fault in it could then also change which program people type their PIN into. So this service can do these few things and nothing else ([ADR-0039](../adr/0039-login-page-in-system-settings.md)).
+
+**How it works.** The system bus starts it when the page calls it, and it ends a minute after the last call. Before each change it has [polkit](12-glossary.md#polkit) ask for an administrator. A wallpaper reaches it as an open file, so that it cannot be made to read a file that the person may not read.
+
+**State: decided, not built.**
+
 ### eggkeep-ctl
 
 **What it is.** A command-line tool.
@@ -165,6 +176,7 @@ If a file cannot be trusted, for example because it does not parse, the Agent fa
 | TPM Credential Provider | `crates/eggkeep-tpm-provider` |
 | KeePassXC Provider Bridge | `crates/eggkeep-kpxc-bridge` |
 | Plasma Integration | `plasma/` |
+| Login Screen Settings | `crates/eggkeep-login-settings` (not built yet) |
 | `eggkeep-ctl` | `crates/eggkeep-ctl` |
 | User Policy, Admin Policy | written by the Agent and the administrator; an example is `policy/policy.example.toml` |
 | Security Profiles | `security/` |
@@ -283,6 +295,20 @@ Notice that one shared component, the Auth Prompt, is embedded wherever Eggkeep 
 | Face Enrolment Module | Record a face, test it and delete it through Howdy; shows text and the test result, no live picture in version 1.0 ([ADR-0015](../adr/0015-face-capture-and-enrolment.md)). | Built; tested with a stand-in for the Agent, not with a camera |
 | Enrolment Wizard | The first-run setup, the program `eggkeep-setup`: a PIN first, then a finger and the face if the user wants them ([ADR-0028](../adr/0028-plasma-agent-backend.md), amendment of 2026-12-24). It opens once by itself, at the first login of a person who has no PIN. | Built; the PIN tested in a virtual machine on Ubuntu 24.04 and 26.04, a finger and the face with a stand-in for the Agent |
 | Users Page Entries | Face and PIN entries on KDE's Users page. Would need a change in KDE; optional and not planned. | Not planned |
+
+### Login Screen Settings (components)
+
+The diagram shows the three pieces of the service and who uses them: the settings page on one side, the login service greetd and the login screen on the other.
+
+![C4 component view of Login Screen Settings: the Login Screen Interface, which the settings page calls, and behind it the Wallpaper Store and the Login Screen Switch](../diagrams/LoginSettings.svg)
+
+Notice that the login screen only reads the wallpaper; it cannot change it.
+
+| Component | What it does | State |
+| :-- | :-- | :-- |
+| Login Screen Interface | Answers the page, and asks polkit before each change. | Decided, not built |
+| Wallpaper Store | Copies a PNG or JPEG picture from an open file to one fixed place. | Decided, not built |
+| Login Screen Switch | Turns Eggkeep's login screen on and off. | Decided, not built |
 
 ### CLI
 
