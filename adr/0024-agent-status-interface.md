@@ -14,7 +14,7 @@ date: 2026-11-17
 
 ## Status
 
-Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [eggkeep#214](https://github.com/Eggkeep/eggkeep/issues/214), the interface behind [#155](https://github.com/Eggkeep/eggkeep/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/Eggkeep/eggkeep/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([eggkeep#825](https://github.com/Eggkeep/eggkeep/issues/825); proposed 2026-12-27): a locked PIN is said before the sign-in (see *Amendment 2026-12-27*). Amendment accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/Eggkeep/eggkeep-architecture/pull/207) ([eggkeep#830](https://github.com/Eggkeep/eggkeep/issues/830)): a PIN that is paused to protect the TPM (see *Amendment 2026-12-28*). Amended 2026-12-29 (accepted, option A of [eggkeep#844](https://github.com/Eggkeep/eggkeep/issues/844)): the person is told once how many wrong PINs were typed while they were away; see *Amendment 2026-12-29*. Amended 2026-12-29 a second time (accepted, option A of [eggkeep#901](https://github.com/Eggkeep/eggkeep/issues/901)): a TPM that is only software is said, and gets no new PIN; see *Amendment 2026-12-29, second part*.
+Accepted, 2026-11-17, on the maintainer's decision the same day (proposed 2026-11-17). Answers [eggkeep#214](https://github.com/Eggkeep/eggkeep/issues/214), the interface behind [#155](https://github.com/Eggkeep/eggkeep/issues/155) (the offline `linuxhello-ctl status` and `doctor`, built) and [#213](https://github.com/Eggkeep/eggkeep/issues/213) (status on the login and lock screens). A new D-Bus method is a one-way door (AGENTS.md invariant 7), so it needed the maintainer's decision, which is given. Amendment accepted 2026-11-21, on the maintainer's standing approval of the lead's recommendations (proposed 2026-11-21): the conditions at a sign-in prompt, `GetPromptStatus` (see *Amendment 2026-11-21*). Amendment accepted 2026-11-22 on the same standing approval: the days of `pin-expires-soon` travel as the code's parameter (see *Amendment 2026-11-22*). Amendment accepted 2026-12-28, on the maintainer's decision the same day ([eggkeep#825](https://github.com/Eggkeep/eggkeep/issues/825); proposed 2026-12-27): a locked PIN is said before the sign-in (see *Amendment 2026-12-27*). Amendment accepted 2026-12-28, by the maintainer's merge of [pull request 207](https://github.com/Eggkeep/eggkeep-architecture/pull/207) ([eggkeep#830](https://github.com/Eggkeep/eggkeep/issues/830)): a PIN that is paused to protect the TPM (see *Amendment 2026-12-28*). Amended 2026-12-29 (accepted, option A of [eggkeep#844](https://github.com/Eggkeep/eggkeep/issues/844)): the person is told once how many wrong PINs were typed while they were away; see *Amendment 2026-12-29*. Amended 2026-12-29 a second time (accepted, option A of [eggkeep#901](https://github.com/Eggkeep/eggkeep/issues/901)): a TPM that is only software is said, and gets no new PIN; see *Amendment 2026-12-29, second part*. Amendment **proposed** 2026-12-31, not yet decided ([eggkeep#977](https://github.com/Eggkeep/eggkeep/issues/977)): a computer on which passkeys cannot work says so; see *Amendment 2026-12-31*.
 
 ## Context
 
@@ -222,6 +222,36 @@ Accepted, 2026-12-29, on the maintainer's decision the same day (option A of [eg
 **What this does not promise.** The TPM names itself, so whoever controls the host of a virtual machine can make it lie: the check finds a mistake, not an attacker. The software TPMs of VMware, Hyper-V and cloud providers are not recognised, because how they name themselves was not checked; they count as hardware.
 
 **Tests:** `no_new_pin_on_a_software_tpm`, `a_tpm_that_does_not_say_what_it_is_gets_no_new_pin`, `an_administrator_can_allow_a_software_tpm`, `a_person_cannot_allow_a_software_tpm_for_themselves`, `a_pin_that_is_set_can_be_changed_on_a_software_tpm`, `status_says_why_a_software_tpm_gets_no_pin`, `status_warns_of_a_software_tpm_where_a_pin_is_set`, `a_software_tpm_says_that_it_is_one`.
+
+### Amendment 2026-12-31 (proposed): a computer on which passkeys cannot work says so
+
+Proposed, 2026-12-31. The maintainer has not decided yet, and nothing of this is built. It is the open part of [eggkeep#977](https://github.com/Eggkeep/eggkeep/issues/977).
+
+**In one sentence:** when Eggkeep cannot create a person's virtual security key, a new code, `passkeys-unavailable`, says that no website will find a passkey, and why.
+
+**Why.** A passkey is a key that signs a person in to a website in place of a password. A browser finds Eggkeep's passkeys through a *virtual security key*: a security key that exists only in software and looks to the browser like one in a USB port. The helper `eggkeep-ctap`, a small service of Eggkeep, creates it with `uhid`, a module (a part that can be loaded) of the Linux kernel ([ADR-0030](0030-uhid-helper-names-and-agent-link.md)). The small kernel that Ubuntu 24.04 uses in virtual machines comes without that module. Passkeys then do not work, and nothing says so: the services run, `eggkeep-ctl status` finds nothing wrong, and the browser behaves as if no key existed. This was met on 2026-12-31 while the first release was tested.
+
+**The proposal,** in these parts:
+
+1. **`passkeys-unavailable: <reason>`** in `GetStatus`, the call with which the settings page and `eggkeep-ctl status` ask the Agent what is wrong. The severity is `warning`. The reason is one of two words:
+   - `no-module`: the kernel has no `uhid`. The sentence: "Passkeys do not work on this computer, because its Linux kernel has no uhid module. Eggkeep needs it to show browsers a security key."
+   - `other`: the key could not be created for another reason. The sentence: "Passkeys do not work now, because Eggkeep could not create its security key. The system's log says why."
+2. **How the Agent knows.** It asks the helper for the key whenever a person's session comes to the front, and today it drops a refusal. It keeps the last answer for each person instead, and forgets it once a key was created. The Agent does not look at the kernel or at a file itself, so its confinement does not change.
+3. **How the helper says which it is.** It answers `CreateKey` with `Unavailable` today. When the module is missing it answers with a new error name, `NoKernelModule`. Error names are a closed set to which names may be added ([ADR-0014](0014-agent-bus.md)). An Agent that does not know the name reports `other`.
+4. **What is not claimed.** While the person's session is not in front, or the helper has not been asked, nothing is reported. An unknown answer is not a fault.
+5. **Not at a sign-in.** `GetPromptStatus` never names the code, because passkeys have no part in opening the session.
+6. **No message on the desktop.** After a sign-in only `severe` conditions, and a few about the PIN, are shown there. In a virtual machine that nobody uses for passkeys, a message at every sign-in would be a nuisance.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. A code of its own** (recommended) | The person sees the reason where they look for it: on the settings page and in `eggkeep-ctl status` | Two more names, a code and an error, that cannot be taken back |
+| B. Only a line in the system's log ([eggkeep#980](https://github.com/Eggkeep/eggkeep/issues/980)) | No new name | Only somebody who reads logs finds it |
+| C. The installation refuses to install without the module | Nobody is left with half of Eggkeep | The PIN, the finger and the face work without the module and would be refused too; a kernel update can remove the module later |
+
+- **What becomes easier.** Somebody whose browser finds no passkey reads the reason in one place, and a report to the project holds it, because the guide for testers asks for the output of `eggkeep-ctl status`.
+- **What becomes harder.** The Agent keeps one more fact for each person, and the code and the error name are fixed from the first release that has them.
+
+Tests the code will name: `status_says_that_the_kernel_has_no_uhid_module`, `status_says_when_the_security_key_could_not_be_created`, `a_key_that_was_created_ends_the_report`, `a_key_that_was_not_asked_for_claims_nothing`, `the_sign_in_screens_say_nothing_of_passkeys`.
 
 ## Consequences
 
