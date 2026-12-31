@@ -279,7 +279,7 @@ The program that shows the login screen after boot and starts the user's session
 
 ### logind
 
-The systemd service that keeps track of who is logged in: each login is a *session*, and each session belongs to a *seat*. It tells other programs when a session comes to the front, goes to the background or sets its *locked hint* (the screen is locked). Eggkeep's Agent listens to it to decide when the virtual security key may exist ([spike 0138](../spikes/0138-virtual-ctap-session-binding.md)).
+The systemd service that keeps track of who is logged in: each login is a *session*, and each session belongs to a *seat*. It tells other programs when a session comes to the front, goes to the background or sets its *locked hint* (the screen is locked). Eggkeep's Agent listens to it to decide when the virtual security key may exist ([spike 0138](../spikes/0138-virtual-ctap-session-binding.md)). It also restarts the computer and shuts it down for a program that may ask for it.
 
 ### PAM
 
