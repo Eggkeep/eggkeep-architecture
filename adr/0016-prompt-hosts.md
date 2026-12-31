@@ -14,7 +14,7 @@ date: 2026-11-08
 
 ## Status
 
-Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*). Amendment accepted 2026-12-26, on the maintainer's decision the same day (option A on [eggkeep#766](https://github.com/Eggkeep/eggkeep/issues/766)): SDDM gets PAM lines of its own, which correct point 2 (see *Amendment 2026-12-26*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [eggkeep#768](https://github.com/Eggkeep/eggkeep/issues/768)): the lock screen keeps the PAM module's text, and the slot is no longer a goal (see *Amendment 2026-12-27*). Amendment accepted 2026-12-28, on the maintainer's decision the same day (option A on [eggkeep#854](https://github.com/Eggkeep/eggkeep/issues/854)): one line of text on SDDM's login screen after a restart (see *Amendment 2026-12-28*).
+Accepted, 2026-11-08, on the maintainer's decision the same day (proposed 2026-11-08). Amendment accepted 2026-11-21, on the maintainer's decision the same day (proposed 2026-11-21), with point 7 added on the maintainer's decision of 2026-11-22: Linux Hello's own login screen as a greeter for greetd, subject to [spike 0311](../spikes/0311-greetd-greeter.md), and Linux Hello's prompt in a slot of KDE's lock screen as the goal (see *Amendment 2026-11-21*). Amendment accepted 2026-12-26, on the maintainer's decision the same day (option A on [eggkeep#766](https://github.com/Eggkeep/eggkeep/issues/766)): SDDM gets PAM lines of its own, which correct point 2 (see *Amendment 2026-12-26*). Amendment accepted 2026-12-27, on the maintainer's decision the same day (option A on [eggkeep#768](https://github.com/Eggkeep/eggkeep/issues/768)): the lock screen keeps the PAM module's text, and the slot is no longer a goal (see *Amendment 2026-12-27*). Amendment accepted 2026-12-28, on the maintainer's decision the same day (option A on [eggkeep#854](https://github.com/Eggkeep/eggkeep/issues/854)): one line of text on SDDM's login screen after a restart (see *Amendment 2026-12-28*). Amendment accepted 2026-12-31, on the maintainer's decision the same day (option A on [eggkeep#790](https://github.com/Eggkeep/eggkeep/issues/790)): the installation offers Eggkeep's own login screen (see *Amendment 2026-12-31*).
 
 ## Context
 
@@ -166,6 +166,29 @@ Today the lock screen unlocks with the PIN and the finger. It shows Linux Hello 
 **Not tried:** the PIN and the finger with the layer, several screens, a theme that loads and then hangs, and a change of the theme in KDE's system settings.
 
 **Consequences.** *Easier:* people read the rule before they meet it, on the login screen they know. *Harder:* Linux Hello ships a theme again and has to test it with each SDDM release. A fault that neither SDDM nor the layer notices, such as a box in the wrong place, is seen by everybody at the login screen. On the lock screen point 3 of the amendment of 2026-12-27 stays: Linux Hello draws nothing there, because KDE does not want other programs' code in it. SDDM is different in that themes are its documented way to change the screen.
+
+### Amendment 2026-12-31 (accepted): the installation offers Eggkeep's own login screen
+
+Status of this amendment: accepted on 2026-12-31, on the maintainer's decision the same day (option A on [eggkeep#790](https://github.com/Eggkeep/eggkeep/issues/790); proposed 2026-12-27). Decided; the question in the installation is being built.
+
+**In one sentence:** whoever installs Eggkeep is asked whether Eggkeep's own login screen should take the place of the one they have, with yes as the recommended answer, and can go back with one command.
+
+**Why.** Kubuntu's login screen is SDDM. It waits for Enter before it asks Eggkeep anything, and it shows none of Eggkeep's messages. A person who touches the fingerprint reader first, as at the lock screen, is not let in and is not told why. That happened to the maintainer on 2026-12-27. Eggkeep's own login screen, built under [greetd](../arc42/12-glossary.md#greetd) since the amendment of 2026-11-21, listens from the start and says what it waits for. Until now a person had to know of it, install one more package and run two commands. It ran in place of SDDM on the maintainer's own computer for the first time on 2026-12-31.
+
+| Option | Pros | Cons |
+| :-- | :-- | :-- |
+| **A. Offer it, and keep SDDM possible** (chosen) | The finger and the face work as people expect, with words on the screen | Another look than KDE's; Eggkeep has to maintain a login screen for more people |
+| B. SDDM only, with a longer wait for the finger | Little to do; a second touch then helps | Enter still comes first, and nothing says so |
+| C. SDDM takes only the password and the PIN | Nothing fails without a reason | No finger and no face when signing in |
+
+1. **One question.** The package `eggkeep-desktop` asks it during its first installation, after the question where to use Eggkeep. Yes is marked at the start. The text says how to go back and how to sign in on the text console.
+2. **Only a person can say yes.** An installation that nobody watches, such as one by a script, leaves the login screen as it is. A login screen that changes without a word could keep people out of a computer that nobody sits at. An administrator can give the answer in advance, with Ubuntu's own means for such questions (*preseeding*).
+3. **An upgrade asks nothing and changes nothing.** `sudo dpkg-reconfigure eggkeep-desktop` asks again.
+4. **The package `eggkeep-greeter` is recommended by `eggkeep-desktop` and not required.** Whoever leaves it out is not asked, and removing it brings the earlier login screen back.
+5. **The switch happens at the next restart,** never while somebody is signed in. `sudo eggkeep-greetd disable` goes back.
+6. **SDDM keeps its lines and its message after a restart** (amendments of 2026-12-26 and 2026-12-28), for those who say no or go back.
+
+**Consequences of the amendment.** *Easier:* a finger or a face works at the login screen without knowing an order of keys, and the screen can say why something is refused. *Harder:* a fault in Eggkeep's login screen now reaches everybody who said yes, and the text console is then the way in. Accessibility, translations and keyboard layouts of a login screen matter more than before. The first gap of that kind was found the same day: it always had an American keyboard ([eggkeep#957](https://github.com/Eggkeep/eggkeep/issues/957), repaired).
 
 ## Consequences
 

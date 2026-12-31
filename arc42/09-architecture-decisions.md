@@ -73,7 +73,7 @@ These ADRs decide how Eggkeep works. Each row says in one sentence what the ADR 
 | ADR | What it decides | Status |
 | :-- | :-- | :-- |
 | [ADR-0023](../adr/0023-pam-module-and-login-failure.md) | The PAM module stays small and only asks the Agent; when Eggkeep cannot answer, the login falls through to the account password. | accepted |
-| [ADR-0016](../adr/0016-prompt-hosts.md) | One shared prompt component. Since the amendment of 2026-11-21: the login screen is a greeter of Eggkeep's own for greetd, a small login service, if spike 0311 confirms it works; the lock screen runs `pam_eggkeep` inside KDE's password service and shows its text (since the amendment of 2026-12-27 for good, because KDE declined a slot for Eggkeep's prompt). Eggkeep writes no lock screen of its own. | accepted |
+| [ADR-0016](../adr/0016-prompt-hosts.md) | One shared prompt component. Since the amendment of 2026-11-21: the login screen is a greeter of Eggkeep's own for greetd, a small login service, offered during the installation since the amendment of 2026-12-31; the lock screen runs `pam_eggkeep` inside KDE's password service and shows its text (since the amendment of 2026-12-27 for good, because KDE declined a slot for Eggkeep's prompt). Eggkeep writes no lock screen of its own. | accepted |
 | [ADR-0015](../adr/0015-face-capture-and-enrolment.md) | Eggkeep runs Howdy as it is for face checks and face setup, and shows no live camera picture in version 1.0. | accepted |
 
 **Keys, PIN and rules**
